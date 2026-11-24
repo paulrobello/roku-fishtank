@@ -58,7 +58,7 @@ sub Main(args as object)
     nextProbe = 0
     if args.driftProbe = "1" and params.scene = "ReefTank" then
         timeout = 50
-        probeUntil = 6500
+        probeUntil = 18000
     end if
     clock = createObject("roTimespan")
     frozen = false

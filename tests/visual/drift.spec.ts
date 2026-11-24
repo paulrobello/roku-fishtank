@@ -153,14 +153,22 @@ test("live drift moves without false recovery in accelerated preview", async ({ 
 // Exercise actual live SG transform bindings instead of the freeze-time seek shim.
 for (const detail of ["normal", "potato"]) {
   test(`live layer transforms pan together at different depths (${detail})`, async ({ page }) => {
-    await page.goto(`/?detail=${detail}&speed=18&seed=7&night=0&driftProbe=1`);
+    await page.goto(`/?detail=${detail}&speed=3&seed=7&night=0&driftProbe=1`);
     const read = () => page.evaluate(() =>
       ((window as PreviewWindow).__preview?.log ?? []).flatMap((line) => {
         const match = /PREVIEW_DRIFT (\[[^\]]+\])/.exec(line);
         return match ? [JSON.parse(match[1]) as [number, number, number]] : [];
       }),
     );
-    await expect.poll(async () => (await read()).length, { timeout: 30_000 }).toBeGreaterThan(16);
+    // Populated first loads can spend several seconds building the SG graph.
+    // Wait for actual travel, not a machine-dependent number of tick messages.
+    await expect.poll(async () => {
+      const xs = (await read()).map(([back]) => back);
+      return xs.length > 8 ? Math.max(...xs) - Math.min(...xs) : 0;
+    }, { timeout: 30_000 }).toBeGreaterThan(35).catch(async (error) => {
+      const recent = await page.evaluate(() => (window as PreviewWindow).__preview?.log.slice(-30));
+      throw new Error(String(error) + "\n" + JSON.stringify(recent));
+    });
     const offsets = await read();
     const spread = (i: number) => {
       const xs = offsets.map((o) => o[i]);
