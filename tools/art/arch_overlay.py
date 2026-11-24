@@ -88,6 +88,12 @@ def build() -> Image.Image:
     hole = Image.composite(hole, bound, bound)  # the closing must not grow past the bound
     hole = hole.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
     alpha = hole.point(lambda v: 255 - v)
+    # Preserve the approved opening after a texture-only arch retouch.
+    fixed_mask = ROOT / "assets/source/decor/arch-retouch/opening-alpha.png"
+    if fixed_mask.exists():
+        alpha = Image.open(fixed_mask).convert("L")
+        if alpha.size != crop.size:
+            raise ValueError("Preserved arch opening mask has wrong dimensions")
     overlay = crop.convert("RGBA")
     overlay.putalpha(alpha)
     return overlay
