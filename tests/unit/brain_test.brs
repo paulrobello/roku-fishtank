@@ -10,6 +10,7 @@ function brainTestSuite() as object
             { name: "cruiseStepsInRange", fn: brainTest_cruiseStepsInRange }
             { name: "segmentsNeverCrossEllipses", fn: brainTest_segmentsNeverCrossEllipses }
             { name: "segmentsAreContinuous", fn: brainTest_segmentsAreContinuous }
+            { name: "shippedDartChanceQuartered", fn: brainTest_shippedDartChance }
             { name: "dartStartsOnApprovedPoint", fn: brainTest_dartStartsOnApprovedPoint }
             { name: "dartIsFastThenCruise", fn: brainTest_dartIsFastThenCruise }
             { name: "noDartWithZeroChance", fn: brainTest_noDartWithZeroChance }
@@ -274,4 +275,13 @@ sub brainTest_outCubic(t as object)
     assertNear(t, brainOutCubic(0), 0, 0.0001, "start")
     assertNear(t, brainOutCubic(1), 1, 0.0001, "end")
     assertNear(t, brainOutCubic(0.5), 0.875, 0.0001, "mid is past halfway")
+end sub
+
+sub brainTest_shippedDartChance(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    assertEqual(t, scene.population.brainUri, "pkg:/config/brain.json", "shared by Reef Tank individual fish")
+    cfg = ParseJson(ReadAsciiFile(scene.population.brainUri))
+    assertNear(t, cfg.dartChance, 0.004 / 4, 0.000001, "75 percent lower per-tick dart odds")
+    assertEqual(t, cfg.dartSpeed, 269, "dart speed is not changed")
+    assertEqual(t, cfg.dartSteps, 4, "dart length is not changed")
 end sub

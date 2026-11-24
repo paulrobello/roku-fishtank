@@ -1,3 +1,9 @@
+' Shared by every rig, including individuals, both schools, and the arch swimmer.
+' Keep deterministic variation so nearby fish do not turn in lockstep.
+function fishTurnDuration(serial as integer) as float
+    return 1.2 + ((serial * 37) mod 21) / 100.0
+end function
+
 ' Fins keep their original timing. Tails follow actual travel speed independently.
 function fishBeatPeriods(speed as float) as object
     finSpeed = speed

@@ -149,3 +149,31 @@ test("live drift moves without false recovery in accelerated preview", async ({ 
   const log = await page.evaluate(() => (window as PreviewWindow).__preview?.log ?? []);
   expect(log.some((line) => line.includes("DRIFT recovering"))).toBe(false);
 });
+
+// Exercise actual live SG transform bindings instead of the freeze-time seek shim.
+for (const detail of ["normal", "potato"]) {
+  test(`live layer transforms pan together at different depths (${detail})`, async ({ page }) => {
+    await page.goto(`/?detail=${detail}&speed=18&seed=7&night=0&driftProbe=1`);
+    const read = () => page.evaluate(() =>
+      ((window as PreviewWindow).__preview?.log ?? []).flatMap((line) => {
+        const match = /PREVIEW_DRIFT (\[[^\]]+\])/.exec(line);
+        return match ? [JSON.parse(match[1]) as [number, number, number]] : [];
+      }),
+    );
+    await expect.poll(async () => (await read()).length, { timeout: 30_000 }).toBeGreaterThan(16);
+    const offsets = await read();
+    const spread = (i: number) => {
+      const xs = offsets.map((o) => o[i]);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(spread(0), "backdrop is live, not fixed behind the sand").toBeGreaterThan(35);
+    expect(spread(1), "mid layer moves farther than backdrop").toBeGreaterThan(spread(0) * 1.1);
+    expect(spread(2), "sand retains deepest traversal range").toBeGreaterThan(spread(1) * 1.3);
+    const substantial = offsets.filter(([, , front]) => Math.abs(front) > 25);
+    expect(substantial.length).toBeGreaterThan(3);
+    for (const [back, mid, front] of substantial) {
+      expect(back).toBeCloseTo(front * 0.5, 1);
+      expect(mid).toBeCloseTo(front * 0.63, 1);
+    }
+  });
+}

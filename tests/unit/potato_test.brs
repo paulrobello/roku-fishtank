@@ -4,52 +4,73 @@ end function
 
 sub potatoTest_plan(t as object)
     cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
-    potato = reefPotatoFishPlan(cfg)
-    assertEqual(t, potato.lanes.count(), 3, "one reef fish per lane")
-    for each entry in potato.lanes
-        assertEqual(t, entry.groups.count(), 1, "single species per lane")
-        assertEqual(t, entry.groups[0].count, 1, "one individual")
+    modes = ["potato", "low", "normal", "high"]
+    expectedFish = [3, 6, 8, 15]
+    expectedDecor = [2, 9, cfg.decor.count(), cfg.decor.count()]
+    expectedWeed = [0, 1, 4, 4]
+    for i = 0 to modes.count() - 1
+        name = modes[i]
+        plan = reefDetailFishPlan(cfg, name)
+        count = 0
+        for each entry in plan.lanes
+            for each group in entry.groups
+                count += group.count
+            end for
+        end for
+        assertEqual(t, count, expectedFish[i], name + " individual fish")
+        if reefDetailMinimal(name) then
+            assertEqual(t, plan.school, invalid, name + " no day school")
+            assertEqual(t, plan.nightSchool, invalid, name + " no night school")
+        else
+            assertTrue(t, plan.school.count > 0, name + " keeps day school")
+            assertTrue(t, plan.nightSchool.count > 0, name + " keeps night school")
+        end if
+        ids = []
+        for each decor in cfg.decor
+            if reefDetailDecor(name, decor) then ids.push(decor.id)
+        end for
+        assertEqual(t, ids.count(), expectedDecor[i], name + " planned decor")
+        assertEqual(t, ids[0], "reefBackdrop", name + " visible reef")
+        weed = 0
+        for each stalk in cfg.seaweed.stalks
+            if reefDetailSeaweed(name, stalk) then weed += 1
+        end for
+        assertEqual(t, weed, expectedWeed[i], name + " live seaweed stalks")
     end for
-    assertEqual(t, potato.school, invalid, "no day school")
-    assertEqual(t, potato.nightSchool, invalid, "no night school")
-    assertEqual(t, sceneCfgDensityPlan(cfg, "calm").school.count, 6, "leaving mode restores standard school")
-    ids = []
-    for each decor in cfg.decor
-        if reefPotatoDecor(decor) then ids.push(decor.id)
-    end for
-    assertEqual(t, ids.count(), 2, "only two core textures")
-    assertEqual(t, ids[0], "reefBackdrop", "visible base")
-    assertEqual(t, ids[1], "sand_lip", "visible sand")
 end sub
 
 sub potatoTest_preference(t as object)
     store = settingsMemoryStore()
-    assertEqual(t, settingsLoad(store).density, "normal", "normal on a new device")
+    assertEqual(t, settingsLoad(store).density, "normal", "default for a new device")
     store.write("potatoMode", "off")
     store.write("density", "busy")
-    assertEqual(t, settingsLoad(store).density, "busy", "old off setting keeps previous density")
+    assertEqual(t, settingsLoad(store).density, "high", "legacy busy maps to new High")
     store.write("potatoMode", "on")
     store.write("digitalClock", "on")
-    store.write("densityProfile", "bogus")
-    plan = settingsApplyPlan(settingsLoad(store))
-    assertEqual(t, plan.density, "potato", "valid legacy Potato wins over invalid canonical value")
-    assertEqual(t, store.read("densityProfile"), "bogus", "loading does not write migration")
-    assertEqual(t, plan.digitalClockEnabled, true, "keep optional clock")
-
+    store.write("detailProfile", "bogus")
+    assertEqual(t, settingsLoad(store).density, "potato", "legacy enabled toggle survives")
+    assertEqual(t, store.read("detailProfile"), "bogus", "loading does not write migration")
+    old = ["calm", "normal", "busy", "potato"]
+    mapped = ["normal", "high", "high", "potato"]
+    for i = 0 to old.count() - 1
+        store.write("densityProfile", old[i])
+        assertEqual(t, settingsLoad(store).density, mapped[i], "0.2.5 choice wins over the older toggle")
+    end for
     values = settingsLoad(store)
     values.clockFormat = "24h"
     settingsSave(store, values)
-    assertEqual(t, store.read("densityProfile"), "potato", "changing an unrelated setting adopts resolved profile")
+    assertEqual(t, store.read("detailProfile"), "potato", "unrelated save adopts resolved Detail")
     assertEqual(t, settingsLoad(store).clockFormat, "24h", "clock format stays independent")
-    values.density = "normal"
+    assertEqual(t, settingsApplyPlan(settingsLoad(store)).digitalClockEnabled, true, "clock remains enabled")
+    values.density = "low"
     settingsSave(store, values)
-    assertEqual(t, settingsLoad(store).density, "normal", "new explicit selection wins on reload")
+    assertEqual(t, settingsLoad(store).density, "low", "explicit new choice wins on reload")
+    assertEqual(t, store.read("densityProfile"), "potato", "old choice retained for rollback")
     assertEqual(t, store.read("potatoMode"), "on", "old toggle retained for rollback")
-    assertEqual(t, store.read("density"), "busy", "old saved density retained for rollback")
-    assertEqual(t, settingsStep("density", "potato", 1), "calm", "Potato to Low")
-    assertEqual(t, settingsStep("density", "calm", 1), "normal", "Low to Medium")
-    assertEqual(t, settingsStep("density", "normal", 1), "busy", "Medium to High")
-    assertEqual(t, settingsStep("density", "busy", 1), "potato", "High wraps to Potato")
+    modes = ["potato", "low", "normal", "high", "potato"]
+    for i = 0 to modes.count() - 2
+        assertEqual(t, settingsStep("density", modes[i], 1), modes[i + 1], "visible menu order")
+    end for
 end sub
 
 sub potatoTest_catchUp(t as object)

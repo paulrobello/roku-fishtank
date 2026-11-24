@@ -17,6 +17,8 @@ function scenecfgTestSuite() as object
             { name: "driftValidates", fn: scenecfgTest_driftValidates }
             { name: "driftRejectsEdgeReveal", fn: scenecfgTest_driftRejectsEdgeReveal }
             { name: "driftRejectsBadFields", fn: scenecfgTest_driftRejectsBadFields }
+            { name: "shippedSeaweedSwaysSlower", fn: scenecfgTest_shippedSeaweedSway }
+            { name: "shippedReefParallaxMovesBackdrop", fn: scenecfgTest_shippedReefParallax }
             { name: "driftLoopIsClosedAndInPhase", fn: scenecfgTest_driftLoopIsClosedAndInPhase }
             { name: "populationValid", fn: scenecfgTest_populationValid }
             { name: "populationReportsProblems", fn: scenecfgTest_populationReportsProblems }
@@ -269,4 +271,24 @@ sub scenecfgTest_densityFallsBackToNormal(t as object)
     assertEqual(t, sceneCfgDensityName(cfg, "frantic"), "normal")
     assertEqual(t, sceneCfgDensityName(cfg, ""), "normal")
     assertEqual(t, sceneCfgDensityCounts(cfg, "frantic").fish, 6)
+end sub
+
+sub scenecfgTest_shippedReefParallax(t as object)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    assertEqual(t, sceneCfgValidate(cfg).count(), 0, "new drift stays within art margins")
+    amount = {}
+    for each layer in cfg.layers
+        values = sceneCfgDriftValues(cfg.drift, layer.parallax)
+        amount[layer.id] = values[Int(cfg.drift.keyCount / 4)][0]
+    end for
+    assertNear(t, amount.waterGradient, 40.0, 0.01, "deep backdrop travel is visible")
+    assertTrue(t, amount.waterGradient < amount.midCoral and amount.midCoral < amount.foreground, "background, midground and foreground retain depth")
+    assertNear(t, amount.foreground, 80.0, 0.01, "sand amplitude stays the same")
+end sub
+
+sub scenecfgTest_shippedSeaweedSway(t as object)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    assertNear(t, 5.0 / cfg.seaweed.period, 0.75, 0.00001, "default motion is 25% slower")
+    assertNear(t, 5.6 / cfg.seaweed.stalks[1].period, 0.75, 0.00001, "weedB motion is 25% slower")
+    assertNear(t, 4.6 / cfg.seaweed.stalks[3].period, 0.75, 0.00001, "weedD motion is 25% slower")
 end sub

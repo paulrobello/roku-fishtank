@@ -5,7 +5,7 @@
 Fish already used native render-thread Animation interpolation; no per-frame
 BrightScript loop or additional per-fish timer is added. The 8 Hz deterministic
 steering simulation, species behavior, obstacle decisions and dart probability
-remain unchanged.
+remained unchanged in the initial smoothing release.
 
 Cruise paths now use monotone Hermite interpolation with four render samples per
 steering interval. Original waypoint positions/times remain exact. Each generated
@@ -135,3 +135,19 @@ that the new clock works, and that his screen-reader test of Settings worked.
 These are user observations of those tested paths, not exhaustive accessibility,
 performance or Store certification. He requested a further artistic adjustment to
 integrate the clock more deeply into the background; fish motion is unchanged.
+
+## Subsequent whole-reef drift and gentler turns
+
+The shared Reef Tank individual brain now makes dart decisions at a quarter of
+the previous probability. Actual dart speed, shape, duration and ordinary
+steering speed are unchanged. Both schools keep their existing non-dart
+behavior. Every fish rig now takes 450 ms longer to turn, while per-fish
+timing variation and school staggering are retained. The Reef Tank’s seaweed
+periods are four-thirds of the previous periods, lowering sway frequency 25%
+without changing swing amplitude.
+
+The 90-second drift still moves the foreground up to 80 design pixels either
+way, but the deep backdrop now moves up to 40 pixels so the reef itself visibly
+pans. The drift animation targets direct sibling layers under the camera.
+Its watchdog samples actual translations across depths rather than treating a
+moving sand layer as evidence that the backdrop moves.

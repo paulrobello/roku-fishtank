@@ -217,13 +217,37 @@ test("Detail cycles to Potato and persists across Settings reload", async ({ pag
     expect(log).toContain(`PREVIEW_OPTION Detail: ${expected}`);
     expect(log).not.toContain("PREVIEW_OPTION Potato mode:");
   };
-  await openSettings("Medium");
+  await openSettings("Normal");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter"); // High
   await page.keyboard.press("Enter"); // Potato
   await openSettings("Potato");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter"); // Low
-  await page.keyboard.press("Enter"); // Medium
-  await openSettings("Medium");
+  await page.keyboard.press("Enter"); // Normal
+  await openSettings("Normal");
 });
+
+for (const detail of ["low", "normal", "high"]) {
+  test(`night detail allocates only permitted glow (${detail})`, async ({ page }) => {
+    await page.goto(`/?detail=${detail}&night=1&seed=7&freeze=1&detailProbe=1`);
+    await page.waitForFunction(
+      () => ["frozen", "error"].includes((window as PreviewWindow).__preview?.status ?? ""),
+      null,
+      { timeout: 30_000 },
+    );
+    const preview = await page.evaluate(() => (window as PreviewWindow).__preview);
+    const log = preview?.log.join("\n") ?? "";
+    expect(preview?.status, log).toBe("frozen");
+    const stats = JSON.parse(/PREVIEW_DETAIL (\{[^\n]+\})/.exec(log)?.[1] ?? "{}") as {
+      fish: number; schools: number; seaweed: number; emission: number;
+    };
+    if (detail === "low") {
+      expect(stats).toEqual({ fish: 6, schools: 0, seaweed: 1, emission: 0 });
+    } else {
+      expect(stats.emission).toBeGreaterThan(0);
+      expect(stats.schools).toBe(2);
+      expect(stats.seaweed).toBe(4);
+    }
+  });
+}

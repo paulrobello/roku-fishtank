@@ -67,7 +67,7 @@ sub nightStart(args as object)
     end for
 
     m.glowMasters = []
-    if args.potato <> true then
+    if args.minimal <> true then
         m.dayMaster = nightBuildShafts(cfg.dayShafts, "nightDayShaft", m.freezeT)
         m.moonMaster = nightBuildShafts(cfg.moonShafts, "nightMoonShaft", m.freezeT)
         m.glowMasters = nightBuildGlow(cfg.glow, m.freezeT)

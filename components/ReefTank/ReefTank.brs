@@ -54,7 +54,8 @@ function reefTankBuildBase() as boolean
     fill = m.top.findNode("fill")
     m.startDensity = m.top.density
     if m.global.hasField("previewDensity") and m.global.previewDensity <> "" then m.startDensity = m.global.previewDensity
-    m.potato = m.startDensity = "potato"
+    if settingsIndexOf(settingsOptions().density, m.startDensity) < 0 then m.startDensity = "normal"
+    m.minimal = reefDetailMinimal(m.startDensity)
     m.sceneCfg = reefTankLoadConfig("pkg:/config/scene.json")
     if m.sceneCfg = invalid then return false
     fill.color = sceneCfgParseColor(m.sceneCfg.backgroundColor, fill.color)
@@ -73,16 +74,16 @@ function reefTankBuildBase() as boolean
     builtDecor = 0
     native = m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup
     for each d in decor
-        if not m.potato or reefPotatoDecor(d) then
+        if reefDetailDecor(m.startDensity, d) then
             poster = camera.findNode(d.layer).createChild("Poster")
             poster.id = d.id
             poster.width = d.width
             poster.height = d.height
             poster.translation = [d.x, d.y]
-            if m.potato or (native and (d.width > dr.width or d.height > dr.height)) then
+            if m.minimal or (native and (d.width > dr.width or d.height > dr.height)) then
                 capWidth = dr.width
                 capHeight = dr.height
-                if m.potato then
+                if m.minimal then
                     if capWidth > 1280 then capWidth = 1280
                     if capHeight > 720 then capHeight = 720
                 end if
@@ -94,23 +95,23 @@ function reefTankBuildBase() as boolean
             builtDecor += 1
         end if
     end for
-    if not m.potato then reefTankAddAmbient(camera)
+    reefTankAddAmbient(camera)
     if m.global.hasField("previewDebug") and m.global.previewDebug > 0 then reefTankDebugOverlay(camera)
     reefTankBuildDrift()
-    print "REEFTANK base: "; dr.width; "x"; dr.height; " layers="; m.sceneCfg.layers.count(); " decor="; builtDecor; " potato="; m.potato
+    print "REEFTANK base: "; dr.width; "x"; dr.height; " layers="; m.sceneCfg.layers.count(); " decor="; builtDecor; " detail="; m.startDensity
     return true
 end function
 
 sub reefTankBuildLife()
     reefTankInitFish()
-    if not m.potato then reefTankAddArch()
+    if not m.minimal then reefTankAddArch()
 end sub
 
 sub reefTankBuildFinishing()
     camera = m.top.findNode("camera")
     fill = m.top.findNode("fill")
-    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, potato: m.potato })
-    if not m.potato then reefTankAddExtras()
+    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal })
+    if not m.minimal then reefTankAddExtras()
     reefTankAddClock()
     reefTankPerf()
     m.launchSceneBuilt = true
@@ -187,6 +188,7 @@ sub perfNodeReport()
     total = 0
     for i = 0 to camera.getChildCount() - 1
         layer = camera.getChild(i)
+        if layer.subtype() <> "Group" then continue for
         counts = {}
         n = perfCount(layer, counts)
         total = total + n
@@ -384,7 +386,7 @@ sub onDensityChanged()
     if m.tankNodes = invalid then return
     ' A profile change must rebuild the whole scene, not just the fish. The
     ' Settings screen persists it for the next native activation.
-    if m.potato or m.top.density = "potato" then return
+    if m.minimal or reefDetailMinimal(m.top.density) then return
     if m.top.density <> m.tankDensity then reefTankBuildFish(m.top.density)
 end sub
 
@@ -404,11 +406,7 @@ sub reefTankBuildFish(name as string)
     cfg = m.sceneCfg
     pop = cfg.population
     camera = m.top.findNode("camera")
-    if m.potato then
-        plan = reefPotatoFishPlan(cfg)
-    else
-        plan = sceneCfgDensityPlan(cfg, name)
-    end if
+    plan = reefDetailFishPlan(cfg, name)
     salt = 0
     total = 0
     for each entry in plan.lanes
@@ -421,9 +419,10 @@ sub reefTankBuildFish(name as string)
         brain.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses }
         behOver = { population: entry.groups, caves: pop.caves, rocks: pop.rocks, band: pop.band }
         weave = sceneCfgWeavePlan(cfg, lane.id)
-        if weave <> invalid and not m.potato then behOver.weave = weave
+        if weave <> invalid and not m.minimal then behOver.weave = weave
         brain.behaviorOverride = behOver
-        brain.enableHosting = not m.potato
+        brain.enableHosting = not m.minimal
+        brain.enableGlow = not m.minimal
         brain.behaviorUri = pop.behaviorUri
         brain.configUri = pop.brainUri
         m.tankNodes.push(brain)
@@ -460,9 +459,7 @@ sub reefTankBuildFish(name as string)
         m.tankNodes.push(school)
         nightCount = plan.nightSchool.count
     end if
-    label = sceneCfgDensityName(cfg, name)
-    if m.potato then label = "potato"
-    print "REEFTANK fish density="; label; " fish="; total; " school="; schoolCount; " night="; nightCount; " brains="; plan.lanes.count()
+    print "REEFTANK fish density="; name; " fish="; total; " school="; schoolCount; " night="; nightCount; " brains="; plan.lanes.count()
 end sub
 
 ' ---- Camera drift (P1.2) ----
@@ -473,7 +470,10 @@ end sub
 sub reefTankBuildDrift()
     drift = m.sceneCfg.drift
     if not sceneCfgIsObject(drift) then return
-    anim = m.top.createChild("Animation")
+    camera = m.top.findNode("camera")
+    ' Keep the animation and its targets under the same nearest Group. The
+    ' layer IDs are direct children in the interpolators' lookup scope.
+    anim = camera.createChild("Animation")
     anim.id = "cameraDrift"
     anim.repeat = true
     anim.easeFunction = "linear"
@@ -488,8 +488,7 @@ sub reefTankBuildDrift()
         end if
     end for
     m.driftAnim = anim
-    m.driftGuardPrevious = invalid
-    m.driftGuardX = invalid
+    m.driftGuardOffsets = invalid
     m.driftGuardUnchanged = 0
     m.driftGuard = m.top.createChild("Timer")
     m.driftGuard.duration = 5
@@ -510,9 +509,9 @@ end sub
 
 sub reefTankApplyDrift()
     if m.driftAnim = invalid then return
-    m.driftGuardPrevious = invalid
-    m.driftGuardX = invalid
+    m.driftGuardOffsets = invalid
     m.driftGuardUnchanged = 0
+    m.driftGuardAttempted = false
     if m.driftGuard <> invalid then m.driftGuard.control = "stop"
     if m.top.drift and sceneCfgDriftEnabled(m.sceneCfg) then
         m.driftAnim.control = "start"
@@ -532,13 +531,14 @@ end sub
 ' "bubbles" and "seaweed" blocks and placed in their layers.
 sub reefTankAddAmbient(camera as object)
     cfg = m.sceneCfg
-    if cfg.bubbles <> invalid then
+    if cfg.bubbles <> invalid and not m.minimal then
         bubbles = camera.findNode("bubbles").createChild("Bubbles")
         bubbles.id = "bubbleColumn"
         bubbles.config = cfg.bubbles
     end if
     if cfg.seaweed <> invalid then
         for each stalk in cfg.seaweed.stalks
+            if not reefDetailSeaweed(m.startDensity, stalk) then continue for
             weed = camera.findNode(stalk.layer).createChild("Seaweed")
             weed.id = stalk.id
             weed.config = { art: cfg.seaweed, stalk: stalk }
@@ -601,20 +601,22 @@ end sub
 sub reefTankCheckDrift()
     if m.driftAnim = invalid then return
     if m.driftAnim.getChildCount() = 0 then return
-    ' Some runtimes may expose stale fraction readback; actual motion also proves health.
-    layer = m.top.findNode("foreground")
-    if layer <> invalid then
-        x = layer.translation[0]
-        if m.driftGuardX <> invalid then
-            if Abs(x - m.driftGuardX) > 0.001 then m.driftGuardPrevious = invalid
-        end if
-        m.driftGuardX = x
-    end if
-    sample = driftGuardStep(m.driftGuardPrevious, m.driftAnim.getChild(0).fraction, m.driftGuardUnchanged, m.top.drift and sceneCfgDriftEnabled(m.sceneCfg), m.driftAnim.state)
-    m.driftGuardPrevious = sample.fraction
+    ' Check actual target positions, not fraction alone: the animation can
+    ' advance while a backdrop binding stays still and the sand keeps moving.
+    camera = m.top.findNode("camera")
+    offsets = []
+    for each id in ["waterGradient", "midCoral", "foreground"]
+        layer = camera.findNode(id)
+        if layer <> invalid then offsets.push(layer.translation[0])
+    end for
+    sample = driftGuardLayerStep(m.driftGuardOffsets, offsets, m.driftGuardUnchanged, m.top.drift and sceneCfgDriftEnabled(m.sceneCfg), m.driftAnim.state)
+    m.driftGuardOffsets = sample.offsets
     m.driftGuardUnchanged = sample.unchanged
-    if sample.restart then
-        print "DRIFT recovering stalled animation"
+    if sample.moving then m.driftGuardAttempted = false
+    ' Don't spin in repeated restarts if a platform cannot bind one target.
+    if sample.restart and not m.driftGuardAttempted then
+        print "DRIFT recovering stalled layer animation"
+        m.driftGuardAttempted = true
         m.driftAnim.control = "stop"
         m.driftAnim.control = "start"
     end if

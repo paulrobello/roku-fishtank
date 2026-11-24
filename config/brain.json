@@ -13,7 +13,7 @@
   "avoidAccel": 300,
   "laneBand": 80,
   "laneAccel": 400,
-  "dartChance": 0.004,
+  "dartChance": 0.001,
   "dartSpeed": 269,
   "dartTurn": 1.2,
   "dartSteps": 4,

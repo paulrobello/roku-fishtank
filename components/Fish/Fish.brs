@@ -51,7 +51,7 @@ sub init()
     m.turnNarrow = 0.22
     m.turnPitch = 0.14
     m.turnRise = 0.08
-    m.turnAnim.duration = 0.75 + ((serial * 37) mod 21) / 100.0
+    m.turnAnim.duration = fishTurnDuration(serial)
     m.bodyHeight = 0.0
     m.artFacing = 1
     m.shownFacing = 1
@@ -114,7 +114,7 @@ sub onSpeciesChanged()
     m.top.turning = false
     m.loaded = true
     fishStartSwim()
-    fishBuildGlow(spec.night, rig)
+    if m.top.enableGlow then fishBuildGlow(spec.night, rig)
 end sub
 
 ' The light organ (species json "night"): one glow Poster per set at the rig's

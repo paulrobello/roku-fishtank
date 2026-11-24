@@ -21,6 +21,7 @@
 <component name="FishBrain" extends="Group">
     <interface>
         <function name="brainStop" />
+        <field id="enableGlow" type="boolean" value="true" />
         <field id="enableHosting" type="boolean" value="true" />
         <field id="configOverride" type="assocarray" />
         <field id="behaviorOverride" type="assocarray" />

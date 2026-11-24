@@ -1,5 +1,5 @@
 {
-  "_notes": "ReefTank layout (P1.1). Coordinates are design pixels at 1920x1080 inside the camera Group; ReefTank scales the camera by screen width / design.width. layers run back to front, each built as a Group whose id is the layer id; name is the PRD scene-stack label. parallax is the per-layer drift factor P1.2 applies to the camera offset (0 = fixed, 1 = moves with the camera); the values here are placeholders. drift (P1.2) is the camera loop: amplitude is in design px and the validator rejects an amplitude where parallax * amplitude exceeds the art margin of a decor that spans the view (the 2560-wide sand_lip in foreground has 320 px of margin at parallax 1.0, so amplitude x stays at or under 320; nothing spans the view vertically, so y stays 0). A layer with a lane block is a fish lane: rect bounds the fish anchor, scale and tint (0xRRGGBBAA multiply) set the lane's depth. decor (P1.7 art, placed by P1.8 from docs/art/placement-proposal.json, ids are the proposal keys): the painted backdrop sits in waterGradient with 313 px of drift margin on each side; the mid coral tiles and rock pillar in midCoral hide back-lane fish; the front coral clumps in frontCoral hide mid-lane (and back-lane) fish; the sand lip, algae tufts and plant cluster in foreground sit in front of every lane. Flat sprite bottoms end at y 1060, inside the solid sand. Within a layer, decor draws in array order. Colors are hex strings because JSON integers cannot hold the 32-bit RGBA values.",
+  "_notes": "ReefTank layout (P1.1). Coordinates are design pixels at 1920x1080 inside the camera Group; ReefTank scales the camera by screen width / design.width. layers run back to front, each built as a Group whose id is the layer id; name is the PRD scene-stack label. parallax is the per-layer drift factor P1.2 applies to the camera offset (0 = fixed, 1 = moves with the camera); the backdrop now travels half as far as the foreground, so the whole reef visibly pans. drift (P1.2) is the camera loop: amplitude is in design px and the validator rejects an amplitude where parallax * amplitude exceeds the art margin of a decor that spans the view (the 2560-wide sand_lip in foreground has 320 px of margin at parallax 1.0, so amplitude x stays at or under 320; nothing spans the view vertically, so y stays 0). A layer with a lane block is a fish lane: rect bounds the fish anchor, scale and tint (0xRRGGBBAA multiply) set the lane's depth. decor (P1.7 art, placed by P1.8 from docs/art/placement-proposal.json, ids are the proposal keys): the painted backdrop sits in waterGradient with 313 px of drift margin on each side; the mid coral tiles and rock pillar in midCoral hide back-lane fish; the front coral clumps in frontCoral hide mid-lane (and back-lane) fish; the sand lip, algae tufts and plant cluster in foreground sit in front of every lane. Flat sprite bottoms end at y 1060, inside the solid sand. Within a layer, decor draws in array order. Colors are hex strings because JSON integers cannot hold the 32-bit RGBA values.",
   "location": {
     "name": "Woodland, CA",
     "latitude": 38.68,
@@ -23,22 +23,22 @@
     {
       "id": "waterGradient",
       "name": "Water gradient",
-      "parallax": 0.2
+      "parallax": 0.5
     },
     {
       "id": "lightShafts",
       "name": "Light shafts",
-      "parallax": 0.25
+      "parallax": 0.53
     },
     {
       "id": "backRockwork",
       "name": "Back rockwork",
-      "parallax": 0.4
+      "parallax": 0.56
     },
     {
       "id": "backLane",
       "name": "Back lane",
-      "parallax": 0.5,
+      "parallax": 0.58,
       "lane": {
         "rect": {
           "left": 160,
@@ -53,12 +53,12 @@
     {
       "id": "midCoral",
       "name": "Mid coral",
-      "parallax": 0.6
+      "parallax": 0.63
     },
     {
       "id": "midLane",
       "name": "Mid lane",
-      "parallax": 0.7,
+      "parallax": 0.72,
       "lane": {
         "rect": {
           "left": 160,
@@ -73,7 +73,7 @@
     {
       "id": "frontCoral",
       "name": "Coral and anemone front layer",
-      "parallax": 0.8
+      "parallax": 0.81
     },
     {
       "id": "frontLane",
@@ -98,7 +98,7 @@
     {
       "id": "surfaceRipple",
       "name": "Surface ripple",
-      "parallax": 0.3
+      "parallax": 0.56
     },
     {
       "id": "bubbles",
@@ -601,7 +601,7 @@
       64
     ],
     "segmentStep": 56,
-    "period": 5.0,
+    "period": 6.666667,
     "amplitudeDeg": 3.0,
     "phaseStepDeg": 25,
     "keyCount": 17,
@@ -622,7 +622,7 @@
         "y": 1040,
         "scale": 0.78,
         "phaseDeg": 70,
-        "period": 5.6,
+        "period": 7.466667,
         "tint": "0x7898A0FF"
       },
       {
@@ -641,7 +641,7 @@
         "y": 1045,
         "scale": 0.88,
         "phaseDeg": 230,
-        "period": 4.6,
+        "period": 6.133333,
         "tint": "0x7898A0FF"
       }
     ]

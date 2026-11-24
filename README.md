@@ -108,7 +108,7 @@ before switching to the Store version.
   editing JSON, not code
 - **Deterministic seeding**: a seeded PRNG drives brains and the school, so the same seed always
   produces the same tank
-- **Detail presets**: Potato / Low / Medium / High populations, selectable in settings and in device
+- **Detail presets**: Potato / Low / Normal / High populations, selectable in settings and in device
   perf runs
 - **Art pipeline**: AI-generated originals with prompts, seeds and provenance (`assets/source/`,
   never shipped) are rigged into layered sprites and key art by byte-reproducible Python tools
@@ -298,7 +298,8 @@ brs-engine with the SceneGraph extension on a 1920x1080 canvas scaled to the win
   | `speed` | `?speed=4x` | `previewSpeed` (float) | scales the FishBrain clock and its mover durations, the camera drift loop and the day/night cycle clock; Fish tail/turn animations run at 1x |
   | `freeze` | `?freeze=10` | `previewFreeze` (seconds) | pauses all Animations at T and snaps them to their value at T, so reloads give the same frame |
   | `species` | `?species=lionfish` | `previewSpecies` (string) | species shown by `FishDemoScene` (default `royal_blue_tang`) |
-  | `density` | `?density=busy` | `previewDensity` (string) | overrides the stored density setting |
+  | `detail` | `?detail=low` | `previewDensity` (string) | overrides stored Detail with potato, low, normal or high |
+  | `density` | `?density=busy` | `previewDensity` (string) | legacy link: calm becomes Normal, normal/busy become High |
   | `potato` | `?potato=1` | `previewDensity` (string) | legacy alias for `?density=potato` |
   | `night` | `?night=1` | `previewNight` (string) | `1` / `0` forces night or day; the OK key toggles it under the preview |
   | `debug` | `?debug=1` | `previewDebug` (integer) | draws the tank debug overlay |
@@ -496,10 +497,14 @@ If an older or resource-constrained Roku struggles with the full scene, enable
 three individual fish, day/night tint, and the optional clock. It skips both
 schools, the arch swimmer, shrimp, crab, anemone, bubbles, seaweed and lighting
 effects. Large plates decode into smaller textures without changing their
-display geometry. Medium is the default on a fresh device. If you previously
-enabled the separate Potato toggle, it appears as Potato under Detail after
-upgrading. Earlier Calm, Normal and Busy choices become Low, Medium and High.
-Other saved choices are not changed.
+display geometry. Normal is the default on a fresh device. Low adds six individual fish,
+sparse coral and one seaweed stalk while retaining the quieter backdrop. It
+uses day/night tint but does not allocate glow or bioluminescent effects.
+Normal uses the former Low population and High uses the former Medium
+population, both with full scenery. On upgrade, the 0.2.5 Potato selection
+stays Potato, former Low becomes Normal, and former Medium/High become
+High. If no 0.2.5 selection was saved, an older enabled Potato toggle is
+also preserved.
 
 The native screensaver shows the base color first and builds the scene in
 stages. **Launch report** records the latest attempt that reached app code.

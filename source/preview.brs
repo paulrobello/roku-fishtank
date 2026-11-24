@@ -38,6 +38,11 @@ sub Main(args as object)
     end if
     scene = screen.createScene(params.scene)
     screen.show()
+    if args.detailProbe = "1" and params.scene = "ReefTank" then
+        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0 }
+        previewCountDetail(scene, counts)
+        print "PREVIEW_DETAIL " + FormatJson(counts)
+    end if
     if args.locale <> invalid and params.scene = "ReefTankSettings" then
         print "PREVIEW_LOCALE "; CreateObject("roDeviceInfo").GetCurrentLocale()
         print "PREVIEW_SUBTITLE "; scene.findNode("subtitle").text
@@ -49,6 +54,12 @@ sub Main(args as object)
 
     timeout = 0
     if params.freeze > 0 then timeout = 50
+    probeUntil = 0
+    nextProbe = 0
+    if args.driftProbe = "1" and params.scene = "ReefTank" then
+        timeout = 50
+        probeUntil = 6500
+    end if
     clock = createObject("roTimespan")
     frozen = false
     previousDialogTitle = ""
@@ -63,6 +74,17 @@ sub Main(args as object)
             end if
         end if
         if type(msg) = "roSGScreenEvent" and msg.isScreenClosed() then exit while
+        if probeUntil > 0 and clock.totalMilliseconds() >= nextProbe then
+            camera = scene.findNode("camera")
+            if camera <> invalid then
+                print "PREVIEW_DRIFT " + FormatJson([camera.findNode("waterGradient").translation[0], camera.findNode("midCoral").translation[0], camera.findNode("foreground").translation[0]])
+            end if
+            nextProbe = nextProbe + 150
+            if nextProbe > probeUntil then
+                probeUntil = 0
+                if params.freeze = 0 then timeout = 0
+            end if
+        end if
         if params.freeze > 0 then
             if frozen
                 ' Animations started after the freeze are paused too, so the frame stays stable.
@@ -86,8 +108,11 @@ function previewParseArgs(args as object) as object
     if args.speed <> invalid then params.speed = val(lCase(args.speed).replace("x", ""))
     if args.freeze <> invalid then params.freeze = val(args.freeze)
     if args.species <> invalid then params.species = args.species
-    if args.density <> invalid then params.density = args.density
+    if args.density = "calm" then params.density = "normal"
+    if args.density = "normal" or args.density = "busy" then params.density = "high"
+    if args.density = "potato" or args.density = "low" or args.density = "high" then params.density = args.density
     if args.potato = "1" then params.density = "potato"
+    if args.detail <> invalid then params.density = args.detail
     if args.night <> invalid then params.night = args.night
     if args.debug <> invalid then params.debug = args.debug.toInt()
     if args.clock <> invalid then params.clock = args.clock
@@ -189,4 +214,20 @@ sub previewApplyInterpolator(interp as object, f as float, scene as object)
     else
         node.setField(parts[1], a + (b - a) * u)
     end if
+end sub
+
+' Preview-only inspection of allocated nodes, including initially hidden ones.
+sub previewCountDetail(node as object, counts as object)
+    kind = node.subtype()
+    if kind = "Fish" then counts.fish += 1
+    if kind = "School" then counts.schools += 1
+    if kind = "Seaweed" then counts.seaweed += 1
+    if kind = "Poster" then
+        id = LCase(node.id)
+        uri = LCase(node.uri)
+        if Left(id, 9) = "nightglow" or Left(id, 12) = "nightsparkle" or Instr(1, id, "_organ") > 0 or Instr(1, uri, "glow") > 0 then counts.emission += 1
+    end if
+    for i = 0 to node.getChildCount() - 1
+        previewCountDetail(node.getChild(i), counts)
+    end for
 end sub

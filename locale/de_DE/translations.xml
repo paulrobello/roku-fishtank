@@ -703,100 +703,100 @@
     <target>Mauritius</target>
    </trans-unit>
    <trans-unit id="175">
-    <source>Medium</source>
-    <target>Mittel</target>
-   </trans-unit>
-   <trans-unit id="176">
     <source>Menus and settings follow your Roku language, with offline translations.</source>
     <target>Menüs und Einstellungen folgen der Roku-Sprache, mit Offline-Übersetzungen.</target>
    </trans-unit>
-   <trans-unit id="177">
+   <trans-unit id="176">
     <source>Mexico</source>
     <target>Mexiko</target>
    </trans-unit>
-   <trans-unit id="178">
+   <trans-unit id="177">
     <source>Model: %1</source>
     <target>Modell: %1</target>
    </trans-unit>
-   <trans-unit id="179">
+   <trans-unit id="178">
     <source>Moldova</source>
     <target>Republik Moldau</target>
    </trans-unit>
-   <trans-unit id="180">
+   <trans-unit id="179">
     <source>Monaco</source>
     <target>Monaco</target>
    </trans-unit>
-   <trans-unit id="181">
+   <trans-unit id="180">
     <source>Mongolia</source>
     <target>Mongolei</target>
    </trans-unit>
-   <trans-unit id="182">
+   <trans-unit id="181">
     <source>Montenegro</source>
     <target>Montenegro</target>
    </trans-unit>
-   <trans-unit id="183">
+   <trans-unit id="182">
     <source>Morocco</source>
     <target>Marokko</target>
    </trans-unit>
-   <trans-unit id="184">
+   <trans-unit id="183">
     <source>Mozambique</source>
     <target>Mosambik</target>
    </trans-unit>
-   <trans-unit id="185">
+   <trans-unit id="184">
     <source>Myanmar</source>
     <target>Myanmar</target>
    </trans-unit>
-   <trans-unit id="186">
+   <trans-unit id="185">
     <source>Namibia</source>
     <target>Namibia</target>
    </trans-unit>
-   <trans-unit id="187">
+   <trans-unit id="186">
     <source>Necw Zealand</source>
     <target>Neuseeland</target>
    </trans-unit>
-   <trans-unit id="188">
+   <trans-unit id="187">
     <source>Nepal</source>
     <target>Nepal</target>
    </trans-unit>
-   <trans-unit id="189">
+   <trans-unit id="188">
     <source>Netherlands</source>
     <target>Niederlande</target>
    </trans-unit>
-   <trans-unit id="190">
+   <trans-unit id="189">
     <source>New Caledonia</source>
     <target>Neukaledonien</target>
    </trans-unit>
-   <trans-unit id="191">
+   <trans-unit id="190">
     <source>New Zealand</source>
     <target>Neuseeland</target>
    </trans-unit>
-   <trans-unit id="192">
+   <trans-unit id="191">
     <source>Next entry</source>
     <target>Nächster Eintrag</target>
    </trans-unit>
-   <trans-unit id="193">
+   <trans-unit id="192">
     <source>Nicaragua</source>
     <target>Nicaragua</target>
    </trans-unit>
-   <trans-unit id="194">
+   <trans-unit id="193">
     <source>Niger</source>
     <target>Niger</target>
    </trans-unit>
-   <trans-unit id="195">
+   <trans-unit id="194">
     <source>Nigeria</source>
     <target>Nigeria</target>
    </trans-unit>
-   <trans-unit id="196">
+   <trans-unit id="195">
     <source>Night mode</source>
     <target>Nachtmodus</target>
    </trans-unit>
-   <trans-unit id="197">
+   <trans-unit id="196">
     <source>Niue</source>
     <target>Niue</target>
    </trans-unit>
-   <trans-unit id="198">
+   <trans-unit id="197">
     <source>No launch report yet. Run the screensaver, then return here.</source>
     <target>Noch kein Startbericht. Bildschirmschoner starten, dann hierher zurückkehren.</target>
+   </trans-unit>
+   <trans-unit id="198">
+    <source>Normal</source>
+    <target>Normal</target>
    </trans-unit>
    <trans-unit id="199">
     <source>North Korea</source>

@@ -31,10 +31,10 @@ end sub
 
 sub settingsTest_roundTrip(t as object)
     store = settingsMemoryStore()
-    settingsSave(store, { nightMode: "night", density: "busy", drift: "off" })
+    settingsSave(store, { nightMode: "night", density: "high", drift: "off" })
     v = settingsLoad(store)
     assertEqual(t, v.nightMode, "night", "nightMode")
-    assertEqual(t, v.density, "busy", "density")
+    assertEqual(t, v.density, "high", "density")
     assertEqual(t, v.drift, "off", "drift")
 end sub
 
@@ -51,9 +51,9 @@ end sub
 
 sub settingsTest_partialStore(t as object)
     store = settingsMemoryStore()
-    store.write("density", "calm")
+    store.write("detailProfile", "low")
     v = settingsLoad(store)
-    assertEqual(t, v.density, "calm", "density")
+    assertEqual(t, v.density, "low", "density")
     assertEqual(t, v.nightMode, "auto", "nightMode")
     assertEqual(t, v.drift, "on", "drift")
 end sub
@@ -70,7 +70,7 @@ end sub
 sub settingsTest_stepWraps(t as object)
     assertEqual(t, settingsStep("nightMode", "auto", 1), "day", "auto +1")
     assertEqual(t, settingsStep("nightMode", "night", 1), "auto", "night +1 wraps")
-    assertEqual(t, settingsStep("density", "calm", -1), "potato", "calm -1 wraps")
+    assertEqual(t, settingsStep("density", "low", -1), "potato", "low steps back to Potato")
     assertEqual(t, settingsStep("drift", "on", 1), "off", "on +1")
     assertEqual(t, settingsStep("drift", "off", 1), "on", "off +1 wraps")
     assertEqual(t, settingsStep("drift", "bogus", 1), "off", "invalid current counts as first")
@@ -85,12 +85,12 @@ end sub
 
 sub settingsTest_applyPlanMapsValues(t as object)
     store = settingsMemoryStore()
-    settingsSave(store, { nightMode: "night", density: "calm", drift: "off" })
+    settingsSave(store, { nightMode: "night", density: "low", drift: "off" })
     plan = settingsApplyPlan(settingsLoad(store))
-    assertEqual(t, plan.density, "calm", "density")
+    assertEqual(t, plan.density, "low", "density")
     assertEqual(t, plan.drift, false, "drift")
     assertEqual(t, plan.nightMode, "night", "nightMode")
-    assertEqual(t, settingsApplyPlan({ nightMode: "day", density: "busy", drift: "on" }).nightMode, "day", "day")
+    assertEqual(t, settingsApplyPlan({ nightMode: "day", density: "high", drift: "on" }).nightMode, "day", "day")
 end sub
 
 sub settingsTest_applyPlanRejectsInvalid(t as object)
@@ -110,9 +110,9 @@ sub settingsTest_applyToScene(t as object)
         end function
     }
     store = settingsMemoryStore()
-    settingsSave(store, { nightMode: "night", density: "calm", drift: "off" })
+    settingsSave(store, { nightMode: "night", density: "low", drift: "off" })
     settingsApplyToScene(scene, store)
-    assertEqual(t, scene.density, "calm", "density applied")
+    assertEqual(t, scene.density, "low", "density applied")
     assertEqual(t, scene.drift, false, "drift applied")
     assertEqual(t, scene.nightMode, invalid, "no nightMode field, none written")
 
@@ -124,6 +124,7 @@ end sub
 sub settingsTest_registryRoundTrip(t as object)
     section = settingsRegistryStore()
     keys = settingsKeys()
+    keys.push("detailProfile")
     keys.push("densityProfile")
     keys.push("potatoMode")
     saved = {}
@@ -135,10 +136,10 @@ sub settingsTest_registryRoundTrip(t as object)
     section.flush()
     assertEqual(t, settingsLoad(settingsRegistryStore()).density, "normal", "empty registry density")
 
-    settingsSave(settingsRegistryStore(), { nightMode: "day", density: "calm", drift: "off" })
+    settingsSave(settingsRegistryStore(), { nightMode: "day", density: "low", drift: "off" })
     v = settingsLoad(settingsRegistryStore())
     assertEqual(t, v.nightMode, "day", "nightMode")
-    assertEqual(t, v.density, "calm", "density")
+    assertEqual(t, v.density, "low", "density")
     assertEqual(t, v.drift, "off", "drift")
 
     for each key in keys

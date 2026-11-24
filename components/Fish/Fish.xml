@@ -28,6 +28,7 @@
         <field id="facing" type="integer" value="1" onChange="onFacingChanged" />
         <field id="turning" type="boolean" value="false" />
         <field id="turnDelay" type="float" value="0.0" />
+        <field id="enableGlow" type="boolean" value="true" />
         <field id="blinkSeed" type="integer" value="0" />
         <field id="paused" type="boolean" value="false" onChange="onPausedChanged" />
     </interface>
@@ -58,7 +59,7 @@
             <FloatFieldInterpolator id="finInterp" />
             <FloatFieldInterpolator id="mFinInterp" />
         </Animation>
-        <Animation id="turnAnim" repeat="false" easeFunction="linear" duration="0.85">
+        <Animation id="turnAnim" repeat="false" easeFunction="linear" duration="1.30">
             <Vector2DFieldInterpolator id="turnInterp" />
             <FloatFieldInterpolator id="turnRoll" />
             <Vector2DFieldInterpolator id="turnLift" />

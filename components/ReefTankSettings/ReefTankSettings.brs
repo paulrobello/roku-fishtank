@@ -45,7 +45,7 @@ sub init()
     m.titles = { nightMode: tr("Night mode"), density: tr("Detail"), drift: tr("Camera drift"), digitalClock: tr("Background clock"), clockFormat: tr("Clock format") }
     m.shown = {
         nightMode: { auto: tr("Auto"), day: tr("Always day"), night: tr("Always night") }
-        density: { potato: tr("Potato"), calm: tr("Low"), normal: tr("Medium"), busy: tr("High") }
+        density: { potato: tr("Potato"), low: tr("Low"), normal: tr("Normal"), high: tr("High") }
         drift: { on: tr("On"), off: tr("Off") }
         digitalClock: { on: tr("On"), off: tr("Off") }
         clockFormat: { device: tr("Device setting"), "12h": tr("12-hour"), "24h": tr("24-hour") }

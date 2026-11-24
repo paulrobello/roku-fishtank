@@ -2,6 +2,7 @@ function fishbeatTestSuite() as object
     return {
         name: "fishbeat"
         tests: [
+            { name: "slowerStaggeredTurns", fn: fishbeatTest_turn }
             { name: "speedMatchedTail", fn: fishbeatTest_frequency }
             { name: "originalFinClampsUnchanged", fn: fishbeatTest_clamps }
             { name: "elapsedPhaseAndPause", fn: fishbeatTest_phase }
@@ -80,4 +81,14 @@ sub fishbeatTest_pauseTransitions(t as object)
     assertEqual(t, fishBeatPauseAction(true, true), "", "retimed paused tail stays paused")
     assertEqual(t, fishBeatPauseAction(true, false), "resume", "paused to running")
     assertEqual(t, fishBeatPauseAction(false, false), "", "initial start is not followed by resume")
+end sub
+
+sub fishbeatTest_turn(t as object)
+    for serial = 0 to 20
+        duration = fishTurnDuration(serial)
+        oldDuration = 0.75 + ((serial * 37) mod 21) / 100.0
+        assertNear(t, duration - oldDuration, 0.45, 0.00001, "every fish's turn is 450 ms slower")
+        assertNear(t, fishTurnDuration(serial + 21), duration, 0.00001, "deterministic stagger")
+    end for
+    assertTrue(t, fishTurnDuration(0) <> fishTurnDuration(1), "neighbors stay staggered")
 end sub
