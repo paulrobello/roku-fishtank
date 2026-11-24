@@ -1,0 +1,19 @@
+{
+  "outside_polygons_changed": false,
+  "opening_alpha_exactly_preserved": true,
+  "overlay_rgb_matches_new_master": true,
+  "dimensions": [
+    2546,
+    1080
+  ],
+  "package_bytes": 3924835,
+  "package_limit": 4000000,
+  "headroom_bytes": 75165,
+  "changed_bbox": [
+    457,
+    385,
+    1001,
+    898
+  ],
+  "gpu_or_device_test": false
+}
