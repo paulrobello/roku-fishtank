@@ -11,6 +11,15 @@
     ]
   },
   {
+    "version": "0.2.6",
+    "status": "development-build",
+    "title": "0.2.6 - November 24, 2026",
+    "message": [
+      "Gentler fish and seaweed motion, more visible reef drift, and a refreshed rock arch.",
+      "Four Detail levels, including a quieter Low setting without glow effects."
+    ]
+  },
+  {
     "version": "0.2.2",
     "status": "development-build",
     "title": "0.2.2 - November 16, 2026",
