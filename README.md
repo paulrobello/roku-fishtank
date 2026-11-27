@@ -200,7 +200,7 @@ until you disable it or do a factory reset; a reboot does not remove it.
 
 1. Sign in to GitHub and open [Build channel](https://github.com/paulrobello/roku-fishtank/actions/workflows/ci.yml).
 2. Choose the latest **successful** run on **main** (all four jobs must pass).
-3. Under **Artifacts**, download **reef-tank-channel**. Artifacts are retained for 30 days;
+3. Under **Artifacts**, download **reef-tank-channel**. Artifacts are retained for 2 days;
    if none remain, a maintainer can run the workflow manually.
 4. Extract the downloaded artifact ZIP once. Inside is **channel.zip**: keep this inner
    file zipped and upload it to the Roku installer. No Bun, Node.js or make is needed.
