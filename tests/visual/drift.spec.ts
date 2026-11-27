@@ -18,8 +18,8 @@ interface EdgeStats {
   height: number;
 }
 
-async function frozenFrame(page: import("@playwright/test").Page, freeze: number): Promise<Buffer> {
-  await page.goto(`/?speed=30&seed=7&freeze=${freeze}`);
+async function frozenFrame(page: import("@playwright/test").Page, freeze: number, detail = "normal"): Promise<Buffer> {
+  await page.goto(`/?detail=${detail}&speed=30&seed=7&freeze=${freeze}`);
   await page.waitForFunction(
     () => ["frozen", "error"].includes((window as PreviewWindow).__preview?.status ?? ""),
     null,
@@ -128,6 +128,26 @@ test("camera drift never reveals the backdrop edge at four loop phases", async (
   expect(await bandMaxDiff(page, frames[0], frames[2]), "phase 0 (wrap) and the centre should both be zero offset").toBeLessThanOrEqual(2);
 });
 
+test("Low covers the screen and pans its continuous plate", async ({ page }) => {
+  test.setTimeout(210_000);
+  const renderer = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+    return ext ? String(gl?.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "unknown";
+  });
+  console.log(`Low pan renderer: ${renderer}`);
+  if (process.env.PW_GPU !== "swiftshader") expect(renderer).toContain("Metal");
+  const endpoints: Buffer[] = [];
+  for (const phase of [PHASES[1], PHASES[3]]) {
+    const frame = await frozenFrame(page, phase, "low");
+    endpoints.push(frame);
+    const stats = await edgeStats(page, frame);
+    expect(stats.leftBackground, "Low has no exposed left edge").toBe(0);
+    expect(stats.rightBackground, "Low has no exposed right edge").toBe(0);
+  }
+  expect(await bandMaxDiff(page, endpoints[0], endpoints[1]), "Low moves its backdrop").toBeGreaterThan(8);
+});
+
 // Unlike frozen frames, this exercises live animation bindings. Speed18 also
 // aliases a five-second watchdog interval, so recovery must be disabled here.
 test("live drift moves without false recovery in accelerated preview", async ({ page }) => {
@@ -151,7 +171,7 @@ test("live drift moves without false recovery in accelerated preview", async ({ 
 });
 
 // Exercise actual live SG transform bindings instead of the freeze-time seek shim.
-for (const detail of ["normal", "potato"]) {
+for (const detail of ["normal", "potato", "low"]) {
   test(`live layer transforms pan together at different depths (${detail})`, async ({ page }) => {
     await page.goto(`/?detail=${detail}&speed=3&seed=7&night=0&driftProbe=1`);
     const read = () => page.evaluate(() =>
@@ -175,13 +195,13 @@ for (const detail of ["normal", "potato"]) {
       return Math.max(...xs) - Math.min(...xs);
     };
     expect(spread(0), "backdrop is live, not fixed behind the sand").toBeGreaterThan(35);
-    expect(spread(1), "mid layer moves farther than backdrop").toBeGreaterThan(spread(0) * 1.1);
-    expect(spread(2), "sand retains deepest traversal range").toBeGreaterThan(spread(1) * 1.3);
+    expect(spread(1), "mid layer moves farther than backdrop").toBeGreaterThan(spread(0));
+    expect(spread(2), "foreground has the largest traversal range").toBeGreaterThan(spread(1));
     const substantial = offsets.filter(([, , front]) => Math.abs(front) > 25);
     expect(substantial.length).toBeGreaterThan(3);
     for (const [back, mid, front] of substantial) {
-      expect(back).toBeCloseTo(front * 0.5, 1);
-      expect(mid).toBeCloseTo(front * 0.63, 1);
+      expect(back).toBeCloseTo(front * (detail === "low" ? 0.8 : 0.5), 1);
+      expect(mid).toBeCloseTo(front * (detail === "low" ? 0.852 : 0.63), 1);
     }
   });
 }

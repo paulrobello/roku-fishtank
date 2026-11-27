@@ -154,6 +154,10 @@ sub nightTest_glowItemsFilter(t as object)
     assertEqual(t, got.count(), 2, "front only")
     assertEqual(t, got[0].id, "g1", "first")
     assertEqual(t, got[1].id, "g3", "second")
+    backdrop = nightGlowItems(glow, ["reefBackdrop"])
+    assertEqual(t, backdrop.count(), 1, "Low selects only the backdrop")
+    assertEqual(t, backdrop[0].id, "g4", "Low uses the backdrop asset")
+    assertEqual(t, nightGlowItems(glow).count(), 2, "Low selection does not mutate other presets")
     glow.groups = ["front_coral", "mid_coral", "reefBackdrop"]
     assertEqual(t, nightGlowItems(glow).count(), 4, "all groups")
     glow.groups = []

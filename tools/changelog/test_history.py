@@ -13,12 +13,12 @@ class HistoryTest(unittest.TestCase):
         self.assertIsNone(rows[0]["version"])
         self.assertEqual(rows[0]["status"], "unreleased")
         self.assertIn("Unreleased", rows[0]["title"])
-        self.assertEqual([r["version"] for r in rows[1:]], ["0.2.6", "0.2.2", "0.2.1", "0.1.1"])
+        self.assertEqual([r["version"] for r in rows[1:]], ["0.2.9", "0.2.8", "0.2.6", "0.2.2", "0.2.1", "0.1.1"])
         self.assertNotIn("published", [r["status"] for r in rows])
 
     def test_entries_fit_and_remain_high_level(self):
         rows = json.loads((ROOT / "config/changelog.json").read_text())
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 7)
         for row in rows:
             self.assertLessEqual(len(row["title"]), 48)
             self.assertIsInstance(row["message"], list)

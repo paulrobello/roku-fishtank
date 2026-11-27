@@ -27,13 +27,20 @@ sub onConfigUri()
     m.seed = extrasSeed(previewSeed, freeze, now.AsSeconds() + now.GetMilliseconds() * 7919)
     m.scene = m.top.getScene()
 
-    for each c in cfg.chains
-        layer = m.scene.findNode(c.layer)
-        if layer <> invalid then extrasChain(layer.createChild("Group"), cfg.chainArt[c.art], c)
-    end for
-    extrasBuildAnemone(cfg.anemone)
-    extrasBuildRipple(cfg.ripple)
-    extrasBuildCaustics(cfg.caustics)
+    if m.top.showCoral then
+        for each c in cfg.chains
+            layer = m.scene.findNode(c.layer)
+            if layer <> invalid then extrasChain(layer.createChild("Group"), cfg.chainArt[c.art], c)
+        end for
+    end if
+    if m.top.showAnemone then
+        extrasBuildAnemone(cfg.anemone)
+    else if m.top.showShrimp or m.top.showCrab or m.top.showStarfish then
+        lane = m.scene.findNode(cfg.anemone.layer)
+        if lane <> invalid then extrasBuildCritters(lane, cfg.critters)
+    end if
+    if m.top.showRipples then extrasBuildRipple(cfg.ripple)
+    if m.top.showCaustics then extrasBuildCaustics(cfg.caustics)
     ' Night (components/Night) may have started first and only pushes nightLevel on its
     ' next evaluation, so start from the level it already published.
     if m.global.hasField("nightLevel") then m.top.nightLevel = m.global.nightLevel
@@ -150,7 +157,7 @@ end sub
 
 sub extrasBuildCritters(holder as object, cr as object)
     if cr = invalid then return
-    if cr.shrimp <> invalid then
+    if m.top.showShrimp and cr.shrimp <> invalid then
         ' A shrimp with its own layer walks there at layerIndex (default 0), behind the
         ' children drawn after it.
         shrimpHolder = holder
@@ -166,7 +173,7 @@ sub extrasBuildCritters(holder as object, cr as object)
         end if
         extrasBuildShrimp(shrimpHolder, cr.shrimp)
     end if
-    if cr.crab <> invalid then
+    if m.top.showCrab and cr.crab <> invalid then
         ' A crab with its own layer walks there at index layerIndex, on the sand lip and
         ' behind the tufts drawn after it.
         crabHolder = holder
@@ -180,7 +187,7 @@ sub extrasBuildCritters(holder as object, cr as object)
         end if
         extrasBuildCrab(crabHolder, cr.crab)
     end if
-    if cr.starfish <> invalid then
+    if m.top.showStarfish and cr.starfish <> invalid then
         sf = cr.starfish
         root = extrasWalker(holder, sf.walk, 2)
         star = extrasSprite(root, sf.uri, sf.width, sf.height)

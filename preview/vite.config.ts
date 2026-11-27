@@ -111,6 +111,15 @@ const simPatches: Record<string, SimPatch[]> = {
         '{const e=this.getScaleRotateCenter(),c=this.getRotation(),P=s-c,d=globalThis.__pvMirror,g=this.getNodeParent(),f=!!d&&d.length>0&&null!==d[d.length-1]&&d[d.length-1]===g,m=o[0]*o[1]<0!==f;let L=[l,h],So=o;0===s?(L=[Math.abs(l),Math.abs(h)],So=[Math.abs(o[0]),Math.abs(o[1])]):m&&(L=[-Math.abs(l),-Math.abs(h)]);const A=[Math.abs(o[0])*e[0],Math.abs(o[1])*e[1]],B=J([So[0]*e[0],So[1]*e[1]],c);let q=[A[0]-B[0],A[1]-B[1]];if(f&&0!==s){const T=this.getValueJS("translation"),gc=g.getScaleRotateCenter(),gs=g.getValueJS("scale"),b=[T[0]-A[0]+e[0],T[1]-A[1]+e[1]],q0=[b[0]+q[0],b[1]+q[1]];q=[gc[0]+Math.sign(gs[0])*(q0[0]-gc[0])-b[0],gc[1]+Math.sign(gs[1])*(q0[1]-gc[1])-b[1]]}const O=J(q,P);0!==L[0]&&0!==L[1]&&r?.doDrawRotatedBitmap(i.x+O[0],i.y+O[1],L[0],L[1],s,t,0,0,a,n)}else r?.doDrawScaledObject(i.x,i.y,l,h,t,a,n)}return i}',
     },
     {
+      // The 4800X fills the declared Poster bounds after a limitSize decode
+      // (verified on Reef Tank Low). brs-sg instead limits the draw rect too,
+      // exposing the clear color at the right and bottom of wide background art.
+      why: "Roku limitSize caps decoding without capping the explicit draw bounds",
+      anchor: 'if("limitsize"===t){const t=this.getValueJS("loadWidth"),i=this.getValueJS("loadHeight");if(t>0&&i>0){const s=this.clampLoadSize(e.width,e.height,t,i);h.width=s.width,h.height=s.height}}',
+      insert: "",
+      replace: "",
+    },
+    {
       // F5: the 4850X lerps hue linearly with no shortest-path wrap. Red -> blue measured
       // 0xFEFF01 / 0x00FF01 / 0x00FEFF at f 0.25 / 0.5 / 0.75 (hue 0 -> 240 through yellow,
       // green, cyan); brs-sg wrapped through magenta. Saturation, value and alpha unchanged.

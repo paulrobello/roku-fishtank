@@ -18,6 +18,7 @@ function settingsTestSuite() as object
             { name: "applyPlanRejectsInvalid", fn: settingsTest_applyPlanRejectsInvalid }
             { name: "applyToScene", fn: settingsTest_applyToScene }
             { name: "clockFormat", fn: settingsTest_clockFormat }
+            { name: "tankLifePresetAndSavedOverrides", fn: settingsTest_tankLife }
         ]
     }
 end function
@@ -173,4 +174,59 @@ sub settingsTest_clockFormat(t as object)
     settingsSave(store, { clockFormat: "24h" })
     settingsApplyToScene(scene, store)
     assertEqual(t, scene.clockFormat, "24h", "format applied when field exists")
+end sub
+
+sub settingsTest_tankLife(t as object)
+    store = settingsMemoryStore()
+    values = settingsLoad(store)
+    for each key in settingsTankLifeKeys()
+        assertEqual(t, values[key], "auto", key + " defaults to Auto")
+        assertEqual(t, settingsTankLifePlan("potato", values)[key], false, key + " Potato remains lean")
+        assertEqual(t, settingsTankLifePlan("normal", values)[key], true, key + " Normal unchanged")
+        assertEqual(t, settingsTankLifePlan("high", values)[key], true, key + " High unchanged")
+        assertEqual(t, settingsTankLifePlan("low", values)[key], key = "seaweed", key + " Low unchanged")
+        assertEqual(t, settingsStep(key, "auto", 1), "on", key + " Auto to On")
+        assertEqual(t, settingsStep(key, "on", 1), "off", key + " On to Off")
+        assertEqual(t, settingsStep(key, "off", 1), "auto", key + " Off to Auto")
+    end for
+    for each key in settingsTankLifeKeys()
+        values[key] = "off"
+    end for
+    allOff = settingsTankLifePlan("normal", settingsSave(store, values))
+    for each key in settingsTankLifeKeys()
+        assertEqual(t, allOff[key], false, key + " Off on Normal")
+    end for
+    for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+        values[key] = "on"
+        assertEqual(t, settingsTankLifePlan("low", settingsSave(store, values))[key], true, key + " Low opt-in")
+        assertEqual(t, settingsTankLifePlan("potato", settingsLoad(store))[key], false, key + " Potato allocation guard")
+        values[key] = "off"
+    end for
+    values.bubbles = "on"
+    values.seaweed = "off"
+    values.crab = "on"
+    values.shrimp = "off"
+    values.glow = "on"
+    settingsSave(store, values)
+    values = settingsLoad(store)
+    low = settingsTankLifePlan("low", values)
+    assertTrue(t, low.bubbles and low.crab, "Low supports independent opt-ins")
+    assertTrue(t, not low.shrimp and not low.seaweed, "Low honors Off")
+    assertTrue(t, low.glow, "Low enables Glow only by explicit opt-in")
+    assertTrue(t, not low.fishSchool, "Glow does not opt in to Low fish school")
+    assertTrue(t, not settingsTankLifePlan("potato", values).glow, "Potato blocks Glow even with saved On")
+    assertTrue(t, settingsTankLifePlan("normal", values).glow, "Glow preference carries across supported presets")
+    values.glow = "off"
+    assertTrue(t, not settingsTankLifePlan("low", settingsSave(store, values)).glow, "Low honors Glow Off")
+    values.caustics = "off"
+    values.godRays = "on"
+    values = settingsSave(store, values)
+    assertEqual(t, settingsLoad(store).caustics, "off", "caustics preference persists")
+    assertEqual(t, settingsLoad(store).godRays, "on", "rays preference persists")
+    assertTrue(t, not settingsTankLifePlan("normal", values).caustics and settingsTankLifePlan("normal", values).godRays, "independent lighting")
+    values.caustics = "on"
+    low = settingsTankLifePlan("low", values)
+    assertTrue(t, not low.caustics and not low.godRays, "Low ignores explicit lighting On")
+    store.write("glow", "bad")
+    assertEqual(t, settingsLoad(store).glow, "auto", "invalid stored option defaults")
 end sub

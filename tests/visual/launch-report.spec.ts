@@ -11,7 +11,7 @@ for (const locale of ["en_US", "fr_CA", "de_DE"]) {
         await page.keyboard.press(key);
         await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
       };
-      for (let i = 0; i < 7; i++) await press("ArrowDown");
+      for (let i = 0; i < 8; i++) await press("ArrowDown");
       const before = await display.screenshot();
       await press("Enter");
       // Capture for review; native/Metal baselines have not been approved yet.

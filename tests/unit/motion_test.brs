@@ -11,6 +11,7 @@ function motionTestSuite() as object
             { name: "seededCurvesRemainClear", fn: motionTest_seeded }
             { name: "handoffDoesNotSpikeSpeed", fn: motionTest_handoffSpeed }
             { name: "wholeCorrectionIsObstacleChecked", fn: motionTest_handoffObstacle }
+            { name: "obstacleEnvelopeKeepsHandoffAndSkin", fn: motionTest_obstacleEnvelope }
             { name: "handoffDartUsesWallTime", fn: motionTest_handoffDart }
         ]
     }
@@ -133,6 +134,21 @@ sub motionTest_handoffObstacle(t as object)
     blocked = motionBridge(points, [0.0, 1.0], [rock], 0.5)
     assertNear(t, blocked[0][1], 0, 0.00001, "collision later in corrected path rejects whole correction")
     assertNear(t, clear[4][1], 0, 0.00001, "clear correction returns to path")
+end sub
+
+sub motionTest_obstacleEnvelope(t as object)
+    points = [[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [3.0, 0.0], [4.0, 0.0]]
+    current = [0.0, 1.0]
+    bridge = motionBridge(motionSmoothPath(points, []), current, [], 0.5)
+    handoff = { cx: bridge[1][0], cy: bridge[1][1], rx: 0.05, ry: 0.05 }
+    skin = { cx: 2.0, cy: -0.200005, rx: 0.1, ry: 0.2 }
+    rocks = [{ cx: 100.0, cy: 100.0, rx: 2.0, ry: 2.0 }, handoff, skin]
+    relevant = motionRelevantEllipses(points, current, rocks)
+    assertEqual(t, relevant.count(), 2, "retain handoff and collision skin; skip distant obstacle")
+    expected = motionBridge(motionSmoothPath(points, rocks), current, rocks, 0.5)
+    actual = motionBridge(motionSmoothPath(points, relevant), current, relevant, 0.5)
+    assertEqual(t, FormatJson(actual), FormatJson(expected), "filter preserves the exact checked path")
+    assertEqual(t, actual[0][1], 0.0, "the blocked correction is still rejected")
 end sub
 
 sub motionTest_handoffDart(t as object)

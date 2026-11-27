@@ -1,12 +1,20 @@
 function potatoTestSuite() as object
-    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
+    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "backdropPan", fn: potatoTest_backdropPan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
 end function
 
 sub potatoTest_plan(t as object)
     cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    normalWithoutSchool = reefDetailFishPlan(cfg, "normal", false)
+    assertEqual(t, normalWithoutSchool.school, invalid, "Normal school can be disabled")
+    assertEqual(t, normalWithoutSchool.nightSchool, invalid, "Normal night school also disabled")
+    assertEqual(t, reefDetailFishPlan(cfg, "low", true).school.count, 6, "Low school opt-in")
+    assertEqual(t, reefDetailFishPlan(cfg, "potato", true).school, invalid, "Potato still has no school")
+    assertTrue(t, reefDetailDecor("normal", cfg.decor[0], false), "Normal without the extra plates still has the backdrop")
+    assertTrue(t, not reefDetailDecor("normal", cfg.decor[1], false), "Normal can disable layered decor")
+    assertTrue(t, reefDetailDecor("low", cfg.decor[1], true), "Low can enable layered decor")
     modes = ["potato", "low", "normal", "high"]
     expectedFish = [3, 6, 8, 15]
-    expectedDecor = [2, 9, cfg.decor.count(), cfg.decor.count()]
+    expectedDecor = [2, 1, cfg.decor.count(), cfg.decor.count()]
     expectedWeed = [0, 1, 4, 4]
     for i = 0 to modes.count() - 1
         name = modes[i]
@@ -37,6 +45,21 @@ sub potatoTest_plan(t as object)
         end for
         assertEqual(t, weed, expectedWeed[i], name + " live seaweed stalks")
     end for
+end sub
+
+sub potatoTest_backdropPan(t as object)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    backdrop = cfg.decor[0]
+    layer = cfg.layers[0]
+    assertEqual(t, backdrop.layer, layer.id, "continuous plate is under a moving layer")
+    assertNear(t, reefDetailParallax("low", layer.parallax), 0.8, 0.001, "Low travels with its backdrop")
+    assertNear(t, reefDetailParallax("normal", layer.parallax), layer.parallax, 0.001, "other presets unchanged")
+    assertNear(t, reefDetailParallax("low", 1), 1, 0.001, "max movement is unchanged")
+    assertNear(t, reefDetailParallax("low", 0), 0, 0.001, "fixed backgrounds stay fixed")
+    travel = cfg.drift.amplitude.x * reefDetailParallax("low", layer.parallax)
+    assertTrue(t, backdrop.x + travel <= 0, "backdrop covers left edge at maximum pan")
+    assertTrue(t, backdrop.x + backdrop.width - travel >= cfg.design.width, "backdrop covers right edge at maximum pan")
+    assertTrue(t, backdrop.y <= 0 and backdrop.y + backdrop.height >= cfg.design.height, "backdrop alone fills the height")
 end sub
 
 sub potatoTest_preference(t as object)

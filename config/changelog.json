@@ -11,6 +11,23 @@
     ]
   },
   {
+    "version": "0.2.9",
+    "status": "development-build",
+    "title": "0.2.9 - November 24, 2026",
+    "message": [
+      "Tank Life is now below Detail, with separate controls for caustics and God rays."
+    ]
+  },
+  {
+    "version": "0.2.8",
+    "status": "development-build",
+    "title": "0.2.8 - November 24, 2026",
+    "message": [
+      "Tank Life settings let you choose bubbles, seaweed, shrimp, crab, and glow separately.",
+      "Low detail has a continuous reef backdrop and a more visible pan."
+    ]
+  },
+  {
     "version": "0.2.6",
     "status": "development-build",
     "title": "0.2.6 - November 24, 2026",

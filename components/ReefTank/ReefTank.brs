@@ -1,6 +1,6 @@
 sub init()
     ' Stored settings (P5.3) first; the preview ?density= param still wins in reefTankInitFish.
-    settingsApplyToScene(m.top, settingsRegistryStore())
+    m.tankPrefs = settingsApplyToScene(m.top, settingsRegistryStore())
     dr = m.top.currentDesignResolution
     fill = m.top.findNode("fill")
     fill.width = dr.width
@@ -56,6 +56,7 @@ function reefTankBuildBase() as boolean
     if m.global.hasField("previewDensity") and m.global.previewDensity <> "" then m.startDensity = m.global.previewDensity
     if settingsIndexOf(settingsOptions().density, m.startDensity) < 0 then m.startDensity = "normal"
     m.minimal = reefDetailMinimal(m.startDensity)
+    m.tankLife = settingsTankLifePlan(m.startDensity, m.tankPrefs)
     m.sceneCfg = reefTankLoadConfig("pkg:/config/scene.json")
     if m.sceneCfg = invalid then return false
     fill.color = sceneCfgParseColor(m.sceneCfg.backgroundColor, fill.color)
@@ -74,7 +75,7 @@ function reefTankBuildBase() as boolean
     builtDecor = 0
     native = m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup
     for each d in decor
-        if reefDetailDecor(m.startDensity, d) then
+        if reefDetailDecor(m.startDensity, d, m.tankLife.layeredCoral) then
             poster = camera.findNode(d.layer).createChild("Poster")
             poster.id = d.id
             poster.width = d.width
@@ -104,14 +105,15 @@ end function
 
 sub reefTankBuildLife()
     reefTankInitFish()
-    if not m.minimal then reefTankAddArch()
+    if m.tankLife.archSwimmer then reefTankAddArch()
 end sub
 
 sub reefTankBuildFinishing()
     camera = m.top.findNode("camera")
     fill = m.top.findNode("fill")
-    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal })
-    if not m.minimal then reefTankAddExtras()
+    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal, glow: m.tankLife.glow, godRays: m.tankLife.godRays })
+    life = m.tankLife
+    if life.layeredCoral or life.anemone or life.ripples or life.caustics or life.shrimp or life.crab or life.starfish then reefTankAddExtras()
     reefTankAddClock()
     reefTankPerf()
     m.launchSceneBuilt = true
@@ -358,6 +360,13 @@ end sub
 sub reefTankAddExtras()
     extras = m.top.createChild("Extras")
     extras.id = "reefExtras"
+    extras.showCoral = m.tankLife.layeredCoral
+    extras.showAnemone = m.tankLife.anemone
+    extras.showRipples = m.tankLife.ripples
+    extras.showStarfish = m.tankLife.starfish
+    extras.showShrimp = m.tankLife.shrimp
+    extras.showCrab = m.tankLife.crab
+    extras.showCaustics = m.tankLife.caustics
     extras.configUri = "pkg:/config/extras.json"
 end sub
 
@@ -406,7 +415,7 @@ sub reefTankBuildFish(name as string)
     cfg = m.sceneCfg
     pop = cfg.population
     camera = m.top.findNode("camera")
-    plan = reefDetailFishPlan(cfg, name)
+    plan = reefDetailFishPlan(cfg, name, m.tankLife.fishSchool)
     salt = 0
     total = 0
     for each entry in plan.lanes
@@ -421,8 +430,8 @@ sub reefTankBuildFish(name as string)
         weave = sceneCfgWeavePlan(cfg, lane.id)
         if weave <> invalid and not m.minimal then behOver.weave = weave
         brain.behaviorOverride = behOver
-        brain.enableHosting = not m.minimal
-        brain.enableGlow = not m.minimal
+        brain.enableHosting = m.tankLife.anemone
+        brain.enableGlow = m.tankLife.glow
         brain.behaviorUri = pop.behaviorUri
         brain.configUri = pop.brainUri
         m.tankNodes.push(brain)
@@ -447,7 +456,7 @@ sub reefTankBuildFish(name as string)
     ' The night-only flashlight fish go last, so every day fish keeps its seed and
     ' creation serial (Fish turn timing) whatever the night group holds.
     nightCount = 0
-    if plan.nightSchool <> invalid then
+    if m.tankLife.glow and plan.nightSchool <> invalid then
         lane = plan.nightSchool.lane
         school = camera.findNode(lane.id).createChild("School")
         school.id = lane.id + "NightSchool"
@@ -484,7 +493,7 @@ sub reefTankBuildDrift()
             interp = anim.createChild("Vector2DFieldInterpolator")
             interp.fieldToInterp = [layer.id + ".translation"]
             interp.key = keys
-            interp.keyValue = sceneCfgDriftValues(drift, layer.parallax)
+            interp.keyValue = sceneCfgDriftValues(drift, reefDetailParallax(m.startDensity, layer.parallax))
         end if
     end for
     m.driftAnim = anim
@@ -531,12 +540,15 @@ end sub
 ' "bubbles" and "seaweed" blocks and placed in their layers.
 sub reefTankAddAmbient(camera as object)
     cfg = m.sceneCfg
-    if cfg.bubbles <> invalid and not m.minimal then
+    if cfg.bubbles <> invalid and m.tankLife.bubbles then
         bubbles = camera.findNode("bubbles").createChild("Bubbles")
         bubbles.id = "bubbleColumn"
-        bubbles.config = cfg.bubbles
+        bubbleCfg = {}
+        bubbleCfg.append(cfg.bubbles)
+        if m.startDensity = "low" and bubbleCfg.pool > 12 then bubbleCfg.pool = 12
+        bubbles.config = bubbleCfg
     end if
-    if cfg.seaweed <> invalid then
+    if cfg.seaweed <> invalid and m.tankLife.seaweed then
         for each stalk in cfg.seaweed.stalks
             if not reefDetailSeaweed(m.startDensity, stalk) then continue for
             weed = camera.findNode(stalk.layer).createChild("Seaweed")

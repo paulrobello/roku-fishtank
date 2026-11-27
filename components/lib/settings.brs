@@ -1,11 +1,12 @@
 ' Reef Tank settings storage (P5.1).
 '
-' Five string settings persisted in the "ReefTank" registry section:
+' String settings persisted in the "ReefTank" registry section:
 '   nightMode  auto | day | night   (default auto)
 '   density    potato | low | normal | high (default normal)
 '   drift      on | off             (default on)
 '   digitalClock on | off           (default off)
 '   clockFormat device | 12h | 24h   (default device)
+'   Tank Life options: auto | on | off (default auto)
 ' A missing or unrecognised stored value reads as the default.
 '
 ' A store is any object with read(key) as string, write(key, value) and flush().
@@ -13,22 +14,54 @@
 ' is an assocarray-backed store for tests.
 
 function settingsDefaults() as object
-    return { nightMode: "auto", density: "normal", drift: "on", digitalClock: "off", clockFormat: "device" }
+    defaults = { nightMode: "auto", density: "normal", drift: "on", digitalClock: "off", clockFormat: "device" }
+    for each key in settingsTankLifeKeys()
+        defaults[key] = "auto"
+    end for
+    return defaults
 end function
 
 ' Allowed values per key, in the order the settings screen cycles through them.
 function settingsOptions() as object
-    return {
+    options = {
         nightMode: ["auto", "day", "night"]
         density: ["potato", "low", "normal", "high"]
         drift: ["on", "off"]
         digitalClock: ["off", "on"]
         clockFormat: ["device", "12h", "24h"]
     }
+    for each key in settingsTankLifeKeys()
+        options[key] = ["auto", "on", "off"]
+    end for
+    return options
 end function
 
 function settingsKeys() as object
-    return ["nightMode", "density", "drift", "digitalClock", "clockFormat"]
+    keys = ["nightMode", "density", "drift", "digitalClock", "clockFormat"]
+    keys.append(settingsTankLifeKeys())
+    return keys
+end function
+
+function settingsTankLifeKeys() as object
+    return ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+end function
+
+function settingsTankLifeAvailable(detail as string, key as string) as boolean
+    if detail = "potato" then return false
+    if detail = "low" and (key = "caustics" or key = "godRays") then return false
+    return true
+end function
+
+' Resolve against the actual launch preset, never overwrite a saved preference.
+function settingsTankLifePlan(detail as string, values as object) as object
+    plan = {}
+    for each key in settingsTankLifeKeys()
+        available = settingsTankLifeAvailable(detail, key)
+        defaultOn = detail <> "low" or key = "seaweed"
+        value = values[key]
+        plan[key] = available and (value = "on" or (value <> "off" and defaultOn))
+    end for
+    return plan
 end function
 
 ' The device store: the ReefTank registry section.
@@ -54,7 +87,7 @@ function settingsMemoryStore() as object
     }
 end function
 
-' Returns all five setting values, defaulting anything missing or invalid.
+' Returns all setting values, defaulting anything missing or invalid.
 function settingsLoad(store as object) as object
     values = settingsDefaults()
     opts = settingsOptions()
@@ -142,15 +175,17 @@ end function
 
 ' Applies the stored settings to a ReefTank scene node (call before the fish are built).
 ' The nightMode field belongs to the night-mode work and is only written when it exists.
-sub settingsApplyToScene(scene as object, store as object)
-    plan = settingsApplyPlan(settingsLoad(store))
+function settingsApplyToScene(scene as object, store as object) as object
+    values = settingsLoad(store)
+    plan = settingsApplyPlan(values)
     scene.density = plan.density
     scene.drift = plan.drift
     if scene.hasField("nightMode") then scene.nightMode = plan.nightMode
     if scene.hasField("digitalClockEnabled") then scene.digitalClockEnabled = plan.digitalClockEnabled
     if scene.hasField("clockFormat") then scene.clockFormat = plan.clockFormat
     print "SETTINGS applied density="; plan.density; " drift="; plan.drift; " nightMode="; plan.nightMode
-end sub
+    return values
+end function
 
 ' Location stays on-device and is deliberately separate from the cycling preferences.
 function settingsLocationParse(value as dynamic) as dynamic

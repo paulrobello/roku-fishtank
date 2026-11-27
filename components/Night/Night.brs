@@ -67,10 +67,13 @@ sub nightStart(args as object)
     end for
 
     m.glowMasters = []
-    if args.minimal <> true then
+    if args.minimal <> true and args.godRays <> false then
         m.dayMaster = nightBuildShafts(cfg.dayShafts, "nightDayShaft", m.freezeT)
         m.moonMaster = nightBuildShafts(cfg.moonShafts, "nightMoonShaft", m.freezeT)
-        m.glowMasters = nightBuildGlow(cfg.glow, m.freezeT)
+    end if
+    ' An explicit setting can opt Low into glow without lifting its other limits.
+    if args.glow = true or (args.minimal <> true and args.glow <> false) then
+        m.glowMasters = nightBuildGlow(cfg.glow, m.freezeT, args.minimal = true)
         m.sparkleMaster = nightBuildSparkles(cfg.sparkles, m.freezeT)
     end if
 
@@ -391,16 +394,22 @@ end function
 ' the placement-proposal positions (copied into night.json by tools/art/night_config.py).
 ' Only the groups listed in glow.groups are built (front clumps by default, for
 ' fill rate; see docs/art/placement-proposal.md).
-function nightBuildGlow(block as object, freeze as float) as object
+function nightBuildGlow(block as object, freeze as float, backdropOnly as boolean) as object
     masters = []
     if not sceneCfgIsObject(block) then return masters
     lo = nightNum(block.opacityMin, 0.55)
     hi = nightNum(block.opacityMax, 0.85)
-    items = nightGlowItems(block)
+    groups = invalid
+    if backdropOnly then groups = ["reefBackdrop"]
+    items = nightGlowItems(block, groups)
+    built = 0
     for i = 0 to items.count() - 1
         item = items[i]
         group = m.camera.findNode(item.layer)
-        if group <> invalid then
+        overIndex = -1
+        if group <> invalid then overIndex = nightChildIndex(group, item.over)
+        ' Missing decor must not turn into a free-floating overlay above the fish.
+        if overIndex >= 0 then
             ' One master per glowing decor, drawn right after that decor, so plants and
             ' decor drawn later in the layer stay in front of the glow.
             master = invalid
@@ -411,10 +420,11 @@ function nightBuildGlow(block as object, freeze as float) as object
                 master = CreateObject("roSGNode", "Group")
                 master.id = "nightGlow" + item.over
                 master.opacity = 0
-                group.insertChild(master, nightChildIndex(group, item.over) + 1)
+                group.insertChild(master, overIndex + 1)
                 masters.push(master)
             end if
             poster = master.createChild("Poster")
+            built += 1
             poster.id = "nightGlow_" + item.id
             poster.uri = item.uri
             poster.width = Int(item.width * item.scale)
@@ -440,18 +450,17 @@ function nightBuildGlow(block as object, freeze as float) as object
             end if
         end if
     end for
-    print "NIGHT glow posters="; items.count(); " of "; block.items.count()
+    print "NIGHT glow posters="; built; " of "; block.items.count()
     return masters
 end function
 
-'Index of the child of group whose id is id, or the last index when there is none (so
-' the caller inserts at the end).
+' Index of the direct child that owns the glow; -1 when the decor was not built.
 function nightChildIndex(group as object, id as string) as integer
     n = group.getChildCount()
     for i = 0 to n - 1
         if group.getChild(i).id = id then return i
     end for
-    return n - 1
+    return -1
 end function
 
 ' The pooled sparkles (P3.6): a fixed pool of Posters in the bubbles layer, each

@@ -170,10 +170,10 @@ function nightWaveKeys(cycles as object, phaseDeg as float, keysPerCycle as inte
 end function
 
 ' Glow items whose over sprite starts with one of groups.
-function nightGlowItems(glow as object) as object
+function nightGlowItems(glow as object, groups = invalid as dynamic) as object
     out = []
     if glow = invalid or glow.items = invalid then return out
-    groups = glow.groups
+    if groups = invalid then groups = glow.groups
     if groups = invalid then groups = []
     for each item in glow.items
         for each g in groups

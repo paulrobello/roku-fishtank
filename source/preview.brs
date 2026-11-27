@@ -36,12 +36,28 @@ sub Main(args as object)
         fixtureStore.write("lastLaunch", fixtureText)
         fixtureStore.flush()
     end if
+    if args.lifeFixture <> invalid then
+        lifeFixture = ParseJson(args.lifeFixture)
+        if type(lifeFixture) = "roAssociativeArray" then
+            store = CreateObject("roRegistrySection", "ReefTank")
+            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+                if lifeFixture[key] <> invalid then store.write(key, lifeFixture[key])
+            end for
+            if lifeFixture.detailProfile <> invalid then store.write("detailProfile", lifeFixture.detailProfile)
+            store.flush()
+        end if
+    end if
     scene = screen.createScene(params.scene)
     screen.show()
     if args.detailProbe = "1" and params.scene = "ReefTank" then
         counts = { fish: 0, schools: 0, seaweed: 0, emission: 0 }
         previewCountDetail(scene, counts)
         print "PREVIEW_DETAIL " + FormatJson(counts)
+    end if
+    if args.lifeProbe = "1" and params.scene = "ReefTank" then
+        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredCoral: 0, archSwimmer: 0, anemone: 0, ripples: 0, starfish: 0, backdropglow: 0, othercoralglow: 0 }
+        previewCountDetail(scene, counts)
+        print "PREVIEW_LIFE " + FormatJson(counts)
     end if
     if args.locale <> invalid and params.scene = "ReefTankSettings" then
         print "PREVIEW_LOCALE "; CreateObject("roDeviceInfo").GetCurrentLocale()
@@ -61,10 +77,31 @@ sub Main(args as object)
         probeUntil = 18000
     end if
     clock = createObject("roTimespan")
+    lifeMenuProbe = args.lifeProbe = "1" and params.scene = "ReefTankSettings"
+    if lifeMenuProbe then timeout = 100
+    priorLifeMenu = ""
     frozen = false
     previousDialogTitle = ""
     while true
         msg = wait(timeout, port)
+        if lifeMenuProbe then
+            places = scene.findNode("places")
+            options = scene.findNode("options")
+            data = { menu: places.visible, focus: options.itemFocused, rows: [] }
+            list = options
+            if places.visible then
+                list = places
+                data.focus = places.itemFocused
+            end if
+            for each row in list.content.getChildren(-1, 0)
+                data.rows.push(row.title)
+            end for
+            status = FormatJson(data)
+            if status <> priorLifeMenu then
+                print "PREVIEW_LIFE_MENU " + status
+                priorLifeMenu = status
+            end if
+        end if
         if args.locale <> invalid and params.scene = "ReefTankSettings" then
             currentDialogTitle = ""
             if scene.dialog <> invalid then currentDialogTitle = scene.dialog.title
@@ -222,6 +259,28 @@ sub previewCountDetail(node as object, counts as object)
     if kind = "Fish" then counts.fish += 1
     if kind = "School" then counts.schools += 1
     if kind = "Seaweed" then counts.seaweed += 1
+    if counts.doesExist("bubbles") then
+        if kind = "Bubbles" then
+            for j = 0 to node.getChildCount() - 1
+                if node.getChild(j).subtype() = "Poster" then counts.bubbles += 1
+            end for
+        end if
+        id = LCase(node.id)
+        if Instr(1, id, "_shrimplane") > 0 then counts.shrimp += 1
+        if Instr(1, id, "_crablane") > 0 then counts.crab += 1
+        if Instr(1, id, "_caustics") > 0 and Instr(1, id, "_causticscroll") = 0 then counts.caustics += 1
+        if kind = "ArchSwimmer" then counts.archSwimmer += 1
+        if Instr(1, id, "_anemonefront") > 0 then counts.anemone += 1
+        if kind = "Group" and Instr(1, id, "_ripplescroll") > 0 then counts.ripples += 1
+        if Instr(1, id, "_starfish") > 0 then counts.starfish += 1
+        if kind = "Poster" then
+            if Left(id, 10) = "mid_coral_" or Left(id, 12) = "front_coral_" then counts.layeredCoral += 1
+            if id = "nightglow_glow_backdrop_1" then counts.backdropglow += 1
+            if Left(id, 9) = "nightglow" and id <> "nightglow_glow_backdrop_1" then counts.othercoralglow += 1
+            if Left(id, 16) = "nightdayshaftray" then counts.dayrays += 1
+            if Left(id, 17) = "nightmoonshaftray" then counts.moonrays += 1
+        end if
+    end if
     if kind = "Poster" then
         id = LCase(node.id)
         uri = LCase(node.uri)

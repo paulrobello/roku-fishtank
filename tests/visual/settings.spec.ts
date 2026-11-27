@@ -64,7 +64,7 @@ test("solar city picker persists and dialogs cancel without changing it", async 
     await page.keyboard.press(key);
     await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
   };
-  for (let i = 0; i < 3; i++) await press("ArrowDown");
+  for (let i = 0; i < 4; i++) await press("ArrowDown");
   await press("Enter");
   await expect(display).toHaveScreenshot("settings-location-picker.png");
   await press("ArrowDown");
@@ -100,7 +100,7 @@ test("solar city picker persists and dialogs cancel without changing it", async 
     null,
     { timeout: 30_000 },
   );
-  for (let i = 0; i < 3; i++) await press("ArrowDown");
+  for (let i = 0; i < 4; i++) await press("ArrowDown");
   await expect.poll(async () => (await display.screenshot()).equals(selected)).toBe(true);
   const log = await page.evaluate(() => (window as PreviewWindow).__preview?.log ?? []);
   expect(log.filter((line) => line.includes("error,") || line.includes("Runtime Error"))).toEqual([]);
@@ -119,7 +119,7 @@ test("ZIP binary lookup saves leading zeros and rejects missing ZIPs", async ({ 
     await page.keyboard.press(key);
     await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
   };
-  for (let i = 0; i < 3; i++) await press("ArrowDown");
+  for (let i = 0; i < 4; i++) await press("ArrowDown");
   await press("Enter");
   await press("Enter");
   await page.keyboard.type("00601", { delay: 100 });
@@ -140,7 +140,7 @@ test("ZIP binary lookup saves leading zeros and rejects missing ZIPs", async ({ 
     () => ["frozen", "error"].includes((window as PreviewWindow).__preview?.status ?? ""),
     null, { timeout: 30_000 },
   );
-  for (let i = 0; i < 3; i++) await press("ArrowDown");
+  for (let i = 0; i < 4; i++) await press("ArrowDown");
   await expect.poll(async () => (await display.screenshot()).equals(saved)).toBe(true);
   const preview = await page.evaluate(() => (window as PreviewWindow).__preview);
   expect(preview?.status, preview?.log.join("\n")).toBe("frozen");
@@ -167,7 +167,7 @@ test("clock format cycles device to 12-hour to 24-hour and persists", async ({ p
     expect(preview?.status, preview?.log.join("\n")).toBe("frozen");
     expect(preview?.log.some((line) => line.includes(`PREVIEW_OPTION Clock format: ${expected}`))).toBe(true);
     expect(preview?.log.filter((line) => /error,|Runtime Error|Type Mismatch/i.test(line))).toEqual([]);
-    for (let i = 0; i < 5; i++) await press("ArrowDown");
+    for (let i = 0; i < 6; i++) await press("ArrowDown");
   };
   await openFormat("Device setting");
   await expect(display).toHaveScreenshot("settings-clock-format-device.png");
@@ -217,14 +217,20 @@ test("Detail cycles to Potato and persists across Settings reload", async ({ pag
     expect(log).toContain(`PREVIEW_OPTION Detail: ${expected}`);
     expect(log).not.toContain("PREVIEW_OPTION Potato mode:");
   };
+  const display = page.locator("#display");
+  const press = async (key: string) => {
+    const before = await display.screenshot();
+    await page.keyboard.press(key);
+    await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
+  };
   await openSettings("Normal");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter"); // High
-  await page.keyboard.press("Enter"); // Potato
+  await press("ArrowDown");
+  await press("Enter"); // High
+  await press("Enter"); // Potato
   await openSettings("Potato");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Enter"); // Low
-  await page.keyboard.press("Enter"); // Normal
+  await press("ArrowDown");
+  await press("Enter"); // Low
+  await press("Enter"); // Normal
   await openSettings("Normal");
 });
 

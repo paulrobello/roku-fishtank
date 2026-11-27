@@ -85,3 +85,25 @@ Attempt recorded after %1 ms	Tentative enregistrée après %1 ms	Intento registr
 0.2.6 - November 24, 2026	0.2.6 - 24 novembre 2026	0.2.6 - 24 de noviembre de 2026	0.2.6 - 24. November 2026	0.2.6 - 24 novembre 2026	0.2.6 - 24 de novembro de 2026
 Gentler fish and seaweed motion, more visible reef drift, and a refreshed rock arch.	Poissons et algues plus calmes, dérive du récif plus visible et arche rocheuse remaniée.	Peces y algas más tranquilos, un vaivén del arrecife más visible y un arco de roca renovado.	Ruhigere Fische und Algen, deutlichere Riffbewegung und ein überarbeiteter Felsbogen.	Pesci e alghe più tranquilli, movimento della barriera più visibile e arco roccioso rinnovato.	Peixes e algas mais tranquilos, movimento do recife mais visível e um arco de rocha renovado.
 Four Detail levels, including a quieter Low setting without glow effects.	Quatre niveaux de détail, dont un niveau Faible plus sobre et sans effets lumineux.	Cuatro niveles de detalle, incluido un nivel Bajo más tranquilo y sin efectos de brillo.	Vier Detailstufen, darunter die ruhigere Stufe Niedrig ohne Leuchteffekte.	Quattro livelli di dettaglio, tra cui il più tranquillo Basso senza effetti luminosi.	Quatro níveis de detalhe, incluindo o nível Baixo, mais tranquilo e sem efeitos de brilho.
+Tank Life	Vie du récif	Vida del arrecife	Riffleben	Vita della barriera	Vida do recife
+Bubbles	Bulles	Burbujas	Luftblasen	Bolle	Bolhas
+Seaweed	Algues	Algas	Seegras	Alghe	Algas
+Shrimp	Crevette	Camarón	Garnele	Gamberetto	Camarão
+Crab	Crabe	Cangrejo	Krabbe	Granchio	Caranguejo
+Glow	Lueur	Resplandor	Leuchten	Bagliore	Brilho
+Back to settings	Retour aux réglages	Volver a los ajustes	Zurück zu den Einstellungen	Torna alle impostazioni	Voltar às configurações
+Unavailable in this Detail preset	Indisponible à ce niveau de détail	No disponible en este nivel de detalle	Auf dieser Detailstufe nicht verfügbar	Non disponibile con questo livello di dettaglio	Indisponível neste nível de detalhe
+Auto follows Detail. Changes apply at next launch.	Auto suit Détail. Changements au prochain lancement.	Automático sigue Detalle. Cambios al próximo inicio.	Auto folgt der Detailstufe. Änderungen gelten beim nächsten Start.	Auto segue Dettaglio. Modifiche al prossimo avvio.	Auto segue Detalhe. Mudanças na próxima execução.
+0.2.8 - November 24, 2026	0.2.8 - 24 novembre 2026	0.2.8 - 24 de noviembre de 2026	0.2.8 - 24. November 2026	0.2.8 - 24 novembre 2026	0.2.8 - 24 de novembro de 2026
+Tank Life settings let you choose bubbles, seaweed, shrimp, crab, and glow separately.	Les réglages Vie du récif permettent de choisir séparément bulles, algues, crevette, crabe et lueur.	Los ajustes Vida del arrecife permiten elegir por separado burbujas, algas, camarón, cangrejo y resplandor.	In Riffleben lassen sich Luftblasen, Seegras, Garnele, Krabbe und Leuchten einzeln einstellen.	Le impostazioni Vita della barriera consentono di scegliere separatamente bolle, alghe, gamberetto, granchio e bagliore.	As configurações Vida do recife permitem escolher bolhas, algas, camarão, caranguejo e brilho separadamente.
+Low detail has a continuous reef backdrop and a more visible pan.	Le niveau Faible offre un fond de récif continu et un déplacement plus visible.	El detalle Bajo usa un fondo de arrecife continuo con un desplazamiento más visible.	Die niedrige Detailstufe zeigt einen durchgehenden Riffhintergrund und eine sichtbarere Kamerafahrt.	Il livello Basso usa uno sfondo continuo con uno scorrimento più visibile.	O detalhe Baixo usa um fundo contínuo com um movimento mais visível.
+Caustics	Caustiques	Cáusticas	Lichtmuster	Caustiche	Cáusticas
+God rays	Rayons lumineux	Rayos de luz	Lichtstrahlen	Raggi di luce	Raios de luz
+0.2.9 - November 24, 2026	0.2.9 - 24 novembre 2026	0.2.9 - 24 de noviembre de 2026	0.2.9 - 24. November 2026	0.2.9 - 24 novembre 2026	0.2.9 - 24 de novembro de 2026
+Tank Life is now below Detail, with separate controls for caustics and God rays.	Vie du récif est maintenant sous Détail, avec des réglages séparés pour les caustiques et les rayons lumineux.	Vida del arrecife está ahora debajo de Detalle, con controles separados para las cáusticas y los rayos de luz.	Riffleben steht jetzt unter Detail, mit getrennten Einstellungen für Lichtmuster und Lichtstrahlen.	Vita della barriera è ora sotto Dettaglio, con controlli separati per caustiche e raggi di luce.	Vida do recife agora fica abaixo de Detalhe, com controles separados para cáusticas e raios de luz.
+Fish school	Banc de poissons	Banco de peces	Fischschwarm	Banco di pesci	Cardume
+Layered coral	Couches de corail	Capas de coral	Korallenschichten	Strati di corallo	Camadas de coral
+Arch swimmer	Poisson sous l’arche	Pez bajo el arco	Fisch im Riffbogen	Pesce sotto l’arco	Peixe sob o arco
+Anemone	Anémone	Anémona	Seeanemone	Anemone	Anêmona
+Ripples	Ondulations	Ondulaciones	Wellenbewegung	Increspature	Ondulações
+Starfish	Étoile de mer	Estrella de mar	Seestern	Stella marina	Estrela-do-mar

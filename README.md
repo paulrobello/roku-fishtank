@@ -497,9 +497,28 @@ If an older or resource-constrained Roku struggles with the full scene, enable
 three individual fish, day/night tint, and the optional clock. It skips both
 schools, the arch swimmer, shrimp, crab, anemone, bubbles, seaweed and lighting
 effects. Large plates decode into smaller textures without changing their
-display geometry. Normal is the default on a fresh device. Low adds six individual fish,
-sparse coral and one seaweed stalk while retaining the quieter backdrop. It
-uses day/night tint but does not allocate glow or bioluminescent effects.
+display geometry. Normal is the default on a fresh device. Low uses a continuous
+reef backdrop, including its painted coral and sand, with six individual fish
+and one seaweed stalk. With Camera Drift enabled, its backdrop pans farther
+than in the other presets. Low uses day/night tint and leaves Glow off in Auto.
+
+In **Tank Life**, directly below **Detail**, choose Auto, On, or Off separately for
+bubbles, seaweed, shrimp, crab, glow, caustics, God rays, the fish school,
+layered coral, the arch swimmer, anemone, ripples, and starfish. Auto preserves
+each preset's default look. Layered coral controls the extra scenery layers
+and swaying corals, not the painted reef backdrop. Turning off the anemone
+also turns off clownfish hosting; it does not affect the other critters.
+Glow controls night coral glow, sparkles, and flashlight fish without
+disabling the day/night tint. The fish school toggle disables both the day
+school and the flashlight fish. Caustics controls the moving light patterns
+on the sand; God rays controls both daytime and moonlit shafts. On Low, set
+Glow to On for sparkles and glow on the painted coral behind the fish.
+Caustics and God rays remain unavailable,
+and opted-in bubbles are limited to 12.
+Potato keeps all Tank Life options unavailable; saved choices return when you
+switch to a compatible preset. Changes apply at the next screensaver launch,
+including Roku Preview.
+
 Normal uses the former Low population and High uses the former Medium
 population, both with full scenery. On upgrade, the 0.2.5 Potato selection
 stays Potato, former Low becomes Normal, and former Medium/High become

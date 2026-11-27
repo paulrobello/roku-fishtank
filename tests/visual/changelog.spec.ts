@@ -15,12 +15,12 @@ test("changelog cycles build history and closes without changing settings", asyn
     await page.keyboard.press(key);
     await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
   };
-  for (let i = 0; i < 6; i++) await press("ArrowDown");
+  for (let i = 0; i < 7; i++) await press("ArrowDown");
   const settings = await display.screenshot();
   await press("Enter");
   await expect(display).toHaveScreenshot("settings-changelog-unreleased.png");
   const newest = await display.screenshot();
-  for (const name of ["022", "021", "011"]) {
+  for (const name of ["029", "028", "026", "022", "021", "011"]) {
     await press("Enter");
     await expect(display).toHaveScreenshot(`settings-changelog-${name}.png`);
   }
@@ -49,14 +49,14 @@ test("background clock toggles off to on and persists across settings reload", a
     await page.keyboard.press(key);
     await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
   };
-  for (let i = 0; i < 4; i++) await press("ArrowDown");
+  for (let i = 0; i < 5; i++) await press("ArrowDown");
   await expect(display).toHaveScreenshot("settings-clock-off.png");
   const off = await display.screenshot();
   await press("Enter");
   await expect(display).toHaveScreenshot("settings-clock-on.png");
   const on = await display.screenshot();
   await openSettings();
-  for (let i = 0; i < 4; i++) await press("ArrowDown");
+  for (let i = 0; i < 5; i++) await press("ArrowDown");
   await expect.poll(async () => (await display.screenshot()).equals(on)).toBe(true);
   await press("Enter");
   await expect.poll(async () => (await display.screenshot()).equals(off)).toBe(true);

@@ -134,9 +134,11 @@ sub schoolRenderPaths(now as integer)
             points.push(item.member.seg[offset + k])
         end for
         originals.push(points)
-        smooth = motionSmoothPath(points, m.ellipses)
         drawn = item.node.translation
-        smooth = motionBridge(smooth, [drawn[0] + m.anchor[0], drawn[1] + m.anchor[1]], m.ellipses, remain * m.cfg.tick / m.speed)
+        current = [drawn[0] + m.anchor[0], drawn[1] + m.anchor[1]]
+        relevant = motionRelevantEllipses(points, current, m.ellipses)
+        smooth = motionSmoothPath(points, relevant)
+        smooth = motionBridge(smooth, current, relevant, remain * m.cfg.tick / m.speed)
         rounded.push(smooth)
     end for
     if not motionSchoolClear(rounded, m.cfg.minDist) then rounded = originals

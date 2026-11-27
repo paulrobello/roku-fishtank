@@ -11,6 +11,34 @@ function motionHermite(a as float, b as float, ma as float, mb as float, u as fl
     return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * ma + (-2 * u3 + 3 * u2) * b + (u3 - u2) * mb
 end function
 
+' Monotone smoothing stays in the waypoint bounds. A handoff adds at most the
+' full displayed-start offset on each axis. Keep obstacles touching that union,
+' with extra room for steerSkin and float rounding before exact chord checks.
+function motionRelevantEllipses(points as object, current as object, ellipses as object) as object
+    first = points[0]
+    left = first[0]
+    right = first[0]
+    top = first[1]
+    bottom = first[1]
+    for each p in points
+        if p[0] < left then left = p[0]
+        if p[0] > right then right = p[0]
+        if p[1] < top then top = p[1]
+        if p[1] > bottom then bottom = p[1]
+    end for
+    dx = current[0] - first[0]
+    dy = current[1] - first[1]
+    if dx < 0 then left += dx else right += dx
+    if dy < 0 then top += dy else bottom += dy
+    relevant = []
+    for each e in ellipses
+        rx = e.rx * 1.001
+        ry = e.ry * 1.001
+        if left <= e.cx + rx and right >= e.cx - rx and top <= e.cy + ry and bottom >= e.cy - ry then relevant.push(e)
+    end for
+    return relevant
+end function
+
 ' Four linear render samples per steering interval (31.25 ms at the usual 8 Hz).
 ' Test every rendered chord; unsafe rounded spans retain the approved straight path.
 function motionSmoothPath(points as object, ellipses as object) as object

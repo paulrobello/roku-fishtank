@@ -255,7 +255,10 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
         probe.vy = agent.vy
         steerMove(probe, ellipses, dt)
         if schoolSpacedFrom(members, i, probe.x, probe.y, min2) then
-            steerMove(agent, ellipses, dt)
+            agent.x = probe.x
+            agent.y = probe.y
+            agent.vx = probe.vx
+            agent.vy = probe.vy
         else
             agent.vx = 0
             agent.vy = 0

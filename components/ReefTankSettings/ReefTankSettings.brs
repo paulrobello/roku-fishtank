@@ -2,7 +2,7 @@
 sub init()
     PANEL_W = 1100
     PANEL_H = 760
-    m.rowH = 58
+    m.rowH = 52
     m.rowsY = 200
     dr = m.top.currentDesignResolution
     s = dr.width / 1920.0
@@ -40,8 +40,7 @@ sub init()
     settingsUiPlace(m.top.findNode("subtitle"), smallFont, 60, 110, PANEL_W - 120, 64)
     settingsUiPlace(m.top.findNode("hint"), smallFont, 60, PANEL_H - 82, PANEL_W - 120, 64)
 
-    ' Keep Solar location at index 3 even when new persisted preferences are added.
-    m.keys = ["nightMode", "density", "drift", "solarLocation", "digitalClock", "clockFormat", "changelog", "launchReport"]
+    m.keys = ["nightMode", "density", "tankLife", "drift", "solarLocation", "digitalClock", "clockFormat", "changelog", "launchReport"]
     m.titles = { nightMode: tr("Night mode"), density: tr("Detail"), drift: tr("Camera drift"), digitalClock: tr("Background clock"), clockFormat: tr("Clock format") }
     m.shown = {
         nightMode: { auto: tr("Auto"), day: tr("Always day"), night: tr("Always night") }
@@ -50,6 +49,14 @@ sub init()
         digitalClock: { on: tr("On"), off: tr("Off") }
         clockFormat: { device: tr("Device setting"), "12h": tr("12-hour"), "24h": tr("24-hour") }
     }
+    m.lifeKeys = settingsTankLifeKeys()
+    m.lifeTitles = {
+        bubbles: tr("Bubbles"), seaweed: tr("Seaweed"), shrimp: tr("Shrimp"), crab: tr("Crab")
+        glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
+        fishSchool: tr("Fish school"), layeredCoral: tr("Layered coral"), archSwimmer: tr("Arch swimmer")
+        anemone: tr("Anemone"), ripples: tr("Ripples"), starfish: tr("Starfish")
+    }
+    m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off") }
     m.store = settingsRegistryStore()
     m.values = settingsLoad(m.store)
     m.location = settingsLocationLoad(m.store)
@@ -93,6 +100,8 @@ sub settingsUiRefresh()
             m.options.content.getChild(i).title = tr("Changelog")
         else if key = "launchReport" then
             m.options.content.getChild(i).title = tr("Launch report")
+        else if key = "tankLife" then
+            m.options.content.getChild(i).title = tr("Tank Life")
         else
             m.options.content.getChild(i).title = tr("%1: %2").replace("%1", m.titles[key]).replace("%2", m.shown[key][m.values[key]])
         end if
@@ -111,6 +120,10 @@ sub settingsUiSelected()
         settingsUiLaunchReport()
         return
     end if
+    if key = "tankLife" then
+        settingsUiTankLife()
+        return
+    end if
     if key = "changelog" then
         m.changelogEntries = ParseJson(ReadAsciiFile("pkg:/config/changelog.json"))
         if m.changelogEntries = invalid then return
@@ -122,6 +135,35 @@ sub settingsUiSelected()
     m.values[key] = settingsStep(key, m.values[key], 1)
     settingsSave(m.store, m.values)
     settingsUiRefresh()
+end sub
+
+sub settingsUiTankLife()
+    m.placeMode = "tankLife"
+    names = []
+    for each key in m.lifeKeys
+        names.push(settingsUiTankLifeLabel(key))
+    end for
+    names.push(tr("Back to settings"))
+    settingsUiShowPlaces(names, tr("Tank Life"))
+    m.top.findNode("hint").text = tr("Auto follows Detail. Changes apply at next launch.")
+end sub
+
+function settingsUiTankLifeLabel(key as string) as string
+    value = m.lifeShown[m.values[key]]
+    if not settingsTankLifeAvailable(m.values.density, key) then value = tr("Unavailable in this Detail preset")
+    return tr("%1: %2").replace("%1", m.lifeTitles[key]).replace("%2", value)
+end function
+
+sub settingsUiTankLifeSelected(selected as integer)
+    if selected = m.lifeKeys.count() then
+        settingsUiEndPlaces()
+    else if selected < m.lifeKeys.count() then
+        key = m.lifeKeys[selected]
+        if not settingsTankLifeAvailable(m.values.density, key) then return
+        m.values[key] = settingsStep(key, m.values[key], 1)
+        settingsSave(m.store, m.values)
+        m.places.content.getChild(selected).title = settingsUiTankLifeLabel(key)
+    end if
 end sub
 
 sub settingsUiLocation()
@@ -228,6 +270,13 @@ sub settingsUiShowPlaces(names as object, title as string)
     for each name in names
         content.createChild("ContentNode").title = name
     end for
+    if m.placeMode = "tankLife" then
+        m.places.itemSize = [980, m.rowH]
+        m.places.numRows = names.count()
+    else
+        m.places.itemSize = [980, 80]
+        m.places.numRows = 5
+    end if
     m.places.content = content
     m.places.jumpToItem = 0
     m.options.visible = false
@@ -239,6 +288,10 @@ end sub
 sub settingsUiPlaceSelected()
     selected = m.places.itemSelected
     if selected < 0 then return
+    if m.placeMode = "tankLife" then
+        settingsUiTankLifeSelected(selected)
+        return
+    end if
     if m.placeMode = "zip" then
         settingsUiZipSelected(selected)
         return
@@ -272,6 +325,7 @@ end sub
 
 sub settingsUiEndPlaces()
     m.zipDigits = invalid
+    m.placeMode = ""
     m.top.findNode("hint").text = tr("OK changes a value. Up / down moves. Back saves and exits.")
     m.countryRows = invalid
     m.cityRows = invalid

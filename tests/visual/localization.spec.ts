@@ -47,14 +47,14 @@ for (const locale of locales) {
     }
     // English regional copies share base UI; exercise full translated paths elsewhere.
     if (!locale.startsWith("en_")) {
-      for (let i = 0; i < 3; i++) await press("ArrowDown");
+      for (let i = 0; i < 4; i++) await press("ArrowDown");
       await press("Enter");
       await expect(display).toHaveScreenshot(`locale-${locale}-location.png`);
       await press("ArrowDown");
       await press("Enter");
       await expect(display).toHaveScreenshot(`locale-${locale}-countries.png`);
-      await press("Enter"); // Cancel; focus returns to Solar location (row 3).
-      for (let i = 0; i < 3; i++) await press("ArrowDown"); // Changelog is row 6.
+      await press("Enter"); // Cancel; focus returns to Solar location (row 4).
+      for (let i = 0; i < 3; i++) await press("ArrowDown"); // Changelog is row 7.
       await press("Enter");
       await expect(display).toHaveScreenshot(`locale-${locale}-changelog.png`);
     }
@@ -76,7 +76,7 @@ for (const locale of ["de_DE", "fr_CA", "es_ES"]) {
       await page.keyboard.press(key);
       await expect.poll(async () => (await display.screenshot()).equals(before)).toBe(false);
     };
-    for (let i = 0; i < 3; i++) await press("ArrowDown");
+    for (let i = 0; i < 4; i++) await press("ArrowDown");
     const original = await display.screenshot();
     await press("Enter");
     await press("Enter");

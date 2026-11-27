@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Reef Tank settings screen (P5.2), shown by RunScreenSaverSettings. Eight rows
-    (Night mode, Fish density, Camera drift, Solar location, Background clock, Clock format, Changelog, Launch report): OK changes
-    a preference or opens its dialog; changelog is read-only.
+    Reef Tank settings screen (P5.2), shown by RunScreenSaverSettings. OK changes
+    a preference or opens a native list or dialog; changelog is read-only.
     up/down moves between rows, Back exits. Every change is saved to the registry at once.
     Overdraw: the backdrop and one dim layer are the only full-screen layers (no
     background Rectangle under the backdrop); the panel covers about a third of the screen.
