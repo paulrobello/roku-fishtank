@@ -36,19 +36,38 @@ sub Main(args as object)
         fixtureStore.write("lastLaunch", fixtureText)
         fixtureStore.flush()
     end if
+    if params.scene = "ReefTankSettings" and args.motionReportFixture <> invalid then
+        fixtureStore = createObject("roRegistrySection", "ReefTankDiagnostics")
+        fixtureText = "{}"
+        if args.motionReportFixture = "ready" then
+            options = { detail: "normal", fishSchool: "small", fishPopulation: "fewer", fishMotion: "gentle", nightMode: "auto", isNight: true, drift: true, digitalClock: false, tankLife: { fishSchool: true, smallSchool: true } }
+            fixtureText = formatJson({ schema: 1, model: "3810X", os: "16.0.4 / 853", build: "0.2.0016", options: options, durationMs: 30004, intervals: 1763, longGaps: 4, maxIntervalMs: 89, p95IntervalMs: 20 })
+        end if
+        fixtureStore.write("lastMotionReport", fixtureText)
+        fixtureStore.flush()
+    end if
     if args.lifeFixture <> invalid then
         lifeFixture = ParseJson(args.lifeFixture)
         if type(lifeFixture) = "roAssociativeArray" then
             store = CreateObject("roRegistrySection", "ReefTank")
-            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish"]
+            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish", "fishPopulation", "fishMotion"]
                 if lifeFixture[key] <> invalid then store.write(key, lifeFixture[key])
             end for
             if lifeFixture.detailProfile <> invalid then store.write("detailProfile", lifeFixture.detailProfile)
             store.flush()
         end if
     end if
+    motionCaptureProbe = params.scene = "ReefTank" and args.motionReportFixture = "record"
+    if motionCaptureProbe then
+        fixtureStore = createObject("roRegistrySection", "ReefTankDiagnostics")
+        fixtureStore.write("motionReportArm", "1")
+        fixtureStore.write("lastMotionReport", "")
+        fixtureStore.flush()
+        screen.getGlobalNode().addFields({ reefNativeStartup: true })
+    end if
     scene = screen.createScene(params.scene)
     screen.show()
+    if motionCaptureProbe then scene.launchWatch = true
     if args.detailProbe = "1" and params.scene = "ReefTank" then
         counts = { fish: 0, schools: 0, seaweed: 0, emission: 0 }
         previewCountDetail(scene, counts)
@@ -78,12 +97,23 @@ sub Main(args as object)
     end if
     clock = createObject("roTimespan")
     lifeMenuProbe = args.lifeProbe = "1" and params.scene = "ReefTankSettings"
-    if lifeMenuProbe then timeout = 100
+    if lifeMenuProbe or motionCaptureProbe then timeout = 100
+    priorMotionProbe = ""
     priorLifeMenu = ""
     frozen = false
     previousDialogTitle = ""
     while true
         msg = wait(timeout, port)
+        if motionCaptureProbe then
+            rawReport = fixtureStore.read("lastMotionReport")
+            report = invalid
+            if rawReport <> "" then report = ParseJson(rawReport)
+            state = FormatJson({ launch: scene.launchOutcome, report: report, armed: fixtureStore.read("motionReportArm") = "1", sampling: scene.findNode("motionReportTicker") <> invalid })
+            if state <> priorMotionProbe then
+                print "PREVIEW_MOTION_CAPTURE " + state
+                priorMotionProbe = state
+            end if
+        end if
         if lifeMenuProbe then
             places = scene.findNode("places")
             options = scene.findNode("options")
@@ -96,6 +126,11 @@ sub Main(args as object)
             for each row in list.content.getChildren(-1, 0)
                 data.rows.push(row.title)
             end for
+            if scene.dialog <> invalid and scene.dialog.isSubtype("StandardMessageDialog") and not scene.dialog.wasClosed then
+                data.dialog = scene.dialog.title
+                data.buttons = scene.dialog.buttons
+                data.messages = scene.dialog.message
+            end if
             status = FormatJson(data)
             if status <> priorLifeMenu then
                 print "PREVIEW_LIFE_MENU " + status

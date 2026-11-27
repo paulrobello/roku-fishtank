@@ -1,5 +1,5 @@
 function potatoTestSuite() as object
-    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "lionfish", fn: potatoTest_lionfish }, { name: "backdropPan", fn: potatoTest_backdropPan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
+    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "motionOptions", fn: potatoTest_motionOptions }, { name: "lionfish", fn: potatoTest_lionfish }, { name: "backdropPan", fn: potatoTest_backdropPan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
 end function
 
 sub potatoTest_plan(t as object)
@@ -130,4 +130,32 @@ sub potatoTest_lionfish(t as object)
         assertEqual(t, allFish, sample.fish, sample.detail + " fish budget")
         assertEqual(t, lions, sample.lion, sample.detail + " lionfish")
     end for
+end sub
+
+sub potatoTest_motionOptions(t as object)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    for each detail in ["low", "normal", "high"]
+        fullPlan = reefDetailFishPlan(cfg, detail, true, true)
+        smallPlan = reefDetailFishPlan(cfg, detail, true, true, true, true)
+        assertEqual(t, smallPlan.school.count, Int((fullPlan.school.count + 1) / 2), detail + " small day school")
+        assertEqual(t, smallPlan.nightSchool.count, Int((fullPlan.nightSchool.count + 1) / 2), detail + " small night school")
+        assertEqual(t, smallPlan.lanes.count(), fullPlan.lanes.count(), detail + " preserve lane coverage")
+        lions = 0
+        for i = 0 to fullPlan.lanes.count() - 1
+            oldCount = 0
+            newCount = 0
+            for each group in fullPlan.lanes[i].groups
+                oldCount += group.count
+            end for
+            for each group in smallPlan.lanes[i].groups
+                newCount += group.count
+                if group.species = "lionfish" then lions += group.count
+            end for
+            assertEqual(t, newCount, Int((oldCount + 1) / 2), detail + " halves each lane")
+        end for
+        assertEqual(t, lions, 1, detail + " retains a permitted lionfish")
+    end for
+    low = reefDetailFishPlan(cfg, "low", false, false, true, true)
+    assertEqual(t, low.school, invalid, "Off wins")
+    assertEqual(t, reefDetailFishPlan(cfg, "potato", true, true, true, true).school, invalid, "Potato cannot allocate a school")
 end sub

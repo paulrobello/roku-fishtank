@@ -51,15 +51,19 @@ sub init()
     m.turnNarrow = 0.22
     m.turnPitch = 0.14
     m.turnRise = 0.08
-    m.turnAnim.duration = fishTurnDuration(serial)
+    m.serial = serial
+    fishApplyTurnDuration()
     m.bodyHeight = 0.0
     m.artFacing = 1
     m.shownFacing = 1
     m.loaded = false
-    m.serial = serial
     m.blinkAnim = invalid
     m.nightOnly = false
     m.turnAnim.observeField("state", "onTurnState")
+end sub
+
+sub fishApplyTurnDuration()
+    if m.turnAnim <> invalid and m.serial <> invalid then m.turnAnim.duration = fishGentleTurnDuration(m.serial, m.top.gentleMotion)
 end sub
 
 function fishFindSet(name as string, body as string, tail as string, fin as string, tailInterp as string, finInterp as string, fade as string, tailLag as string, tailWrap as string, tailSway as string) as object

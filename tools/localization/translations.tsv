@@ -108,3 +108,30 @@ Arch swimmer	Poisson sous l’arche	Pez bajo el arco	Fisch im Riffbogen	Pesce so
 Anemone	Anémone	Anémona	Seeanemone	Anemone	Anêmona
 Ripples	Ondulations	Ondulaciones	Wellenbewegung	Increspature	Ondulações
 Starfish	Étoile de mer	Estrella de mar	Seestern	Stella marina	Estrela-do-mar
+Fish population	Population de poissons	Población de peces	Fischbestand	Popolazione di pesci	Quantidade de peixes
+Fish motion	Mouvement des poissons	Movimiento de los peces	Fischbewegung	Movimento dei pesci	Movimento dos peixes
+Small	Petit	Pequeño	Klein	Piccolo	Pequeno
+Fewer	Moins	Menos	Weniger	Meno	Menos
+Gentle	Doux	Suave	Sanft	Delicato	Suave
+Motion Report	Rapport de mouvement	Informe de movimiento	Bewegungsbericht	Rapporto sul movimento	Relatório de movimento
+0.2.16 - November 27, 2026	0.2.16 - 27 novembre 2026	0.2.16 - 27 de noviembre de 2026	0.2.16 - 27. November 2026	0.2.16 - 27 novembre 2026	0.2.16 - 27 de novembro de 2026
+Choose a small fish school, fewer individual fish, or gentler swimming.	Choisissez un petit banc, moins de poissons ou une nage plus douce.	Elige un banco pequeño, menos peces o una natación más suave.	Wähle einen kleinen Schwarm, weniger Einzelfische oder sanfteres Schwimmen.	Scegli un piccolo banco, meno pesci o un nuoto più delicato.	Escolha um cardume menor, menos peixes ou um nado mais suave.
+An optional Motion Report helps diagnose stutter after launch.	Un rapport facultatif aide à diagnostiquer les saccades après le lancement.	Un informe opcional ayuda a diagnosticar tirones después del inicio.	Ein optionaler Bewegungsbericht hilft, Ruckler nach dem Start zu untersuchen.	Un rapporto facoltativo aiuta a diagnosticare gli scatti dopo l’avvio.	Um relatório opcional ajuda a diagnosticar travamentos após o início.
+Day	Jour	Día	Tag	Giorno	Dia
+Night	Nuit	Noche	Nacht	Notte	Noite
+Record the next run, then leave the tank running for at least 30 seconds.	Enregistrez la prochaine séance et laissez l’aquarium tourner au moins 30 secondes.	Graba la próxima sesión y deja el acuario en marcha al menos 30 segundos.	Zeichne den nächsten Lauf auf und lasse das Aquarium mindestens 30 Sekunden laufen.	Registra la prossima sessione e lascia l’acquario attivo per almeno 30 secondi.	Grave a próxima sessão e deixe o aquário ativo por pelo menos 30 segundos.
+Armed for the next run. Leave the tank running for at least 30 seconds.	Prêt pour la prochaine séance. Laissez l’aquarium tourner au moins 30 secondes.	Listo para la próxima sesión. Deja el acuario en marcha al menos 30 segundos.	Für den nächsten Lauf bereit. Lasse das Aquarium mindestens 30 Sekunden laufen.	Pronto per la prossima sessione. Lascia l’acquario attivo per almeno 30 secondi.	Pronto para a próxima sessão. Deixe o aquário ativo por pelo menos 30 segundos.
+No completed motion report yet.	Aucun rapport de mouvement terminé.	No hay informes de movimiento completados.	Noch kein abgeschlossener Bewegungsbericht.	Nessun rapporto sul movimento completato.	Nenhum relatório de movimento concluído.
+Last completed report	Dernier rapport terminé	Último informe completado	Letzter abgeschlossener Bericht	Ultimo rapporto completato	Último relatório concluído
+Sample: %1 s, %2 intervals	Échantillon : %1 s, %2 intervalles	Muestra: %1 s, %2 intervalos	Messung: %1 s, %2 Intervalle	Campione: %1 s, %2 intervalli	Amostra: %1 s, %2 intervalos
+Gaps of 50 ms or more: %1	Pauses d’au moins 50 ms : %1	Pausas de 50 ms o más: %1	Pausen ab 50 ms: %1	Pause di almeno 50 ms: %1	Pausas de 50 ms ou mais: %1
+95th percentile at most %1 ms; longest %2 ms	95e percentile : au plus %1 ms ; maximum : %2 ms	Percentil 95: como máximo %1 ms; máximo: %2 ms	95. Perzentil: höchstens %1 ms; Maximum: %2 ms	95º percentile: al massimo %1 ms; massimo: %2 ms	Percentil 95: até %1 ms; maior intervalo: %2 ms
+No animation intervals recorded. Try another run.	Aucun intervalle d’animation mesuré. Réessayez.	No se midieron intervalos de animación. Intenta otra sesión.	Keine Animationsintervalle gemessen. Versuche es erneut.	Nessun intervallo di animazione misurato. Riprova.	Nenhum intervalo de animação medido. Tente uma nova sessão.
+Local only. Samples animation timing, not displayed FPS.	Sur cet appareil uniquement. Mesure l’animation, pas les images affichées par seconde.	Solo en este dispositivo. Mide la animación, no los FPS mostrados.	Nur lokal. Misst Animationstakt, nicht die angezeigten Bilder pro Sekunde.	Solo in locale. Misura i tempi dell’animazione, non i FPS visualizzati.	Somente local. Mede o ritmo da animação, não os FPS exibidos.
+Record next run	Enregistrer la prochaine séance	Grabar la próxima sesión	Nächsten Lauf aufzeichnen	Registra prossima sessione	Gravar próxima sessão
+Cancel recording	Annuler l’enregistrement	Cancelar grabación	Aufzeichnung abbrechen	Annulla registrazione	Cancelar gravação
+Recorded settings	Réglages enregistrés	Ajustes registrados	Aufgezeichnete Einstellungen	Impostazioni registrate	Configurações registradas
+Recording canceled.	Enregistrement annulé.	Grabación cancelada.	Aufzeichnung abgebrochen.	Registrazione annullata.	Gravação cancelada.
+Could not change the recording setting.	Impossible de modifier le réglage d’enregistrement.	No se pudo cambiar el ajuste de grabación.	Aufzeichnungseinstellung konnte nicht geändert werden.	Impossibile modificare l’impostazione di registrazione.	Não foi possível alterar a configuração de gravação.
+More settings	Autres réglages	Más ajustes	Weitere Einstellungen	Altre impostazioni	Mais configurações
+Back to report	Retour au rapport	Volver al informe	Zurück zum Bericht	Torna al rapporto	Voltar ao relatório

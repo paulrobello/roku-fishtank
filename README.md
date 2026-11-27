@@ -516,9 +516,12 @@ on the sand; God rays controls both daytime and moonlit shafts. On Low, set
 Glow to On for sparkles and glow on the painted coral behind the fish.
 Caustics and God rays remain unavailable,
 and opted-in bubbles are limited to 12.
-Potato keeps all Tank Life options unavailable; saved choices return when you
-switch to a compatible preset. Changes apply at the next screensaver launch,
-including Roku Preview.
+**Fish school: Small** keeps about half the fish in each school; it also opts
+in to schooling on Low. **Fish population: Fewer** cuts the individual fish
+budget without changing scenery, and keeps a lionfish where enabled.
+**Fish motion: Gentle** softens bursts and turns. Potato still skips optional
+life and already uses the smallest fish population, but supports Gentle.
+Changes apply at the next screensaver launch, including Roku Preview.
 
 Normal uses the former Low population and High uses the former Medium
 population, both with full scenery. On upgrade, the 0.2.5 Potato selection
@@ -532,6 +535,10 @@ stages. **Launch report** records the latest attempt that reached app code.
 dismissed, or stopped before a result could be recorded. A later pressure
 exit is recorded as such even if that activation initially rendered.
 Render-ready is asset readiness, not proof of a displayed first frame.
+To investigate stutter, open **Motion Report** and choose **Record next run**.
+Leave the screensaver running for at least 30 seconds after it starts, then
+return to the report. It stores only a local summary of animation timing and
+the active settings, not a recording of the screen or a verified display FPS.
 
 ### Local sunrise and sunset
 

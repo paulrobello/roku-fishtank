@@ -37,6 +37,7 @@ sub onConfigUri()
     if beh <> invalid and over <> invalid then beh = brainMerge(beh, over)
     if cfg.pitch = invalid then print "FishBrain ERROR: config '"; m.top.configUri; "' has no pitch block; fish stay level"
     m.cfg = cfg
+    m.cfg.gentleMotion = m.top.gentleMotion
     m.world = brainNewWorld(cfg, beh)
     m.speed = brainPreviewSpeed()
     m.nodeLogSeconds = cfg.nodeLogSeconds
@@ -106,6 +107,7 @@ function brainBuildFish(prefix as string, i as integer, species as string, ancho
     node.swimSpeed = state.speed
     node.tailSpeed = state.speed
     node.enableGlow = m.top.enableGlow
+    node.gentleMotion = m.top.gentleMotion
     node.blinkSeed = m.seed + 7919 * (i + 1)
     node.species = species
     laneStyleFish(node, anchor, m.top.fishScale, m.top.fishTint)

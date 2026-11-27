@@ -11,6 +11,15 @@
     ]
   },
   {
+    "version": "0.2.16",
+    "status": "development-build",
+    "title": "0.2.16 - November 27, 2026",
+    "message": [
+      "Choose a small fish school, fewer individual fish, or gentler swimming.",
+      "An optional Motion Report helps diagnose stutter after launch."
+    ]
+  },
+  {
     "version": "0.2.9",
     "status": "development-build",
     "title": "0.2.9 - November 24, 2026",

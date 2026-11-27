@@ -4,6 +4,12 @@ function fishTurnDuration(serial as integer) as float
     return 1.2 + ((serial * 37) mod 21) / 100.0
 end function
 
+function fishGentleTurnDuration(serial as integer, gentle as boolean) as float
+    base = fishTurnDuration(serial)
+    if gentle then return base * 1.45
+    return base
+end function
+
 ' Fins keep their original timing. Tails follow actual travel speed independently.
 function fishBeatPeriods(speed as float) as object
     finSpeed = speed

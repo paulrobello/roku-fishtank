@@ -40,7 +40,7 @@ sub init()
     settingsUiPlace(m.top.findNode("subtitle"), smallFont, 60, 110, PANEL_W - 120, 64)
     settingsUiPlace(m.top.findNode("hint"), smallFont, 60, PANEL_H - 82, PANEL_W - 120, 64)
 
-    m.keys = ["nightMode", "density", "tankLife", "drift", "solarLocation", "digitalClock", "clockFormat", "changelog", "launchReport"]
+    m.keys = ["nightMode", "density", "tankLife", "drift", "solarLocation", "digitalClock", "clockFormat", "changelog", "launchReport", "motionReport"]
     m.titles = { nightMode: tr("Night mode"), density: tr("Detail"), drift: tr("Camera drift"), digitalClock: tr("Background clock"), clockFormat: tr("Clock format") }
     m.shown = {
         nightMode: { auto: tr("Auto"), day: tr("Always day"), night: tr("Always night") }
@@ -50,13 +50,16 @@ sub init()
         clockFormat: { device: tr("Device setting"), "12h": tr("12-hour"), "24h": tr("24-hour") }
     }
     m.lifeKeys = settingsTankLifeKeys()
+    m.lifeKeys.push("fishPopulation")
+    m.lifeKeys.push("fishMotion")
     m.lifeTitles = {
         bubbles: tr("Bubbles"), seaweed: tr("Seaweed"), shrimp: tr("Shrimp"), crab: tr("Crab")
         glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
         fishSchool: tr("Fish school"), layeredCoral: tr("Layered coral"), archSwimmer: tr("Arch swimmer")
         anemone: tr("Anemone"), ripples: tr("Ripples"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
+        fishPopulation: tr("Fish population"), fishMotion: tr("Fish motion")
     }
-    m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off") }
+    m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off"), small: tr("Small"), fewer: tr("Fewer"), gentle: tr("Gentle") }
     m.store = settingsRegistryStore()
     m.values = settingsLoad(m.store)
     m.location = settingsLocationLoad(m.store)
@@ -67,7 +70,7 @@ sub init()
     m.options.translation = [60, m.rowsY]
     m.options.itemSize = [PANEL_W - 120, m.rowH]
     m.options.itemSpacing = [0, 0]
-    m.options.numRows = m.keys.count()
+    m.options.numRows = 9
     m.options.font = bodyFont
     m.options.focusedFont = bodyFont
     content = createObject("roSGNode", "ContentNode")
@@ -100,6 +103,8 @@ sub settingsUiRefresh()
             m.options.content.getChild(i).title = tr("Changelog")
         else if key = "launchReport" then
             m.options.content.getChild(i).title = tr("Launch report")
+        else if key = "motionReport" then
+            m.options.content.getChild(i).title = tr("Motion Report")
         else if key = "tankLife" then
             m.options.content.getChild(i).title = tr("Tank Life")
         else
@@ -118,6 +123,10 @@ sub settingsUiSelected()
     end if
     if key = "launchReport" then
         settingsUiLaunchReport()
+        return
+    end if
+    if key = "motionReport" then
+        settingsUiMotionReport()
         return
     end if
     if key = "tankLife" then
@@ -433,3 +442,132 @@ end sub
 sub settingsUiLaunchReportClosed()
     if m.top.dialog <> invalid then m.top.dialog.close = true
 end sub
+
+' Opt-in capture never sends or automatically shares a report.
+sub settingsUiMotionReport()
+    status = tr("Record the next run, then leave the tank running for at least 30 seconds.")
+    if motionReportIsArmed() then status = tr("Armed for the next run. Leave the tank running for at least 30 seconds.")
+    settingsUiMotionReportShow(status)
+end sub
+
+sub settingsUiMotionReportShow(status as string)
+    report = motionReportRead()
+    dialog = CreateObject("roSGNode", "StandardMessageDialog")
+    dialog.title = tr("Motion Report")
+    message = [status]
+    if report = invalid then
+        message.push(tr("No completed motion report yet."))
+    else
+        osText = report.os
+        if osText = "" then osText = tr("Unavailable")
+        deviceText = tr("Model: %1").replace("%1", report.model) + chr(10)
+        deviceText += tr("Roku OS: %1").replace("%1", osText) + chr(10)
+        deviceText += tr("Build: %1").replace("%1", report.build)
+        message.push(tr("Last completed report") + chr(10) + deviceText)
+        if report.intervals > 0 then
+            timing = tr("Sample: %1 s, %2 intervals").replace("%1", Int(report.durationMs / 1000).toStr()).replace("%2", report.intervals.toStr())
+            timing += chr(10) + tr("Gaps of 50 ms or more: %1").replace("%1", report.longGaps.toStr())
+            timing += chr(10) + tr("95th percentile at most %1 ms; longest %2 ms").replace("%1", report.p95IntervalMs.toStr()).replace("%2", report.maxIntervalMs.toStr())
+            message.push(timing)
+        else
+            message.push(tr("No animation intervals recorded. Try another run."))
+        end if
+    end if
+    dialog.message = message
+    dialog.bottomMessage = [tr("Local only. Samples animation timing, not displayed FPS.")]
+    action = tr("Record next run")
+    if motionReportIsArmed() then action = tr("Cancel recording")
+    buttons = [action]
+    if report <> invalid then buttons.push(tr("Recorded settings"))
+    buttons.push(tr("Close"))
+    dialog.buttons = buttons
+    dialog.observeField("buttonSelected", "settingsUiMotionReportSelected")
+    dialog.observeField("wasClosed", "settingsUiDialogClosed")
+    m.top.dialog = dialog
+end sub
+
+sub settingsUiMotionReportSelected(event as object)
+    choice = event.getData()
+    dialog = m.top.dialog
+    details = dialog.buttons.count() = 3
+    dialog.close = true
+    if choice = 0 then
+        if motionReportIsArmed() then
+            if motionReportDisarm() then
+                settingsUiMotionReportShow(tr("Recording canceled."))
+            else
+                settingsUiMotionReportShow(tr("Could not change the recording setting."))
+            end if
+        else
+            if motionReportArmNextRun() then
+                settingsUiMotionReport()
+            else
+                settingsUiMotionReportShow(tr("Could not change the recording setting."))
+            end if
+        end if
+    else if choice = 1 and details then
+        report = motionReportRead()
+        if report <> invalid then settingsUiMotionReportDetails(report, 0)
+    end if
+end sub
+
+sub settingsUiMotionReportDetails(report as object, section as integer)
+    options = report.options
+    message = []
+    if section = 0 then
+        shading = tr("Day")
+        if options.isNight = true then shading = tr("Night")
+        message.push(settingsUiMotionLine(m.titles.density, m.shown.density[options.detail]))
+        message.push(settingsUiMotionLine(m.lifeTitles.fishSchool, m.lifeShown[options.fishSchool]))
+        message.push(settingsUiMotionLine(m.lifeTitles.fishPopulation, m.lifeShown[options.fishPopulation]))
+        message.push(settingsUiMotionLine(m.lifeTitles.fishMotion, m.lifeShown[options.fishMotion]))
+        light = m.shown.nightMode[options.nightMode]
+        if light = invalid or light = "" then light = tr("Unavailable")
+        message.push(settingsUiMotionLine(m.titles.nightMode, light + " (" + shading + ")"))
+        message.push(settingsUiMotionLine(m.titles.drift, settingsUiMotionSwitch(options.drift)))
+        message.push(settingsUiMotionLine(m.titles.digitalClock, settingsUiMotionSwitch(options.digitalClock)))
+    else
+        keys = settingsTankLifeKeys()
+        first = (section - 1) * 7
+        for i = first to first + 6
+            if i < keys.count() then
+                key = keys[i]
+                value = settingsUiMotionSwitch(options.tankLife[key])
+                if key = "fishSchool" and options.tankLife.smallSchool = true then value = m.lifeShown.small
+                message.push(settingsUiMotionLine(m.lifeTitles[key], value))
+            end if
+        end for
+    end if
+    dialog = CreateObject("roSGNode", "StandardMessageDialog")
+    dialog.title = tr("Recorded settings")
+    dialog.message = message
+    nextLabel = tr("More settings")
+    if section = 2 then nextLabel = tr("Back to report")
+    dialog.buttons = [nextLabel, tr("Close")]
+    dialog.addFields({ reportSection: section })
+    dialog.observeField("buttonSelected", "settingsUiMotionReportDetailsSelected")
+    dialog.observeField("wasClosed", "settingsUiDialogClosed")
+    m.top.dialog = dialog
+end sub
+
+sub settingsUiMotionReportDetailsSelected(event as object)
+    section = m.top.dialog.reportSection
+    m.top.dialog.close = true
+    if event.getData() <> 0 then return
+    report = motionReportRead()
+    if section >= 2 or report = invalid then
+        settingsUiMotionReport()
+    else
+        settingsUiMotionReportDetails(report, section + 1)
+    end if
+end sub
+
+function settingsUiMotionLine(label as string, value as dynamic) as string
+    if value = invalid or value = "" then value = tr("Unavailable")
+    return tr("%1: %2").replace("%1", label).replace("%2", value)
+end function
+
+function settingsUiMotionSwitch(value as dynamic) as string
+    if value = true then return tr("On")
+    return tr("Off")
+end function

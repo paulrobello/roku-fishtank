@@ -1,6 +1,6 @@
 ' Low detail keeps a quiet reef: one seaweed and six individuals over the
 ' continuous backdrop. Like Potato, it skips schools and optional extras.
-function reefDetailFishPlan(cfg as object, name as string, school = invalid as dynamic, lionfish = invalid as dynamic) as object
+function reefDetailFishPlan(cfg as object, name as string, school = invalid as dynamic, lionfish = invalid as dynamic, smallSchool = false as boolean, fewerFish = false as boolean) as object
     density = "calm"
     if name = "high" then density = "normal"
     plan = sceneCfgDensityPlan(cfg, density)
@@ -8,8 +8,12 @@ function reefDetailFishPlan(cfg as object, name as string, school = invalid as d
         plan.school = invalid
         plan.nightSchool = invalid
     end if
+    if smallSchool then
+        if plan.school <> invalid then plan.school.count = Int((plan.school.count + 1) / 2)
+        if plan.nightSchool <> invalid then plan.nightSchool.count = Int((plan.nightSchool.count + 1) / 2)
+    end if
     minimal = reefDetailMinimal(name)
-    if not minimal and lionfish <> false then return plan
+    if not minimal and lionfish <> false and not fewerFish then return plan
     cap = 1
     if name = "low" then cap = 2
     lanes = []
@@ -40,10 +44,44 @@ function reefDetailFishPlan(cfg as object, name as string, school = invalid as d
             end for
             groups = visibleGroups
         end if
+        if fewerFish and name <> "potato" then groups = reefDetailFewerFish(groups)
         if groups.count() > 0 then lanes.push({ lane: entry.lane, groups: groups })
     end for
     plan.lanes = lanes
     return plan
+end function
+
+' Keep half the individual fish (rounding up per lane), without empty lanes.
+' Preserve an enabled lionfish and prefer species variety before adding duplicates.
+function reefDetailFewerFish(groups as object) as object
+    total = 0
+    counts = []
+    preferred = -1
+    for i = 0 to groups.count() - 1
+        group = groups[i]
+        total += group.count
+        counts.push(0)
+        if group.species = "lionfish" and group.count > 0 then preferred = i
+    end for
+    remaining = Int((total + 1) / 2)
+    if preferred >= 0 and remaining > 0 then
+        counts[preferred] = 1
+        remaining -= 1
+    end if
+    while remaining > 0
+        for i = 0 to groups.count() - 1
+            if counts[i] < groups[i].count then
+                counts[i] += 1
+                remaining -= 1
+                if remaining = 0 then exit for
+            end if
+        end for
+    end while
+    fewer = []
+    for i = 0 to groups.count() - 1
+        if counts[i] > 0 then fewer.push({ species: groups[i].species, count: counts[i] })
+    end for
+    return fewer
 end function
 
 function reefDetailMinimal(name as string) as boolean

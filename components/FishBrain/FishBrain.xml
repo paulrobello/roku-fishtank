@@ -23,6 +23,7 @@
         <function name="brainStop" />
         <field id="enableGlow" type="boolean" value="true" />
         <field id="enableHosting" type="boolean" value="true" />
+        <field id="gentleMotion" type="boolean" value="false" />
         <field id="configOverride" type="assocarray" />
         <field id="behaviorOverride" type="assocarray" />
         <field id="seedSalt" type="integer" value="0" />

@@ -8,10 +8,11 @@ sub init()
 
     ' Only the native entry point defers construction; browser freeze and
     ' existing direct-scene diagnostic tools retain a deterministic init.
-    if m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup then return
-    if reefTankBuildBase() then
-        reefTankBuildLife()
-        reefTankBuildFinishing()
+    if not (m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup) then
+        if reefTankBuildBase() then
+            reefTankBuildLife()
+            reefTankBuildFinishing()
+        end if
     end if
 end sub
 
@@ -375,6 +376,7 @@ end sub
 sub reefTankAddArch()
     arch = m.top.createChild("ArchSwimmer")
     arch.id = "archSwimmer"
+    arch.gentleMotion = m.tankLife.gentleMotion
     arch.configUri = "pkg:/config/arch.json"
 end sub
 
@@ -415,7 +417,7 @@ sub reefTankBuildFish(name as string)
     cfg = m.sceneCfg
     pop = cfg.population
     camera = m.top.findNode("camera")
-    plan = reefDetailFishPlan(cfg, name, m.tankLife.fishSchool, m.tankLife.lionfish)
+    plan = reefDetailFishPlan(cfg, name, m.tankLife.fishSchool, m.tankLife.lionfish, m.tankLife.smallSchool, m.tankLife.fewerFish)
     salt = 0
     total = 0
     for each entry in plan.lanes
@@ -432,6 +434,7 @@ sub reefTankBuildFish(name as string)
         brain.behaviorOverride = behOver
         brain.enableHosting = m.tankLife.anemone
         brain.enableGlow = m.tankLife.glow
+        brain.gentleMotion = m.tankLife.gentleMotion
         brain.behaviorUri = pop.behaviorUri
         brain.configUri = pop.brainUri
         m.tankNodes.push(brain)
@@ -448,6 +451,7 @@ sub reefTankBuildFish(name as string)
         school.seedSalt = salt
         school.fishScale = lane.scale
         school.fishTint = lane.tint
+        school.gentleMotion = m.tankLife.gentleMotion
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.school.count }
         school.configUri = pop.schoolUri
         m.tankNodes.push(school)
@@ -463,6 +467,7 @@ sub reefTankBuildFish(name as string)
         school.seedSalt = salt + 1
         school.fishScale = lane.scale
         school.fishTint = lane.tint
+        school.gentleMotion = m.tankLife.gentleMotion
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.nightSchool.count }
         school.configUri = pop.nightSchoolUri
         m.tankNodes.push(school)

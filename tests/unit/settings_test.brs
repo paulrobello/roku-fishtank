@@ -19,6 +19,7 @@ function settingsTestSuite() as object
             { name: "applyToScene", fn: settingsTest_applyToScene }
             { name: "clockFormat", fn: settingsTest_clockFormat }
             { name: "tankLifePresetAndSavedOverrides", fn: settingsTest_tankLife }
+            { name: "motionOptions", fn: settingsTest_motionOptions }
         ]
     }
 end function
@@ -186,7 +187,9 @@ sub settingsTest_tankLife(t as object)
         assertEqual(t, settingsTankLifePlan("high", values)[key], true, key + " High unchanged")
         assertEqual(t, settingsTankLifePlan("low", values)[key], key = "seaweed", key + " Low unchanged")
         assertEqual(t, settingsStep(key, "auto", 1), "on", key + " Auto to On")
-        assertEqual(t, settingsStep(key, "on", 1), "off", key + " On to Off")
+        afterOn = "off"
+        if key = "fishSchool" then afterOn = "small"
+        assertEqual(t, settingsStep(key, "on", 1), afterOn, key + " cycle after On")
         assertEqual(t, settingsStep(key, "off", 1), "auto", key + " Off to Auto")
     end for
     for each key in settingsTankLifeKeys()
@@ -229,4 +232,24 @@ sub settingsTest_tankLife(t as object)
     assertTrue(t, not low.caustics and not low.godRays, "Low ignores explicit lighting On")
     store.write("glow", "bad")
     assertEqual(t, settingsLoad(store).glow, "auto", "invalid stored option defaults")
+end sub
+
+sub settingsTest_motionOptions(t as object)
+    store = settingsMemoryStore()
+    assertEqual(t, settingsLoad(store).fishPopulation, "auto", "new population default")
+    assertEqual(t, settingsLoad(store).fishMotion, "auto", "new motion default")
+    assertEqual(t, settingsStep("fishSchool", "small", 1), "off", "school size cycles")
+    values = settingsSave(store, { fishSchool: "small", fishPopulation: "fewer", fishMotion: "gentle", glow: "off" })
+    assertEqual(t, settingsLoad(store).fishSchool, "small", "Small persists")
+    assertEqual(t, settingsLoad(store).fishPopulation, "fewer", "Fewer persists")
+    assertEqual(t, settingsLoad(store).fishMotion, "gentle", "Gentle persists")
+    for each detail in ["low", "normal", "high"]
+        plan = settingsTankLifePlan(detail, values)
+        assertTrue(t, plan.fishSchool and plan.smallSchool, "Small opts in to a smaller school")
+        assertTrue(t, plan.fewerFish and plan.gentleMotion, "independent motion and population")
+        assertTrue(t, not plan.glow, "no effect on Glow")
+    end for
+    potato = settingsTankLifePlan("potato", values)
+    assertTrue(t, not potato.fishSchool and not potato.smallSchool and not potato.fewerFish, "Potato population unchanged")
+    assertTrue(t, potato.gentleMotion, "Gentle is available on Potato")
 end sub

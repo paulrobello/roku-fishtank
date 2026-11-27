@@ -17,6 +17,7 @@
         <field id="seedSalt" type="integer" value="0" />
         <field id="fishScale" type="float" value="1.0" />
         <field id="fishTint" type="integer" value="-1" />
+        <field id="gentleMotion" type="boolean" value="false" />
         <field id="configUri" type="string" onChange="onConfigUri" />
         <field id="sceneTime" type="float" value="0.0" />
         <field id="holdCount" type="integer" value="0" />

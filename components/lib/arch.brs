@@ -27,12 +27,18 @@ function archPlan(cfg as object, rng as object) as object
     parkY = clip.y + clip.height + cfg.parkBelow
     n = cfg.keysPerPassage
     passages = []
-    t = prngRange(rng, cfg.firstGapSec[0], cfg.firstGapSec[1])
+    gapScale = 1.0
+    speedScale = 1.0
+    if cfg.gentleMotion = true then
+        gapScale = 1.35
+        speedScale = 0.80
+    end if
+    t = prngRange(rng, cfg.firstGapSec[0], cfg.firstGapSec[1]) * gapScale
     for k = 0 to cfg.passages - 1
-        if k > 0 then t = t + prngRange(rng, cfg.gapSec[0], cfg.gapSec[1])
+        if k > 0 then t = t + prngRange(rng, cfg.gapSec[0], cfg.gapSec[1]) * gapScale
         dir = 1
         if prngNextFloat(rng) < 0.5 then dir = -1
-        speed = prngRange(rng, cfg.speedPx[0], cfg.speedPx[1])
+        speed = prngRange(rng, cfg.speedPx[0], cfg.speedPx[1]) * speedScale
         amp = prngRange(rng, cfg.waveAmp[0], cfg.waveAmp[1])
         cycles = prngRange(rng, cfg.waveCycles[0], cfg.waveCycles[1])
         phase = prngRange(rng, 0, 6.2831853)
@@ -56,7 +62,7 @@ function archPlan(cfg as object, rng as object) as object
         passages.push(p)
         t = finish
     end for
-    duration = t + cfg.gapSec[0]
+    duration = t + cfg.gapSec[0] * gapScale
     tracks = []
     for each dir in [1, -1]
         tracks.push(archTrack(passages, dir, xLeft, parkY, duration, cfg.hopSec))

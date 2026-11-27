@@ -17,6 +17,8 @@ function testSuites() as object
         driftguardTestSuite()
         fishbeatTestSuite()
         motionTestSuite()
+        motiondiagTestSuite()
+        gentlemotionTestSuite()
         potatoTestSuite()
         memoryTestSuite()
         prngTestSuite()

@@ -66,6 +66,9 @@ sub launchReportPoll()
         catch e
             print "LAUNCH native beacon unavailable; local readiness preserved"
         end try
+        if m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup then
+            motionReportNativeReady()
+        end if
     else
         m.top.launchOutcome = status
     end if

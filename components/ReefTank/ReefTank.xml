@@ -31,6 +31,9 @@
     <script type="text/brightscript" uri="pkg:/components/lib/driftguard.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/launchdiag.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/potato.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/motiondiag.brs" />
+    <script type="text/brightscript" uri="pkg:/source/launch_report.brs" />
+    <script type="text/brightscript" uri="MotionReport.brs" />
     <script type="text/brightscript" uri="LaunchReport.brs" />
     <script type="text/brightscript" uri="ReefTank.brs" />
     <children>

@@ -98,6 +98,7 @@ function schoolNew(cfg as object, seed as integer, lane as object, ellipses as o
         sy: schoolZeros(n)
         svx: schoolZeros(n)
         svy: schoolZeros(n)
+        gentleMotion: (cfg.gentleMotion = true)
     }
 end function
 
@@ -189,7 +190,13 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
         if leader.vx < 0 then pullTarget = 3.14159265
         steerWanderPull(leader, pullTarget, cfg.wanderPull, dt)
     end if
-    steerWander(leader, school.rng, cfg.leaderJitter, cfg.leaderAccel, dt)
+    leaderJitter = cfg.leaderJitter
+    leaderAccel = cfg.leaderAccel
+    if school.gentleMotion then
+        leaderJitter = leaderJitter * 0.55
+        leaderAccel = leaderAccel * 0.65
+    end if
+    steerWander(leader, school.rng, leaderJitter, leaderAccel, dt)
     dx = cx - leader.x
     dy = cy - leader.y
     if dx * dx + dy * dy > cfg.leaderLeash * cfg.leaderLeash then schoolPull(leader, cx, cy, cfg.leaderLeashAccel, cfg.leaderLeash, dt)
@@ -201,6 +208,16 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
     ' Member forces from the snapshot.
     view2 = cfg.viewRadius * cfg.viewRadius
     sep2 = cfg.sepRadius * cfg.sepRadius
+    sepAccel = cfg.sepAccel
+    alignRate = cfg.alignRate
+    cohesionAccel = cfg.cohesionAccel
+    followAccel = cfg.followAccel
+    if school.gentleMotion then
+        sepAccel = sepAccel * 0.72
+        alignRate = alignRate * 0.70
+        cohesionAccel = cohesionAccel * 0.70
+        followAccel = followAccel * 0.70
+    end if
     for i = 0 to n - 1
         agent = members[i].agent
         sepX = 0.0
@@ -230,14 +247,14 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
                 end if
             end if
         end for
-        agent.vx = agent.vx + sepX * cfg.sepAccel * dt
-        agent.vy = agent.vy + sepY * cfg.sepAccel * dt
+        agent.vx = agent.vx + sepX * sepAccel * dt
+        agent.vy = agent.vy + sepY * sepAccel * dt
         if seen > 0 then
-            agent.vx = agent.vx + (sumVx / seen - agent.vx) * cfg.alignRate * dt
-            agent.vy = agent.vy + (sumVy / seen - agent.vy) * cfg.alignRate * dt
-            steerSeek(agent, sumX / seen, sumY / seen, cfg.cohesionAccel, dt)
+            agent.vx = agent.vx + (sumVx / seen - agent.vx) * alignRate * dt
+            agent.vy = agent.vy + (sumVy / seen - agent.vy) * alignRate * dt
+            steerSeek(agent, sumX / seen, sumY / seen, cohesionAccel, dt)
         end if
-        schoolPull(agent, leader.x, leader.y, cfg.followAccel, cfg.followRange, dt)
+        schoolPull(agent, leader.x, leader.y, followAccel, cfg.followRange, dt)
         steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, dt)
         steerClampSpeed(agent, cfg.minSpeed, cfg.maxSpeed)

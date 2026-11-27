@@ -20,6 +20,7 @@ test("changelog cycles build history and closes without changing settings", asyn
   await press("Enter");
   await expect(display).toHaveScreenshot("settings-changelog-unreleased.png");
   const newest = await display.screenshot();
+  await press("Enter"); // 0.2.16, covered by the changelog history test
   for (const name of ["029", "028", "026", "022", "021", "011"]) {
     await press("Enter");
     await expect(display).toHaveScreenshot(`settings-changelog-${name}.png`);

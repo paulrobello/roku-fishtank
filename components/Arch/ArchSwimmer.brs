@@ -16,6 +16,7 @@ sub onConfigUri()
         return
     end if
     m.built = true
+    cfg.gentleMotion = m.top.gentleMotion
     m.freeze = 0.0
     speed = 1.0
     if m.global.hasField("previewSpeed") and m.global.previewSpeed > 0 then speed = m.global.previewSpeed
@@ -48,6 +49,7 @@ sub onConfigUri()
         fish.id = "archFish" + i.toStr()
         fish.facing = facings[i]
         fish.swimSpeed = cfg.swimSpeed
+        fish.gentleMotion = m.top.gentleMotion
         fish.species = cfg.species
         laneStyleFish(fish, anchor, cfg.scale, tint)
         moves = archTranslations(track.points, anchor)

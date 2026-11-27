@@ -98,20 +98,49 @@ end function
 function brainPlanDart(fish as object, cfg as object, lane as object, ellipses as object) as object
     agent = fish.agent
     dt = cfg.tick
-    heading = brainHeading(agent, fish.facing) + prngRange(fish.rng, -cfg.dartTurn, cfg.dartTurn)
-    agent.vx = Cos(heading) * cfg.dartSpeed
-    agent.vy = Sin(heading) * cfg.dartSpeed
+    dartTurn = brainGentleDartTurn(cfg)
+    dartSpeed = brainGentleDartSpeed(cfg)
+    heading = brainHeading(agent, fish.facing) + prngRange(fish.rng, -dartTurn, dartTurn)
+    agent.vx = Cos(heading) * dartSpeed
+    agent.vy = Sin(heading) * dartSpeed
     agent.wanderAngle = heading
     points = [[agent.x, agent.y]]
-    for i = 1 to cfg.dartSteps
+    steps = brainGentleDartSteps(cfg)
+    for i = 1 to steps
         steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, dt)
-        steerClampSpeed(agent, cfg.minSpeed, cfg.dartSpeed)
+        steerClampSpeed(agent, cfg.minSpeed, dartSpeed)
         steerMove(agent, ellipses, dt)
         points.push([agent.x, agent.y])
     end for
     steerClampSpeed(agent, cfg.minSpeed, cfg.maxSpeed)
     return points
+end function
+
+' Gentle motion is deliberately opt-in and lives at the config boundary so all
+' existing callers and seeded default runs remain unchanged.
+function brainGentleDartTurn(cfg as object) as float
+    if cfg.gentleMotion = true then return cfg.dartTurn * 0.65
+    return cfg.dartTurn
+end function
+
+function brainGentleDartSpeed(cfg as object) as float
+    if cfg.gentleMotion = true then return cfg.minSpeed + (cfg.dartSpeed - cfg.minSpeed) * 0.72
+    return cfg.dartSpeed
+end function
+
+function brainGentleDartSteps(cfg as object) as integer
+    if cfg.gentleMotion = true then
+        n = Int(cfg.dartSteps * 1.5 + 0.5)
+        if n < cfg.dartSteps + 1 then n = cfg.dartSteps + 1
+        return n
+    end if
+    return cfg.dartSteps
+end function
+
+function brainGentleDartChance(cfg as object) as float
+    if cfg.gentleMotion = true then return cfg.dartChance * 0.25
+    return cfg.dartChance
 end function
 
 ' Horizontal heading of a facing: 0 right, pi left.
@@ -185,12 +214,12 @@ function brainTickFish(fish as object, cfg as object, lane as object, ellipses a
         return "segment"
     end if
     if fish.dart then return ""
-    if prngNextFloat(fish.rng) >= cfg.dartChance then return ""
+    if prngNextFloat(fish.rng) >= brainGentleDartChance(cfg) then return ""
     at = fish.points[now - fish.startTick]
     fish.agent.x = at[0]
     fish.agent.y = at[1]
     fish.points = brainPlanDart(fish, cfg, lane, ellipses)
-    brainStartSegment(fish, cfg, now, cfg.dartSteps, true)
+    brainStartSegment(fish, cfg, now, brainGentleDartSteps(cfg), true)
     return "dart"
 end function
 

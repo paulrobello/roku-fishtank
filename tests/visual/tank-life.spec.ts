@@ -36,7 +36,7 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
   await label(0, "Bubbles: Off");
   await expect.poll(async () => (await menu())?.rows[1]).toBe("Seaweed: Auto");
 
-  for (let i = 1; i <= 14; i++) {
+  for (let i = 1; i <= 16; i++) {
     await page.keyboard.press("ArrowDown");
     await focus(i);
     if (i === 7) {
@@ -44,7 +44,7 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
       await page.keyboard.press("Enter");
       await label(i, "Fish school: On");
       await page.keyboard.press("Enter");
-      await label(i, "Fish school: Off");
+      await label(i, "Fish school: Small");
     }
     if (i === 12) await label(i, "Starfish: Auto");
     if (i === 13) {
@@ -53,6 +53,12 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
       await label(i, "Lionfish: On");
       await page.keyboard.press("Enter");
       await label(i, "Lionfish: Off");
+    }
+    if (i === 14 || i === 15) {
+      const name = i === 14 ? "Fish population" : "Fish motion";
+      await label(i, name + ": Auto");
+      await page.keyboard.press("Enter");
+      await label(i, name + (i === 14 ? ": Fewer" : ": Gentle"));
     }
     if (i === 5 || i === 6) {
       const name = i === 5 ? "Caustics" : "God rays";
@@ -77,8 +83,10 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
   await label(0, "Bubbles: Off");
   await label(5, "Caustics: Off");
   await label(6, "God rays: Off");
-  await label(7, "Fish school: Off");
+  await label(7, "Fish school: Small");
   await label(13, "Lionfish: Off");
+  await label(14, "Fish population: Fewer");
+  await label(15, "Fish motion: Gentle");
 });
 
 test("Low Glow can cycle while other lights stay unavailable", async ({ page }) => {
@@ -192,3 +200,12 @@ for (const [detail, lionfish, expected] of [
     await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject(expected);
   });
 }
+
+test("Small School and Fewer Fish preserve Normal scenery and a lionfish", async ({ page }) => {
+  const flags = { ...lifeOff, fishSchool: "small", fishPopulation: "fewer", fishMotion: "gentle", layeredCoral: "on" };
+  await page.goto("/?detail=normal&night=0&seed=7&freeze=1&lifeProbe=1&lifeFixture=" +
+    encodeURIComponent(JSON.stringify(flags)));
+  await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject({
+    schools: 1, layeredcoral: 22, fish: 8, lionfish: 1,
+  });
+});
