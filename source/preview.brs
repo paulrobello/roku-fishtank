@@ -40,7 +40,7 @@ sub Main(args as object)
         lifeFixture = ParseJson(args.lifeFixture)
         if type(lifeFixture) = "roAssociativeArray" then
             store = CreateObject("roRegistrySection", "ReefTank")
-            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish"]
                 if lifeFixture[key] <> invalid then store.write(key, lifeFixture[key])
             end for
             if lifeFixture.detailProfile <> invalid then store.write("detailProfile", lifeFixture.detailProfile)
@@ -55,7 +55,7 @@ sub Main(args as object)
         print "PREVIEW_DETAIL " + FormatJson(counts)
     end if
     if args.lifeProbe = "1" and params.scene = "ReefTank" then
-        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredCoral: 0, archSwimmer: 0, anemone: 0, ripples: 0, starfish: 0, backdropglow: 0, othercoralglow: 0 }
+        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredCoral: 0, archSwimmer: 0, anemone: 0, ripples: 0, starfish: 0, lionfish: 0, backdropglow: 0, othercoralglow: 0 }
         previewCountDetail(scene, counts)
         print "PREVIEW_LIFE " + FormatJson(counts)
     end if
@@ -256,7 +256,10 @@ end sub
 ' Preview-only inspection of allocated nodes, including initially hidden ones.
 sub previewCountDetail(node as object, counts as object)
     kind = node.subtype()
-    if kind = "Fish" then counts.fish += 1
+    if kind = "Fish" then
+        counts.fish += 1
+        if counts.doesExist("lionfish") and node.species = "lionfish" then counts.lionfish += 1
+    end if
     if kind = "School" then counts.schools += 1
     if kind = "Seaweed" then counts.seaweed += 1
     if counts.doesExist("bubbles") then

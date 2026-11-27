@@ -43,7 +43,7 @@ function settingsKeys() as object
 end function
 
 function settingsTankLifeKeys() as object
-    return ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+    return ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish"]
 end function
 
 function settingsTankLifeAvailable(detail as string, key as string) as boolean

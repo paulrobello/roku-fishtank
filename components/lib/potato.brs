@@ -1,6 +1,6 @@
 ' Low detail keeps a quiet reef: one seaweed and six individuals over the
 ' continuous backdrop. Like Potato, it skips schools and optional extras.
-function reefDetailFishPlan(cfg as object, name as string, school = invalid as dynamic) as object
+function reefDetailFishPlan(cfg as object, name as string, school = invalid as dynamic, lionfish = invalid as dynamic) as object
     density = "calm"
     if name = "high" then density = "normal"
     plan = sceneCfgDensityPlan(cfg, density)
@@ -8,17 +8,41 @@ function reefDetailFishPlan(cfg as object, name as string, school = invalid as d
         plan.school = invalid
         plan.nightSchool = invalid
     end if
-    if name <> "potato" and name <> "low" then return plan
+    minimal = reefDetailMinimal(name)
+    if not minimal and lionfish <> false then return plan
     cap = 1
     if name = "low" then cap = 2
+    lanes = []
     for each entry in plan.lanes
         groups = []
-        for each group in entry.groups
-            if groups.count() >= cap then exit for
-            if group.count > 0 then groups.push({ species: group.species, count: 1 })
-        end for
-        entry.groups = groups
+        if minimal then
+            lowLionfish = invalid
+            hasLionfish = false
+            for each group in entry.groups
+                if group.count > 0 then
+                    first = { species: group.species, count: 1 }
+                    if group.species = "lionfish" then lowLionfish = first
+                    if groups.count() < cap then
+                        groups.push(first)
+                        if group.species = "lionfish" then hasLionfish = true
+                    end if
+                end if
+            end for
+            ' Low opt-in swaps one occupant, rather than increasing its fish budget.
+            if name = "low" and lionfish = true and lowLionfish <> invalid and not hasLionfish then groups[groups.count() - 1] = lowLionfish
+        else
+            groups = entry.groups
+        end if
+        if lionfish = false then
+            visibleGroups = []
+            for each group in groups
+                if group.species <> "lionfish" then visibleGroups.push(group)
+            end for
+            groups = visibleGroups
+        end if
+        if groups.count() > 0 then lanes.push({ lane: entry.lane, groups: groups })
     end for
+    plan.lanes = lanes
     return plan
 end function
 

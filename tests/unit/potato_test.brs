@@ -1,5 +1,5 @@
 function potatoTestSuite() as object
-    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "backdropPan", fn: potatoTest_backdropPan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
+    return { name: "potato", tests: [{ name: "allocationPlan", fn: potatoTest_plan }, { name: "lionfish", fn: potatoTest_lionfish }, { name: "backdropPan", fn: potatoTest_backdropPan }, { name: "preference", fn: potatoTest_preference }, { name: "catchUp", fn: potatoTest_catchUp }] }
 end function
 
 sub potatoTest_plan(t as object)
@@ -105,4 +105,29 @@ sub potatoTest_catchUp(t as object)
     sample = motionCatchUp(1000, 4, 0, 240, false)
     assertEqual(t, sample.target, 244, "preview retains original cap")
     assertEqual(t, sample.discarded, 0, "preview timeline can catch up")
+end sub
+
+sub potatoTest_lionfish(t as object)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    for each sample in [
+        { detail: "normal", setting: invalid, fish: 8, lion: 1 }
+        { detail: "normal", setting: false, fish: 7, lion: 0 }
+        { detail: "high", setting: invalid, fish: 15, lion: 1 }
+        { detail: "high", setting: false, fish: 14, lion: 0 }
+        { detail: "low", setting: false, fish: 6, lion: 0 }
+        { detail: "low", setting: true, fish: 6, lion: 1 }
+        { detail: "potato", setting: true, fish: 3, lion: 0 }
+    ]
+        plan = reefDetailFishPlan(cfg, sample.detail, invalid, sample.setting)
+        allFish = 0
+        lions = 0
+        for each entry in plan.lanes
+            for each group in entry.groups
+                allFish += group.count
+                if group.species = "lionfish" then lions += group.count
+            end for
+        end for
+        assertEqual(t, allFish, sample.fish, sample.detail + " fish budget")
+        assertEqual(t, lions, sample.lion, sample.detail + " lionfish")
+    end for
 end sub

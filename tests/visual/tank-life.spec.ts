@@ -36,7 +36,7 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
   await label(0, "Bubbles: Off");
   await expect.poll(async () => (await menu())?.rows[1]).toBe("Seaweed: Auto");
 
-  for (let i = 1; i <= 13; i++) {
+  for (let i = 1; i <= 14; i++) {
     await page.keyboard.press("ArrowDown");
     await focus(i);
     if (i === 7) {
@@ -47,6 +47,13 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
       await label(i, "Fish school: Off");
     }
     if (i === 12) await label(i, "Starfish: Auto");
+    if (i === 13) {
+      await label(i, "Lionfish: Auto");
+      await page.keyboard.press("Enter");
+      await label(i, "Lionfish: On");
+      await page.keyboard.press("Enter");
+      await label(i, "Lionfish: Off");
+    }
     if (i === 5 || i === 6) {
       const name = i === 5 ? "Caustics" : "God rays";
       await label(i, name + ": Auto");
@@ -71,6 +78,7 @@ test("Tank Life cycles and persists overrides without leaving the native list", 
   await label(5, "Caustics: Off");
   await label(6, "God rays: Off");
   await label(7, "Fish school: Off");
+  await label(13, "Lionfish: Off");
 });
 
 test("Low Glow can cycle while other lights stay unavailable", async ({ page }) => {
@@ -167,5 +175,20 @@ for (const [option, expected] of [
     await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject({
       ...noScenery, ...otherLifeOff, ...expected, fish: 8 + (option === "fishSchool" ? 6 : option === "archSwimmer" ? 2 : 0),
     });
+  });
+}
+
+for (const [detail, lionfish, expected] of [
+  ["normal", "auto", { fish: 8, lionfish: 1 }],
+  ["normal", "off", { fish: 7, lionfish: 0 }],
+  ["high", "off", { fish: 14, lionfish: 0 }],
+  ["low", "on", { fish: 6, lionfish: 1 }],
+  ["potato", "on", { fish: 3, lionfish: 0 }],
+] as const) {
+  test(`Lionfish ${lionfish} in ${detail}`, async ({ page }) => {
+    const flags = { ...lifeOff, lionfish };
+    await page.goto(`/?detail=${detail}&night=0&seed=7&freeze=1&lifeProbe=1&lifeFixture=` +
+      encodeURIComponent(JSON.stringify(flags)));
+    await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject(expected);
   });
 }

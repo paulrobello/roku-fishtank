@@ -415,7 +415,7 @@ sub reefTankBuildFish(name as string)
     cfg = m.sceneCfg
     pop = cfg.population
     camera = m.top.findNode("camera")
-    plan = reefDetailFishPlan(cfg, name, m.tankLife.fishSchool)
+    plan = reefDetailFishPlan(cfg, name, m.tankLife.fishSchool, m.tankLife.lionfish)
     salt = 0
     total = 0
     for each entry in plan.lanes

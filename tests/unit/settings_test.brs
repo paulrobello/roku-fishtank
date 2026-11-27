@@ -196,7 +196,7 @@ sub settingsTest_tankLife(t as object)
     for each key in settingsTankLifeKeys()
         assertEqual(t, allOff[key], false, key + " Off on Normal")
     end for
-    for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish"]
+    for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish"]
         values[key] = "on"
         assertEqual(t, settingsTankLifePlan("low", settingsSave(store, values))[key], true, key + " Low opt-in")
         assertEqual(t, settingsTankLifePlan("potato", settingsLoad(store))[key], false, key + " Potato allocation guard")

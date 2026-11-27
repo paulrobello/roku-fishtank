@@ -54,7 +54,7 @@ sub init()
         bubbles: tr("Bubbles"), seaweed: tr("Seaweed"), shrimp: tr("Shrimp"), crab: tr("Crab")
         glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
         fishSchool: tr("Fish school"), layeredCoral: tr("Layered coral"), archSwimmer: tr("Arch swimmer")
-        anemone: tr("Anemone"), ripples: tr("Ripples"), starfish: tr("Starfish")
+        anemone: tr("Anemone"), ripples: tr("Ripples"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
     }
     m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off") }
     m.store = settingsRegistryStore()
