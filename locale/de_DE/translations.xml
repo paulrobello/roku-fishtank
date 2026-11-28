@@ -1462,6 +1462,42 @@
     <source>eSwatini</source>
     <target>Eswatini</target>
    </trans-unit>
+   <trans-unit id="reef-trace-0">
+    <source>Timing details</source>
+    <target>Zeitmessung</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-1">
+    <source>Callback gaps: %1 at 25 ms or more; %2 at 34 ms or more</source>
+    <target>Callback-Pausen: %1 ab 25 ms; %2 ab 34 ms</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-2">
+    <source>Gap pairs about 1–2 seconds apart: %1 of %2</source>
+    <target>Pausenpaare mit ca. 1–2 Sekunden Abstand: %1 von %2</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-3">
+    <source>%1 of %2 handoffs were at least 16 ms late; worst %3 ms</source>
+    <target>%1 von %2 Übergängen waren mindestens 16 ms verspätet; maximal %3 ms</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-4">
+    <source>Largest gap: %1 ms; %2 overlapped by %3 ms</source>
+    <target>Längste Pause: %1 ms; %2 überschnitt sich um %3 ms</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-5">
+    <source>max %1 ms, total %2 ms, %3 calls</source>
+    <target>max. %1 ms, gesamt %2 ms, %3 Aufrufe</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-6">
+    <source>More timing</source>
+    <target>Weitere Zeiten</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-7">
+    <source>0.2.17 - November 27, 2026</source>
+    <target>0.2.17 - 27. November 2026</target>
+   </trans-unit>
+   <trans-unit id="reef-trace-8">
+    <source>Motion Report now includes detailed timing to help diagnose stutter.</source>
+    <target>Der Bewegungsbericht enthält jetzt detaillierte Zeitmessungen zur Diagnose von Rucklern.</target>
+   </trans-unit>
   </body>
  </file>
 </xliff>

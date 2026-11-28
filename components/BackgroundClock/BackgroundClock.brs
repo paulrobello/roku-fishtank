@@ -65,6 +65,12 @@ sub clockRefreshLight()
 end sub
 
 sub clockRefresh()
+    started = motionTraceBegin()
+    clockRefreshTraced()
+    motionTraceEnd("Clock refresh", started)
+end sub
+
+sub clockRefreshTraced()
     if not m.top.enabled then return
     format = m.device.GetClockFormat()
     minutes = m.fixedMinutes

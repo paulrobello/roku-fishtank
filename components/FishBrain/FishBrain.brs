@@ -133,6 +133,12 @@ function brainRig(species as string) as object
 end function
 
 sub onTick()
+    started = motionTraceBegin()
+    onTickTraced()
+    motionTraceEnd("Fish update", started)
+end sub
+
+sub onTickTraced()
     wallTarget = Int(m.clock.TotalMilliseconds() * m.speed / 1000.0 / m.cfg.tick)
     cap = m.cfg.maxCatchUpTicks
     if not m.global.hasField("previewSpeed") and cap > 4 then cap = 4
@@ -151,6 +157,12 @@ end sub
 ' Runs every brain tick up to `target` in order, then writes each changed fish's mover
 ' once, starting at the sub-step reached at `target`.
 sub brainAdvance(target as integer)
+    started = motionTraceBegin()
+    brainAdvanceTraced(target)
+    motionTraceEnd("Fish paths", started)
+end sub
+
+sub brainAdvanceTraced(target as integer)
     for now = m.tick + 1 to target
         for each item in m.items
             kind = brainTickBehavior(item.state, m.cfg, m.world, now)
@@ -203,6 +215,12 @@ end sub
 ' path keys sit at eased fractions (pitchKeys = outCubic of the tick fraction), so the
 ' tilt eases in over the dart's ticks instead of snapping with its first burst.
 sub brainIssue(item as object, now as integer)
+    started = motionTraceBegin()
+    brainIssueTraced(item, now)
+    motionTraceEnd("Fish handoff", started)
+end sub
+
+sub brainIssueTraced(item as object, now as integer)
     item.dirty = false
     st = item.state
     offset = now - st.startTick
@@ -231,6 +249,7 @@ sub brainIssue(item as object, now as integer)
         pitches.push(brainPitchAtTick(st, now + k))
     end for
     pitches[0] = item.node.rotation
+    motionTraceHandoff("Fish", item, m.clock)
     anim = item.anim
     anim.control = "stop"
     item.interp.key = keys

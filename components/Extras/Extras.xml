@@ -32,6 +32,7 @@
         <field id="configUri" type="string" onChange="onConfigUri" />
         <field id="nightLevel" type="float" value="0.0" onChange="onNightLevel" />
     </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="Extras.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/prng.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/scenecfg.brs" />

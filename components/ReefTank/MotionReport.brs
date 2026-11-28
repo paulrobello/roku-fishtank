@@ -13,7 +13,8 @@ function motionReportNativeReady() as boolean
     ' Consume before sampling so a crash cannot cause repeated armed runs.
     if not motionReportDisarm() then return false
     m.motionReportActive = true
-    m.motionReportStartMs = motionReportNowMs()
+    m.motionReportTrace = CreateObject("roSGNode", "MotionTrace")
+    m.global.addFields({ reefMotionTraceSink: m.motionReportTrace })
     m.motionReportLastMs = -1
     m.motionReportSummary = motionReportEmpty()
     m.motionReportOptions = {
@@ -55,7 +56,7 @@ end function
 
 sub motionReportOnFrame()
     if m.motionReportActive <> true then return
-    nowMs = motionReportNowMs() - m.motionReportStartMs
+    nowMs = m.motionReportTrace.callFunc("traceSample")
     if m.motionReportLastMs >= 0 then motionReportAddInterval(m.motionReportSummary, nowMs - m.motionReportLastMs)
     m.motionReportLastMs = nowMs
 end sub
@@ -69,7 +70,10 @@ sub motionReportStop()
         m.top.removeChild(m.motionReportTimer)
         m.motionReportTimer = invalid
     end if
-    m.motionReportSummary.durationMs = motionReportNowMs() - m.motionReportStartMs
+    m.motionReportSummary.durationMs = m.motionReportTrace.callFunc("traceNow")
+    trace = m.motionReportTrace.callFunc("traceResult")
+    m.global.removeField("reefMotionTraceSink")
+    m.motionReportTrace = invalid
     if m.motionReportAnimation <> invalid then
         m.motionReportAnimation.control = "stop"
         m.top.removeChild(m.motionReportAnimation)
@@ -84,7 +88,7 @@ sub motionReportStop()
     app = createObject("roAppInfo")
     options = m.motionReportOptions
     if options = invalid then options = {}
-    report = { schema: 1, model: device.getModel(), os: "", build: app.getVersion(), options: options, durationMs: m.motionReportSummary.durationMs, intervals: m.motionReportSummary.intervals, longGaps: m.motionReportSummary.longGaps, maxIntervalMs: m.motionReportSummary.maxIntervalMs, p95IntervalMs: motionReportP95(m.motionReportSummary), buckets: m.motionReportSummary.buckets }
+    report = { schema: 2, trace: trace, model: device.getModel(), os: "", build: app.getVersion(), options: options, durationMs: m.motionReportSummary.durationMs, intervals: m.motionReportSummary.intervals, longGaps: m.motionReportSummary.longGaps, maxIntervalMs: m.motionReportSummary.maxIntervalMs, p95IntervalMs: motionReportP95(m.motionReportSummary), buckets: m.motionReportSummary.buckets }
     try
         osVersion = device.getOSVersion()
         report.os = launchOsVersionText(osVersion)
@@ -95,8 +99,3 @@ sub motionReportStop()
     m.motionReportSummary = invalid
     m.motionReportOptions = invalid
 end sub
-
-function motionReportNowMs() as integer
-    if m.motionReportClock = invalid then m.motionReportClock = createObject("roTimespan")
-    return m.motionReportClock.totalMilliseconds()
-end function

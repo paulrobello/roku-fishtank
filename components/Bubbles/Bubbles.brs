@@ -76,6 +76,12 @@ sub bubblesStart(i as integer)
 end sub
 
 sub onRiseState(event as object)
+    started = motionTraceBegin()
+    onRiseStateTraced(event)
+    motionTraceEnd("Bubble cycle", started)
+end sub
+
+sub onRiseStateTraced(event as object)
     if event.getData() <> "stopped" then return
     i = m.byId[event.getNode()]
     if i = invalid then return
@@ -87,6 +93,12 @@ end sub
 ' brs-scenegraph runs the state observer inside Animation.stop(), which dequeues the
 ' Animation after the observer returns, so a restart from the observer would be undone.
 sub onRestart()
+    started = motionTraceBegin()
+    onRestartTraced()
+    motionTraceEnd("Bubble restart", started)
+end sub
+
+sub onRestartTraced()
     pending = m.pending
     m.pending = []
     now = m.clock.TotalMilliseconds() / 1000.0

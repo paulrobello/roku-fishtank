@@ -478,6 +478,7 @@ sub settingsUiMotionReportShow(status as string)
     action = tr("Record next run")
     if motionReportIsArmed() then action = tr("Cancel recording")
     buttons = [action]
+    if report <> invalid and report.schema = 2 then buttons.push(tr("Timing details"))
     if report <> invalid then buttons.push(tr("Recorded settings"))
     buttons.push(tr("Close"))
     dialog.buttons = buttons
@@ -489,7 +490,8 @@ end sub
 sub settingsUiMotionReportSelected(event as object)
     choice = event.getData()
     dialog = m.top.dialog
-    details = dialog.buttons.count() = 3
+    details = dialog.buttons.count() >= 3
+    timing = dialog.buttons.count() = 4
     dialog.close = true
     if choice = 0 then
         if motionReportIsArmed() then
@@ -505,7 +507,10 @@ sub settingsUiMotionReportSelected(event as object)
                 settingsUiMotionReportShow(tr("Could not change the recording setting."))
             end if
         end if
-    else if choice = 1 and details then
+    else if choice = 1 and timing then
+        report = motionReportRead()
+        if report <> invalid then settingsUiMotionTraceShow(report, 0)
+    else if (choice = 1 and details) or (choice = 2 and timing) then
         report = motionReportRead()
         if report <> invalid then settingsUiMotionReportDetails(report, 0)
     end if
@@ -571,3 +576,56 @@ function settingsUiMotionSwitch(value as dynamic) as string
     if value = true then return tr("On")
     return tr("Off")
 end function
+
+sub settingsUiMotionTraceShow(report as object, section as integer)
+    trace = report.trace
+    message = []
+    dialog = CreateObject("roSGNode", "StandardMessageDialog")
+    dialog.title = tr("Timing details")
+    if section = 0 then
+        message.push(tr("Callback gaps: %1 at 25 ms or more; %2 at 34 ms or more").replace("%1", trace.gaps25.toStr()).replace("%2", trace.gaps33.toStr()))
+        message.push(tr("Gap pairs about 1–2 seconds apart: %1 of %2").replace("%1", trace.cadence.toStr()).replace("%2", trace.gapPairs.toStr()))
+        for each key in ["Fish", "School"]
+            row = trace.handoffs[key]
+            if row <> invalid then message.push(key + ": " + tr("%1 of %2 handoffs were at least 16 ms late; worst %3 ms").replace("%1", row.lateCount.toStr()).replace("%2", row.count.toStr()).replace("%3", row.maxLateMs.toStr()))
+        end for
+        largest = invalid
+        for each sample in trace.examples
+            if largest = invalid or sample.gap > largest.gap then largest = sample
+        end for
+        if largest <> invalid and largest.overlap > 0 then
+            message.push(tr("Largest gap: %1 ms; %2 overlapped by %3 ms").replace("%1", largest.gap.toStr()).replace("%2", largest.label).replace("%3", largest.overlap.toStr()))
+        end if
+    else
+        keys = trace.spans.keys()
+        keys.sort()
+        first = (section - 1) * 5
+        for i = first to first + 4
+            if i < keys.count() then
+                key = keys[i]
+                row = trace.spans[key]
+                message.push(key + ": " + tr("max %1 ms, total %2 ms, %3 calls").replace("%1", row.maxMs.toStr()).replace("%2", row.totalMs.toStr()).replace("%3", row.count.toStr()))
+            end if
+        end for
+    end if
+    dialog.message = message
+    nextLabel = tr("More timing")
+    if section * 5 >= trace.spans.count() then nextLabel = tr("Back to report")
+    dialog.buttons = [nextLabel, tr("Close")]
+    dialog.addFields({ traceSection: section })
+    dialog.observeField("buttonSelected", "settingsUiMotionTraceSelected")
+    dialog.observeField("wasClosed", "settingsUiDialogClosed")
+    m.top.dialog = dialog
+end sub
+
+sub settingsUiMotionTraceSelected(event as object)
+    section = m.top.dialog.traceSection
+    m.top.dialog.close = true
+    if event.getData() <> 0 then return
+    report = motionReportRead()
+    if report = invalid or report.schema <> 2 or section * 5 >= report.trace.spans.count() then
+        settingsUiMotionReport()
+    else
+        settingsUiMotionTraceShow(report, section + 1)
+    end if
+end sub

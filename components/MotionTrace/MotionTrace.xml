@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MotionTrace" extends="Node">
+    <interface>
+        <function name="traceNow" />
+        <function name="traceSpan" />
+        <function name="traceHandoff" />
+        <function name="traceSample" />
+        <function name="traceResult" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiondiag.brs" />
+    <script type="text/brightscript" uri="MotionTrace.brs" />
+</component>

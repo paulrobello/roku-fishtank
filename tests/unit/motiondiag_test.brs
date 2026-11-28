@@ -1,5 +1,5 @@
 function motiondiagTestSuite() as object
-    return { name: "motiondiag", tests: [{ name: "buckets", fn: motiondiagTest_buckets }, { name: "p95", fn: motiondiagTest_p95 }, { name: "validation", fn: motiondiagTest_validation }] }
+    return { name: "motiondiag", tests: [{ name: "buckets", fn: motiondiagTest_buckets }, { name: "p95", fn: motiondiagTest_p95 }, { name: "validation", fn: motiondiagTest_validation }, { name: "trace", fn: motiondiagTest_trace }] }
 end function
 
 sub motiondiagTest_buckets(t as object)
@@ -37,4 +37,34 @@ sub motiondiagTest_validation(t as object)
     assertEqual(t, motionReportValid(report), false, "not more gaps than sampled intervals")
     report.longGaps = "no"
     assertEqual(t, motionReportValid(report), false, "invalid metric types")
+end sub
+
+sub motiondiagTest_trace(t as object)
+    trace = motionTraceEmpty()
+    motionTraceAddSample(trace, 0)
+    motionTraceAddSpan(trace, "Fish update", 2, 30)
+    motionTraceAddSpan(trace, "Fish handoff", 18, 26)
+    motionTraceAddSample(trace, 40)
+    motionTraceAddSample(trace, 40)
+    motionTraceAddSample(trace, 65)
+    motionTraceAddSample(trace, 1040)
+    motionTraceAddHandoff(trace, "Fish", -4)
+    motionTraceAddHandoff(trace, "Fish", 16)
+    report = motionTraceSummary(trace)
+    assertEqual(t, report.gaps25, 3, "25 ms threshold")
+    assertEqual(t, report.gaps33, 2, "34 ms threshold")
+    assertEqual(t, report.cadence, 1, "one-second gap cadence")
+    assertEqual(t, report.gapPairs, 1, "valid consecutive gaps")
+    assertEqual(t, report.examples[0].label, "Fish update", "select longest overlapping scope")
+    assertEqual(t, report.examples[0].overlap, 28, "in-window duration")
+    assertEqual(t, report.examples[1].overlap, 0, "no attribution for out-of-window callbacks")
+    assertEqual(t, report.spans["Fish handoff"].totalMs, 8, "nested scope tracked independently")
+    assertEqual(t, report.handoffs.Fish.lateCount, 1, "early handoff is not late")
+    assertEqual(t, report.handoffs.Fish.maxLateMs, 16, "late handoff maximum")
+    for i = 1 to 35
+        motionTraceAddSpan(trace, "Fish update", 1040 + 50 * i - 2, 1040 + 50 * i)
+        motionTraceAddSample(trace, 1040 + 50 * i)
+    end for
+    assertEqual(t, trace.recent.count(), 24, "recent spans are bounded")
+    assertEqual(t, trace.examples.count(), 8, "gap records are bounded")
 end sub

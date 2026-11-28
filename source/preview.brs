@@ -39,9 +39,14 @@ sub Main(args as object)
     if params.scene = "ReefTankSettings" and args.motionReportFixture <> invalid then
         fixtureStore = createObject("roRegistrySection", "ReefTankDiagnostics")
         fixtureText = "{}"
-        if args.motionReportFixture = "ready" then
+        if args.motionReportFixture = "ready" or args.motionReportFixture = "timing" then
             options = { detail: "normal", fishSchool: "small", fishPopulation: "fewer", fishMotion: "gentle", nightMode: "auto", isNight: true, drift: true, digitalClock: false, tankLife: { fishSchool: true, smallSchool: true } }
-            fixtureText = formatJson({ schema: 1, model: "3810X", os: "16.0.4 / 853", build: "0.2.0016", options: options, durationMs: 30004, intervals: 1763, longGaps: 4, maxIntervalMs: 89, p95IntervalMs: 20 })
+            fixtureReport = { schema: 1, model: "3810X", os: "16.0.4 / 853", build: "0.2.0016", options: options, durationMs: 30004, intervals: 1763, longGaps: 4, maxIntervalMs: 89, p95IntervalMs: 20 }
+            if args.motionReportFixture = "timing" then
+                fixtureReport.schema = 2
+                fixtureReport.trace = { gaps25: 12, gaps33: 4, cadence: 2, gapPairs: 3, spans: { "Fish update": { maxMs: 31, totalMs: 80, count: 220 } }, handoffs: { Fish: { count: 20, lateCount: 3, maxLateMs: 20 } }, examples: [{ at: 1200, gap: 89, label: "Fish update", overlap: 31 }] }
+            end if
+            fixtureText = formatJson(fixtureReport)
         end if
         fixtureStore.write("lastMotionReport", fixtureText)
         fixtureStore.flush()

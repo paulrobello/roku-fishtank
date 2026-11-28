@@ -539,6 +539,11 @@ To investigate stutter, open **Motion Report** and choose **Record next run**.
 Leave the screensaver running for at least 30 seconds after it starts, then
 return to the report. It stores only a local summary of animation timing and
 the active settings, not a recording of the screen or a verified display FPS.
+**Timing details** shows callback gaps, how often consecutive 34 ms gaps are
+about 1–2 seconds apart, per-subsystem callback times, and estimated delays
+past the previous swim animation's scheduled end. Timed scopes can overlap,
+so don't add their totals together. Timing probes run only during the armed
+sample. Gap overlap is a clue, not proof of a missed display frame or its cause.
 
 ### Local sunrise and sunset
 

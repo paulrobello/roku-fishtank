@@ -26,6 +26,7 @@
         <field id="nightBlend" type="float" alias="night.blend" />
         <field id="isNight" type="boolean" alias="night.isNight" />
     </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/scenecfg.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/settings.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/driftguard.brs" />

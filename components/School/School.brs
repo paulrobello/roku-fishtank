@@ -92,6 +92,12 @@ function schoolBuildFish(prefix as string, i as integer, member as object) as ob
 end function
 
 sub onTick()
+    started = motionTraceBegin()
+    onTickTraced()
+    motionTraceEnd("School update", started)
+end sub
+
+sub onTickTraced()
     wallTarget = Int(m.clock.TotalMilliseconds() * m.speed / 1000.0 / m.cfg.tick)
     cap = m.cfg.maxCatchUpTicks
     if not m.global.hasField("previewSpeed") and cap > 4 then cap = 4
@@ -126,6 +132,12 @@ sub schoolAdvance(target as integer)
 end sub
 
 sub schoolRenderPaths(now as integer)
+    started = motionTraceBegin()
+    schoolRenderPathsTraced(now)
+    motionTraceEnd("School paths", started)
+end sub
+
+sub schoolRenderPathsTraced(now as integer)
     offset = now - m.school.segStart
     remain = m.school.segSteps - offset
     originals = []
@@ -150,6 +162,12 @@ sub schoolRenderPaths(now as integer)
 end sub
 
 sub schoolIssue(item as object, now as integer)
+    started = motionTraceBegin()
+    schoolIssueTraced(item, now)
+    motionTraceEnd("School handoff", started)
+end sub
+
+sub schoolIssueTraced(item as object, now as integer)
     offset = now - m.school.segStart
     remain = m.school.segSteps - offset
     if remain < 1 then return
@@ -160,6 +178,7 @@ sub schoolIssue(item as object, now as integer)
         keys.push(k / (points.count() - 1))
         values.push(schoolToTranslation(points[k][0], points[k][1]))
     end for
+    motionTraceHandoff("School", item, m.clock)
     anim = item.anim
     anim.control = "stop"
     item.interp.key = keys

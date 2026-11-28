@@ -190,6 +190,12 @@ sub fishBuildGlow(night as dynamic, rig as object)
 end sub
 
 sub onNightLevel()
+    started = motionTraceBegin()
+    onNightLevelTraced()
+    motionTraceEnd("Fish lighting", started)
+end sub
+
+sub onNightLevelTraced()
     fishApplyNight()
 end sub
 
@@ -355,6 +361,12 @@ end sub
 ' Hides the set that is not drawn once a turn has finished. A stale "stopped" from an
 ' interrupted turn finds the new turn's art not yet drawn and leaves both sets up.
 sub onTurnState()
+    started = motionTraceBegin()
+    onTurnStateTraced()
+    motionTraceEnd("Fish turn", started)
+end sub
+
+sub onTurnStateTraced()
     if m.turnAnim.state <> "stopped" then return
     drawn = fishDrawnSet()
     if drawn <> fishSetFor(m.shownFacing) or m.rig.scale[0] < 0.999 then return

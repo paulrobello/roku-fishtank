@@ -616,6 +616,12 @@ end sub
 
 ' Recover only genuinely stopped/stalled enabled drift; never change saved settings.
 sub reefTankCheckDrift()
+    started = motionTraceBegin()
+    reefTankCheckDriftTraced()
+    motionTraceEnd("Panning watchdog", started)
+end sub
+
+sub reefTankCheckDriftTraced()
     if m.driftAnim = invalid then return
     if m.driftAnim.getChildCount() = 0 then return
     ' Check actual target positions, not fraction alone: the animation can

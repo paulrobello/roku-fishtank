@@ -146,6 +146,12 @@ end sub
 ' Keeps the tentacles last in the lane, so a FishBrain rebuilt by a density change still
 ' draws its fish between the anemone body and the tentacles.
 sub onReorder()
+    started = motionTraceBegin()
+    onReorderTraced()
+    motionTraceEnd("Tank life reorder", started)
+end sub
+
+sub onReorderTraced()
     n = m.lane.getChildCount()
     if n = 0 or m.lane.getChild(n - 1).isSameNode(m.front) then return
     m.lane.removeChild(m.front)
@@ -372,6 +378,12 @@ sub extrasBuildCaustics(c as object)
 end sub
 
 sub onNightLevel()
+    started = motionTraceBegin()
+    onNightLevelTraced()
+    motionTraceEnd("Tank life lighting", started)
+end sub
+
+sub onNightLevelTraced()
     if not m.built then return
     n = m.top.nightLevel
     hideAt = m.cfg.caustics.hideAt

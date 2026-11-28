@@ -75,7 +75,8 @@ end function
 
 function motionReportValid(report as dynamic) as boolean
     if type(report) <> "roAssociativeArray" then return false
-    if report.schema <> 1 then return false
+    if report.schema <> 1 and report.schema <> 2 then return false
+    if report.schema = 2 and type(report.trace) <> "roAssociativeArray" then return false
     for each key in ["model", "os", "build"]
         if type(report[key]) <> "String" and type(report[key]) <> "roString" then return false
     end for
@@ -90,4 +91,81 @@ function motionReportValid(report as dynamic) as boolean
         if type(value) <> "String" and type(value) <> "roString" then return false
     end for
     return report.longGaps <= report.intervals and report.p95IntervalMs <= report.maxIntervalMs
+end function
+
+function motionTraceEmpty() as object
+    return { last: -1, priorGap: -1, gaps25: 0, gaps33: 0, cadence: 0, gapPairs: 0, spans: {}, handoffs: {}, recent: [], cursor: 0, examples: [] }
+end function
+
+sub motionTraceAddSpan(s as object, label as string, started as integer, finished as integer)
+    ms = finished - started
+    row = s.spans[label]
+    if row = invalid then
+        row = { count: 0, totalMs: 0, maxMs: 0 }
+        s.spans[label] = row
+    end if
+    row.count += 1
+    row.totalMs += ms
+    if ms > row.maxMs then row.maxMs = ms
+    if ms < 2 then return
+    span = { label: label, started: started, finished: finished }
+    if s.recent.count() < 24 then
+        s.recent.push(span)
+    else
+        s.recent[s.cursor] = span
+        s.cursor = (s.cursor + 1) mod 24
+    end if
+end sub
+
+sub motionTraceAddHandoff(s as object, label as string, lateMs as integer)
+    row = s.handoffs[label]
+    if row = invalid then
+        row = { count: 0, lateCount: 0, maxLateMs: 0 }
+        s.handoffs[label] = row
+    end if
+    row.count += 1
+    if lateMs >= 16 then row.lateCount += 1
+    if lateMs > row.maxLateMs then row.maxLateMs = lateMs
+end sub
+
+sub motionTraceAddSample(s as object, now as integer)
+    last = s.last
+    if now <= last then return
+    s.last = now
+    elapsed = now - last
+    if last < 0 or elapsed < 25 then return
+    s.gaps25 += 1
+    if elapsed < 34 then return
+    s.gaps33 += 1
+    if s.priorGap >= 0 then
+        s.gapPairs += 1
+        separation = now - s.priorGap
+        if separation >= 750 and separation <= 2250 then s.cadence += 1
+    end if
+    s.priorGap = now
+    best = { at: now, gap: elapsed, label: "", overlap: 0 }
+    for each span in s.recent
+        fromMs = span.started
+        toMs = span.finished
+        if last > fromMs then fromMs = last
+        if now < toMs then toMs = now
+        overlap = toMs - fromMs
+        if overlap > best.overlap then
+            best.label = span.label
+            best.overlap = overlap
+        end if
+    end for
+    if s.examples.count() < 8 then
+        s.examples.push(best)
+    else
+        smallest = 0
+        for i = 1 to s.examples.count() - 1
+            if s.examples[i].gap < s.examples[smallest].gap then smallest = i
+        end for
+        if best.gap > s.examples[smallest].gap then s.examples[smallest] = best
+    end if
+end sub
+
+function motionTraceSummary(s as object) as object
+    return { gaps25: s.gaps25, gaps33: s.gaps33, cadence: s.cadence, gapPairs: s.gapPairs, spans: s.spans, handoffs: s.handoffs, examples: s.examples }
 end function

@@ -34,6 +34,7 @@
         <field id="sceneTime" type="float" value="0.0" />
         <field id="dartCount" type="integer" value="0" />
     </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="FishBrain.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/prng.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/steer.brs" />

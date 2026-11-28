@@ -162,6 +162,12 @@ function nightLocalClock() as object
 end function
 
 sub onTick()
+    started = motionTraceBegin()
+    onTickTraced()
+    motionTraceEnd("Lighting update", started)
+end sub
+
+sub onTickTraced()
     nightEvaluate(false)
     m.tick.control = "start"
 end sub
@@ -174,6 +180,12 @@ sub onRetintRequest()
 end sub
 
 sub onRetint()
+    started = motionTraceBegin()
+    onRetintTraced()
+    motionTraceEnd("Lighting retint", started)
+end sub
+
+sub onRetintTraced()
     m.forceTint = true
     nightApply()
 end sub

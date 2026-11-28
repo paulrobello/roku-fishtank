@@ -33,6 +33,7 @@
         <field id="blinkSeed" type="integer" value="0" />
         <field id="paused" type="boolean" value="false" onChange="onPausedChanged" />
     </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="Fish.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/fishbeat.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/prng.brs" />

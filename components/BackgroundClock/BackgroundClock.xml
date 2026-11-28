@@ -5,6 +5,7 @@
         <function name="clockStart" />
         <field id="enabled" type="boolean" value="false" onChange="onClockEnabled" />
     </interface>
+    <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/clock.brs" />
     <script type="text/brightscript" uri="BackgroundClock.brs" />
     <children>
