@@ -232,9 +232,9 @@ sub brainIssueTraced(item as object, now as integer)
     for k = 0 to remain
         points.push(st.points[offset + k])
     end for
-    if not st.dart then points = motionSmoothPath(points, m.world.ellipses)
+    duration = remain * m.cfg.tick / m.speed
     drawn = item.node.translation
-    points = motionBridge(points, [drawn[0] + item.anchor[0], drawn[1] + item.anchor[1]], m.world.ellipses, remain * m.cfg.tick / m.speed, ease <> "linear")
+    points = motionFishRenderPath(points, [drawn[0] + item.anchor[0], drawn[1] + item.anchor[1]], m.world.ellipses, duration, st.dart, ease <> "linear")
     keys = []
     values = []
     for k = 0 to points.count() - 1
@@ -256,7 +256,7 @@ sub brainIssueTraced(item as object, now as integer)
     item.interp.keyValue = values
     item.pitchInterp.key = pitchKeys
     item.pitchInterp.keyValue = pitches
-    anim.duration = remain * m.cfg.tick / m.speed
+    anim.duration = duration
     anim.easeFunction = ease
     item.motionPoints = values
     item.motionDuration = anim.duration

@@ -12,6 +12,7 @@ function motionTestSuite() as object
             { name: "handoffDoesNotSpikeSpeed", fn: motionTest_handoffSpeed }
             { name: "wholeCorrectionIsObstacleChecked", fn: motionTest_handoffObstacle }
             { name: "obstacleEnvelopeKeepsHandoffAndSkin", fn: motionTest_obstacleEnvelope }
+            { name: "soloRenderPathMatchesFullObstacleScan", fn: motionTest_soloRenderPath }
             { name: "handoffDartUsesWallTime", fn: motionTest_handoffDart }
         ]
     }
@@ -165,4 +166,31 @@ sub motionTest_handoffDart(t as object)
         assertNear(t, unchanged[i][0], points[i][0], 0.00001, "zero correction preserves x")
         assertNear(t, unchanged[i][1], points[i][1], 0.00001, "zero correction preserves y")
     end for
+end sub
+
+
+sub motionTest_soloRenderPath(t as object)
+    cfg = brainTest_cfg()
+    rocks = brainTest_ellipses()
+    prepared = steerPrepareEllipses(rocks)
+    cfg.dartChance = 0.04
+    darts = 0
+    skipped = 0
+    for seed = 1 to 3
+        for each segment in brainTest_run(seed, 160, cfg)
+            points = segment.points
+            displayed = [points[0][0] + 3.0, points[0][1] - 4.0]
+            duration = (points.count() - 1) * cfg.tick
+            dart = segment.kind = "dart"
+            if dart then darts += 1
+            expected = points
+            if not dart then expected = motionSmoothPath(expected, rocks)
+            expected = motionBridge(expected, displayed, rocks, duration, dart)
+            actual = motionFishRenderPath(points, displayed, prepared, duration, dart, dart)
+            if not assertEqual(t, FormatJson(actual), FormatJson(expected), "same rendered cruise/dart with fewer checks") then return
+            skipped += rocks.count() - motionRelevantEllipses(points, displayed, prepared).count()
+        end for
+    end for
+    assertTrue(t, darts > 0, "exercise dart easing")
+    assertTrue(t, skipped > 0, "distant obstacles excluded from render checks")
 end sub

@@ -65,6 +65,19 @@ function steerEllipseNorm2(e as object, x as float, y as float) as float
     return ux * ux + uy * uy
 end function
 
+' Cache conservative hard-collision bounds once for static world geometry.
+' The extra 0.1% contains sqrt(1 + steerSkin()) and float rounding.
+' Copy rather than modifying the shared scene config; keep obstacle order.
+function steerPrepareEllipses(ellipses as object) as object
+    prepared = []
+    for each e in ellipses
+        rx = e.rx * 1.001
+        ry = e.ry * 1.001
+        prepared.push({ cx: e.cx, cy: e.cy, rx: e.rx, ry: e.ry, left: e.cx - rx, right: e.cx + rx, top: e.cy - ry, bottom: e.cy + ry })
+    end for
+    return prepared
+end function
+
 ' Soft avoidance. Inside the band 1 <= d < 1 + margin around each ellipse,
 ' where d is the normalized distance (d = 1 on the outline, margin is a
 ' fraction of the radii), pushes the agent outward along the ellipse normal.
@@ -72,8 +85,10 @@ end function
 ' the outline. steerMove enforces the hard boundary.
 sub steerAvoidEllipses(agent as object, ellipses as object, margin as float, accel as float, dt as float)
     outer = 1 + margin
-    for i = 0 to ellipses.count() - 1
-        e = ellipses[i]
+    outerPadded = outer + 0.001
+    for each e in ellipses
+        ' A point outside the expanded box cannot be inside the soft band.
+        if Abs(agent.x - e.cx) > e.rx * outerPadded or Abs(agent.y - e.cy) > e.ry * outerPadded then continue for
         d = Sqr(steerEllipseNorm2(e, agent.x, agent.y))
         if d < outer then
             w = (outer - d) / margin
@@ -166,7 +181,12 @@ end function
 ' Returns the index of the first ellipse the move hits, or -1.
 function steerFirstHit(ellipses as object, x0 as float, y0 as float, x1 as float, y1 as float) as integer
     for i = 0 to ellipses.count() - 1
-        if steerSegmentHits(ellipses[i], x0, y0, x1, y1) then return i
+        e = ellipses[i]
+        if e.left <> invalid then
+            if (x0 < e.left and x1 < e.left) or (x0 > e.right and x1 > e.right) then continue for
+            if (y0 < e.top and y1 < e.top) or (y0 > e.bottom and y1 > e.bottom) then continue for
+        end if
+        if steerSegmentHits(e, x0, y0, x1, y1) then return i
     end for
     return -1
 end function

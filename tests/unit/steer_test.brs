@@ -14,6 +14,7 @@ function steerTestSuite() as object
             { name: "neverEntersEllipses10k", fn: steerTest_neverEntersEllipses10k }
             { name: "guardStopsHeadOnSeek", fn: steerTest_guardStopsHeadOnSeek }
             { name: "guardBlocksTunneling", fn: steerTest_guardBlocksTunneling }
+            { name: "preparedBoundsMatchExactCollision", fn: steerTest_preparedBounds }
             { name: "sameSeedSamePath", fn: steerTest_sameSeedSamePath }
             { name: "differentSeedDifferentPath", fn: steerTest_differentSeedDifferentPath }
             { name: "laneKeepStaysInBand", fn: steerTest_laneKeepStaysInBand }
@@ -259,4 +260,22 @@ sub steerTest_wanderJitterBounded(t as object)
     end for
     speed = Sqr(agent.vx * agent.vx + agent.vy * agent.vy)
     assertTrue(t, speed > 0, "wander accelerates the agent")
+end sub
+
+
+sub steerTest_preparedBounds(t as object)
+    rocks = steerTest_ellipses()
+    rocks.push({ cx: 0.0, cy: 0.0, rx: 2.0, ry: 1.0 })
+    prepared = steerPrepareEllipses(rocks)
+    assertEqual(t, rocks[0].left, invalid, "source config is unchanged")
+    assertEqual(t, steerFirstHit(prepared, -4, 1.00002, 4, 1.00002), 5, "near-tangent collision skin retained")
+    assertEqual(t, steerFirstHit(prepared, -4, 1.001, 4, 1.001), -1, "box overlap alone is not a hit")
+    rng = prngNew(42)
+    for i = 1 to 500
+        x0 = prngRange(rng, -240, 2200)
+        y0 = prngRange(rng, 200, 900)
+        x1 = x0 + prngRange(rng, -450, 450)
+        y1 = y0 + prngRange(rng, -200, 200)
+        if not assertEqual(t, steerFirstHit(prepared, x0, y0, x1, y1), steerFirstHit(rocks, x0, y0, x1, y1), "first hit unchanged across seeded segments") then return
+    end for
 end sub

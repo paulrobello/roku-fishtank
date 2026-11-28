@@ -335,7 +335,7 @@ end function
 
 ' The world a population moves in. beh may be invalid (P2.3 cruise only).
 function brainNewWorld(cfg as object, beh as object) as object
-    world = { lane: cfg.lane, ellipses: cfg.ellipses, caves: [], rocks: [], band: invalid, arriveTime: 0.6, arriveResponse: 6.0, weave: invalid }
+    world = { lane: cfg.lane, ellipses: steerPrepareEllipses(cfg.ellipses), caves: [], rocks: [], band: invalid, arriveTime: 0.6, arriveResponse: 6.0, weave: invalid }
     if beh <> invalid then
         world.weave = beh.weave
         world.caves = beh.caves

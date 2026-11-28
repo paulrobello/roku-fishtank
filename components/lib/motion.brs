@@ -39,6 +39,14 @@ function motionRelevantEllipses(points as object, current as object, ellipses as
     return relevant
 end function
 
+' Solo fish use the same conservative path filter as the school. Keep all
+' exact chord checks near obstacles and leave dart samples at their native rate.
+function motionFishRenderPath(points as object, current as object, ellipses as object, duration as float, dart as boolean, dartEase as boolean) as object
+    relevant = motionRelevantEllipses(points, current, ellipses)
+    if not dart then points = motionSmoothPath(points, relevant)
+    return motionBridge(points, current, relevant, duration, dartEase)
+end function
+
 ' Four linear render samples per steering interval (31.25 ms at the usual 8 Hz).
 ' Test every rendered chord; unsafe rounded spans retain the approved straight path.
 function motionSmoothPath(points as object, ellipses as object) as object
