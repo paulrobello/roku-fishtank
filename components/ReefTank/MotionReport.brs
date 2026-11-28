@@ -1,17 +1,19 @@
-' One-shot native motion report, invoked by the native asset-readiness gate.
-' An arm flag installs the callback sampler. A normal run never creates one.
+' Only an armed native start schedules a sampler. Asset readiness reports
+' remain independent: a lazy poster must not block a recording.
+sub motionReportSchedule()
+    if not m.top.motionCaptureRequested then return
+    m.motionStartTimer = m.top.createChild("Timer")
+    m.motionStartTimer.duration = 2.0
+    m.motionStartTimer.repeat = false
+    m.motionStartTimer.observeField("fire", "motionReportStart")
+    m.motionStartTimer.control = "start"
+end sub
 
-function motionReportDurationMs() as integer
-    return 30000
-end function
-
-' Called by the native entry point after render-ready. Returns true only when
-' this run consumed the arm flag and sampling is active.
-function motionReportNativeReady() as boolean
-    if m.motionReportActive = true then return true
-    if not motionReportIsArmed() then return false
-    ' Consume before sampling so a crash cannot cause repeated armed runs.
-    if not motionReportDisarm() then return false
+sub motionReportStart()
+    m.motionStartTimer.unobserveField("fire")
+    m.top.removeChild(m.motionStartTimer)
+    m.motionStartTimer = invalid
+    if m.motionReportActive = true then return
     m.motionReportActive = true
     m.motionReportTrace = CreateObject("roSGNode", "MotionTrace")
     m.global.addFields({ reefMotionTraceSink: m.motionReportTrace })
@@ -47,12 +49,12 @@ function motionReportNativeReady() as boolean
     interp.key = [0.0, 1.0]
     interp.keyValue = [0.0, 1.0]
     m.motionReportAnimation.control = "start"
-    m.motionReportTimer.duration = motionReportDurationMs() / 1000.0
+    m.motionReportTimer.duration = 30.0
     m.motionReportTimer.repeat = false
     m.motionReportTimer.observeField("fire", "motionReportStop")
     m.motionReportTimer.control = "start"
-    return true
-end function
+    m.top.motionCaptureStarted = true
+end sub
 
 sub motionReportOnFrame()
     if m.motionReportActive <> true then return
@@ -94,8 +96,7 @@ sub motionReportStop()
         report.os = launchOsVersionText(osVersion)
     catch e
     end try
-    store = motionReportStore()
-    if store.write("lastMotionReport", formatJson(report)) then store.flush()
+    m.top.motionCaptureResult = formatJson(report)
     m.motionReportSummary = invalid
     m.motionReportOptions = invalid
 end sub

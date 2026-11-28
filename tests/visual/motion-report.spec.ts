@@ -84,4 +84,10 @@ test("Motion Report samples the simulated native launch once and shuts down", as
   const { report } = await read();
   expect(report.durationMs).toBeGreaterThanOrEqual(29_500);
   expect(report.intervals).toBeGreaterThan(10);
+  const consoleReports = await page.evaluate(() => {
+    const prefix = "REEFTANK_MOTION_REPORT ";
+    return (window as Preview).__preview?.log.filter((line) => line.includes(prefix))
+      .map((line) => JSON.parse(line.substring(line.indexOf(prefix) + prefix.length)));
+  });
+  expect(consoleReports).toEqual([report]);
 });

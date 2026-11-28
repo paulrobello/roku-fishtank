@@ -13,6 +13,9 @@
     <interface>
         <field id="launchWatch" type="boolean" value="false" onChange="launchReportStart" />
         <field id="launchOutcome" type="string" value="" />
+        <field id="motionCaptureRequested" type="boolean" value="false" />
+        <field id="motionCaptureStarted" type="boolean" value="false" />
+        <field id="motionCaptureResult" type="string" value="" />
         <field id="clockFormat" type="string" value="device" />
         <field id="digitalClockEnabled" type="boolean" value="false" onChange="onDigitalClockChanged" />
         <field id="density" type="string" value="normal" onChange="onDensityChanged" />

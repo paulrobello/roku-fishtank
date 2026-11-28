@@ -34,6 +34,7 @@ sub reefRunScreen(sceneName as string, launchClock = invalid as dynamic)
     launchPending = launchClock <> invalid
     waitMs = 0
     if launchPending then
+        motionCaptureWatch(scene, port)
         observed = scene.observeField("launchOutcome", port)
         print "LAUNCH observer="; observed
         waitMs = 100
@@ -45,6 +46,7 @@ sub reefRunScreen(sceneName as string, launchClock = invalid as dynamic)
         if type(msg) = "roSGScreenEvent" then
             if msg.isScreenClosed() then exit while
         else if type(msg) = "roSGNodeEvent" then
+            motionCaptureEvent(msg)
             if launchPending and msg.getField() = "launchOutcome" then outcome = launchTerminalOutcome(msg.getData())
         else if memoryMonitorHandle(memory, msg, screen) then
             if launchClock <> invalid then launchRecord("memory-pressure", launchClock.totalMilliseconds())

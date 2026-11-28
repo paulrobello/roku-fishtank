@@ -39,6 +39,7 @@ sub reefTankBuildNextStage()
         reefTankBuildFinishing()
         reefTankStopBuild()
         launchReportWatchAssets()
+        motionReportSchedule()
         return
     end if
     m.buildStage += 1

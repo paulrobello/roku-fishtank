@@ -72,7 +72,10 @@ sub Main(args as object)
     end if
     scene = screen.createScene(params.scene)
     screen.show()
-    if motionCaptureProbe then scene.launchWatch = true
+    if motionCaptureProbe then
+        motionCaptureWatch(scene, port)
+        scene.launchWatch = true
+    end if
     if args.detailProbe = "1" and params.scene = "ReefTank" then
         counts = { fish: 0, schools: 0, seaweed: 0, emission: 0 }
         previewCountDetail(scene, counts)
@@ -110,6 +113,7 @@ sub Main(args as object)
     while true
         msg = wait(timeout, port)
         if motionCaptureProbe then
+            if type(msg) = "roSGNodeEvent" then motionCaptureEvent(msg)
             rawReport = fixtureStore.read("lastMotionReport")
             report = invalid
             if rawReport <> "" then report = ParseJson(rawReport)

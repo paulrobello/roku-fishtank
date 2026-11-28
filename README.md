@@ -543,7 +543,7 @@ the active settings, not a recording of the screen or a verified display FPS.
 about 1–2 seconds apart, per-subsystem callback times, and estimated delays
 past the previous swim animation's scheduled end. Timed scopes can overlap,
 so don't add their totals together. Timing probes run only during the armed
-sample. Gap overlap is a clue, not proof of a missed display frame or its cause.
+sample. The completed report also appears once in the local developer console. Gap overlap is a clue, not proof of a missed display frame or its cause.
 
 ### Local sunrise and sunset
 
