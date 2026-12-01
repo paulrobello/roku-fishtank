@@ -5,6 +5,12 @@ channel on a computer, sideload it, and set it as the screensaver. Time: about t
 plus one reboot. The tank runs on any recent Roku (reference devices: Roku Ultra 4850X and
 4800X on OS 15.3.4 — measured 60 fps at the default density on both).
 
+**Moving to the beta or Roku Store release?** If you already sideloaded Reef Tank,
+remove the sideloaded copy and restart your Roku before installing the beta or store
+version. If the beta or store version is already installed, leave it installed. Having
+both copies installed can send you back to Roku Home when you choose **Change
+screensaver settings**, even if Preview works.
+
 ## Step 1 — Enable developer mode on the Roku
 
 On the physical remote, press the hidden key sequence (Home three times, Up twice, then

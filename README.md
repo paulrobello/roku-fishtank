@@ -36,11 +36,10 @@
 
 ## About
 Reef Tank is a custom Roku **screensaver** channel: a procedurally animated tropical-reef tank
-built to replace Roku's "Aquatic Life" screensaver (removed December 1, 2026). It is not in
-the Channel Store: installing it means enabling Roku's developer mode (a one-time,
-~5-minute sequence on the remote) and sideloading the channel from a computer — see
-[Installing](#installing). Once sideloaded you enable it like any screensaver under
-**Settings > Theme > Screensavers**.
+built to replace Roku's "Aquatic Life" screensaver (removed December 1, 2026). See the
+[Reef Tank guide](https://paulrobello.github.io/roku-fishtank/) for setup and settings,
+or [Installing](#installing) if you want to sideload a development build.
+Find Reef Tank under **Settings > Theme > Screensavers**.
 
 Each fish is a rigged cutout with an undulating body and tail, driven by a per-species behavior
 brain: fish cruise, dart, turn, school, graze, hide and weave in front of and behind the rock and
@@ -111,20 +110,23 @@ Roku. See `PRD.md` for scope and phases, `plans/` for the per-phase task plans, 
 
 15 seconds of day, then night — the real channel running in the browser preview:
 
-[![Reef Tank day/night video](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/night-full.png)](https://youtu.be/KN0P7S0MsjQ)
+[![Reef Tank day/night video](docs/guide-media/night.webp)](https://youtu.be/KN0P7S0MsjQ)
 
 ## Screenshots
-The full tank by day and night, the chromis school, species behaviors and the settings screen.
 
-![Normal density day tank](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/tank-normal.png)
+Captured from the Reef Tank 0.2.26 Beta build in the browser preview. See the
+[illustrated settings guide](https://paulrobello.github.io/roku-fishtank/) for
+details on the Beta controls and how they differ from the Roku Store version.
 
-![Night mode](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/night-full.png)
+![Normal detail by day, with fish swimming above a coral reef and rocky arch](docs/guide-media/day.webp)
 
-![Chromis school](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/school-00.png)
+![Night mode, with a subtle background clock and glowing coral](docs/guide-media/night.webp)
 
-![Species behaviors (seed 1)](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/behavior-seed1-t9.75.png)
+![High detail reef with more fish above coral and seaweed](docs/guide-media/high.webp)
 
-![Settings screen](https://raw.githubusercontent.com/paulrobello/roku-fishtank/main/docs/preview/settings-initial.png)
+![Daytime reef showing individual fish around the arch and coral](docs/guide-media/behavior.webp)
+
+![Beta settings showing Camera drift, Background clock, Clock shimmer, and Clock format](docs/guide-media/settings.webp)
 
 ## Prerequisites for running
 * A Roku streaming player on your LAN with developer mode enabled (see
@@ -139,6 +141,19 @@ The full tank by day and night, the chromis school, species behaviors and the se
 * Playwright Chromium (auto-installed by `make test-visual`)
 
 ## Installing
+
+**Switching from a sideload to beta or the Roku Store release?** Remove the sideloaded
+Reef Tank copy and restart your Roku before installing the beta or store version.
+If the beta or store version is already installed, leave it installed. With both
+copies present, Preview can work even when **Change screensaver settings** sends you
+back to Roku Home.
+
+**Already using the Roku Store version?** Updates install automatically in place,
+with no reinstall, and your saved Reef Tank settings should carry over. To check
+manually, open **Settings > System > Software update > Check now** on your Roku.
+See [Roku’s update instructions](https://support.roku.com/article/article/update-the-software-on-your-streaming-device).
+For publishing a new package, see [Public store updates](docs/store-certification.md#public-store-updates).
+
 **Illustrated step-by-step guide: [docs/install-guide.md](docs/install-guide.md)** — the
 same steps with screenshots (terminal, key-sequence diagram, on-device results).
 
@@ -381,8 +396,8 @@ measurements.
   * A: No. Screensavers are silent by platform rule; audio and video are impossible.
 * Q: Can I interact with the tank?
   * A: Any keypress exits a screensaver (platform behavior). Reef Tank is pure graphics.
-* Q: Will this be in the Roku Channel Store?
-  * A: No. It is sideloaded for personal use; sideloading is permanent for that (RESEARCH.md §3).
+* Q: Do I need developer mode?
+  * A: Only to sideload a development build. The beta and Roku Store versions don't require it.
 * Q: Why is the art 1080p and not 4K?
   * A: SceneGraph authors at 1080p (`ui_resolutions=hd,fhd`) and the TVs upscale. 4K art is a PRD non-goal.
 * Q: How does night mode know when to start?

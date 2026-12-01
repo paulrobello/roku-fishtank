@@ -56,6 +56,24 @@ Local success is not a Roku certification result. Before publication:
 4. Complete any remaining listing/monetization decisions and obtain publication
    authorization separately. A local gate or a package upload is not publication.
 
+## Public store updates
+
+After the first release, update the existing public Reef Tank listing. Keep
+the same developer signing key and reuse the existing listing and artwork
+unless something needs to change.
+
+1. Test changes on the beta first. A beta publish does not update the public app.
+2. Bump the version in the manifest, sign the exact verified build with the
+   existing key, and upload it to the public listing.
+3. Run Roku Static Analysis and App Behavior Analysis where applicable. Confirm
+   that updating in place preserves users’ saved settings.
+4. Schedule the public update. A code change still requires recertification and
+   Roku review. Roku lists the second business day as the earliest publish date;
+   the scheduled release is subject to approval.
+
+See [Roku’s publishing guide](https://developer.roku.com/dev/docs/channel-publishing-guide#updating-an-existing-app)
+and [certification criteria](https://developer.roku.com/dev/docs/certification#updating-apps).
+
 ## Memory monitoring
 
 Both entry points share the same monitored screen loop. Subscription is set up
