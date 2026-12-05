@@ -1,4 +1,8 @@
-# Reef Tank — install guide
+# Reef Tank — development sideload guide
+
+For normal use, [install Reef Tank by PaulRobello from the Roku Store](https://channelstore.roku.com/details/76a3f184f5459640c2a93a17d9289671:9d620e4c53e03b455e3978e339b200e8/reef-tank)
+or use the [direct add link](https://my.roku.com/account/add?channel=RXPPTQT). No developer mode is needed for the
+Store version. The steps below are only for development builds.
 
 Step-by-step installation with screenshots: enable developer mode on the Roku, download or build the
 channel on a computer, sideload it, and set it as the screensaver. Time: about ten minutes

@@ -1,16 +1,18 @@
 # REEF TANK
 
+[**Install Reef Tank from the Roku Store (free)**](https://channelstore.roku.com/details/76a3f184f5459640c2a93a17d9289671:9d620e4c53e03b455e3978e339b200e8/reef-tank) · [Direct add link](https://my.roku.com/account/add?channel=RXPPTQT)
+
 ## Table of Contents
 
 * [About](#about)
+* [Install from the Roku Store](#install-from-the-roku-store)
 * [Features](#features)
    * [Core Capabilities](#core-capabilities)
    * [Advanced Features](#advanced-features)
    * [Technical Excellence](#technical-excellence)
 * [Screenshots](#screenshots)
-* [Prerequisites for running](#prerequisites-for-running)
 * [Prerequisites for dev](#prerequisites-for-dev)
-* [Installing](#installing)
+* [Installing (development sideload)](#installing)
    * [Enable developer mode on the Roku](#enable-developer-mode-on-the-roku)
    * [Install the toolchain and build](#install-the-toolchain-and-build)
    * [Sideload to the Roku](#sideload-to-the-roku)
@@ -38,8 +40,7 @@
 Reef Tank is a custom Roku **screensaver** channel: a procedurally animated tropical-reef tank
 built to replace Roku's "Aquatic Life" screensaver (removed December 1, 2026). See the
 [Reef Tank guide](https://paulrobello.github.io/roku-fishtank/) for setup and settings,
-or [Installing](#installing) if you want to sideload a development build.
-Find Reef Tank under **Settings > Theme > Screensavers**.
+or [install it from the Roku Store](#install-from-the-roku-store).
 
 Each fish is a rigged cutout with an undulating body and tail, driven by a per-species behavior
 brain: fish cruise, dart, turn, school, graze, hide and weave in front of and behind the rock and
@@ -57,6 +58,26 @@ Roku. See `PRD.md` for scope and phases, `plans/` for the per-phase task plans, 
 `RESEARCH.md` for the full feasibility research.
 
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/probello3)
+
+## Install from the Roku Store
+
+[![Reef Tank Roku Store icon: a bright yellow tang over a rock arch](docs/guide-media/roku-store-icon.png)](https://channelstore.roku.com/details/76a3f184f5459640c2a93a17d9289671:9d620e4c53e03b455e3978e339b200e8/reef-tank)
+
+**Reef Tank by PaulRobello** is free. Look for the yellow tang over a rock arch.
+No developer mode or sideloading is needed.
+
+- **On a phone or computer:** Open the [Roku Store listing](https://channelstore.roku.com/details/76a3f184f5459640c2a93a17d9289671:9d620e4c53e03b455e3978e339b200e8/reef-tank)
+  or use the [direct add link](https://my.roku.com/account/add?channel=RXPPTQT). Sign in with the same Roku account
+  linked to your TV or player, then add the screensaver.
+- **On the Roku:** Search for **Reef Tank** (two words) and verify the publisher is
+  **PaulRobello**. If it doesn't show up in search or the catalog, use the web listing
+  instead of scrolling through the list.
+- **To activate it:** On the Roku, open **Settings > Theme > Screensavers > Reef Tank**
+  and select **Set as screensaver**. Select **Get screensaver** first if you haven't
+  installed it yet.
+
+If you previously sideloaded Reef Tank, [remove the development copy and restart the Roku](https://paulrobello.github.io/roku-fishtank/#switching-versions)
+before switching to the Store version.
 
 ## Features
 
@@ -128,11 +149,6 @@ details on the Beta controls and how they differ from the Roku Store version.
 
 ![Beta settings showing Camera drift, Background clock, Clock shimmer, and Clock format](docs/guide-media/settings.webp)
 
-## Prerequisites for running
-* A Roku streaming player on your LAN with developer mode enabled (see
-  [Installing](#installing) below — it takes about two minutes with the remote)
-* No store listing: Reef Tank is a sideloaded personal channel (see `RESEARCH.md` §3)
-
 ## Prerequisites for dev
 * [bun](https://bun.sh) (package manager; never run `node` on project scripts)
 * GNU make
@@ -141,6 +157,9 @@ details on the Beta controls and how they differ from the Roku Store version.
 * Playwright Chromium (auto-installed by `make test-visual`)
 
 ## Installing
+
+The steps below are for **development sideloads only**. For everyday use,
+[install from the Roku Store](#install-from-the-roku-store).
 
 **Switching from a sideload to beta or the Roku Store release?** Remove the sideloaded
 Reef Tank copy and restart your Roku before installing the beta or store version.

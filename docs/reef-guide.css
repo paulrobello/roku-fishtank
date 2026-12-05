@@ -6,3 +6,5 @@
 @media print{body,.paper{color:#000;background:white}.nav,aside nav,.actions,footer,.skip{display:none}.coverin,.bands,.setup,.close{display:block}.coverimg,.settingphoto,.inlinepic{max-width:360px}.kicker,.intro,aside>p,.cover h1 i,figcaption{color:#222!important}.bands aside{position:static}.wrap{width:100%}.start{display:none}article{break-inside:auto}.chapters p,dd{font-size:11pt}summary{display:list-item}}
 
 @media(max-width:680px){.cover h1 i,.bands aside h2 i{margin-inline-start:.09em}}
+
+.cover-guide{display:inline-block;margin:10px 0 0 12px}.store-install{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}.store-install img{width:clamp(84px,22%,132px);height:auto;border-radius:8px;flex:none}.store-install h3{margin:0 0 4px;font-size:1.12rem}.store-install p{margin:0}
