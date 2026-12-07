@@ -12,6 +12,7 @@ function settingsTestSuite() as object
             { name: "partialStoreKeepsOtherDefaults", fn: settingsTest_partialStore }
             { name: "saveSanitisesInvalid", fn: settingsTest_saveSanitisesInvalid }
             { name: "stepWraps", fn: settingsTest_stepWraps }
+            { name: "driftSpeed", fn: settingsTest_driftSpeed }
             { name: "registryRoundTrip", fn: settingsTest_registryRoundTrip }
             { name: "applyPlanDefaults", fn: settingsTest_applyPlanDefaults }
             { name: "applyPlanMapsValues", fn: settingsTest_applyPlanMapsValues }
@@ -252,4 +253,23 @@ sub settingsTest_motionOptions(t as object)
     potato = settingsTankLifePlan("potato", values)
     assertTrue(t, not potato.fishSchool and not potato.smallSchool and not potato.fewerFish, "Potato population unchanged")
     assertTrue(t, potato.gentleMotion, "Gentle is available on Potato")
+end sub
+
+sub settingsTest_driftSpeed(t as object)
+    store = settingsMemoryStore()
+    assertEqual(t, settingsDriftChoice(settingsLoad(store)), "medium", "legacy on defaults to Medium")
+    store.write("drift", "off")
+    store.write("driftSpeed", "bogus")
+    values = settingsLoad(store)
+    assertEqual(t, settingsDriftChoice(values), "off", "legacy off stays off")
+    assertEqual(t, values.driftSpeed, "medium", "invalid speed falls back")
+    for each choice in ["slow", "medium", "fast", "off"]
+        settingsCycleDrift(values)
+        settingsSave(store, values)
+        values = settingsLoad(store)
+        assertEqual(t, settingsDriftChoice(values), choice, "setting persists after cycling")
+    end for
+    assertEqual(t, settingsDriftPeriodScale("slow"), 8, "slow one-eighth speed")
+    assertEqual(t, settingsDriftPeriodScale("medium"), 2, "medium half speed")
+    assertEqual(t, settingsDriftPeriodScale("fast"), 1, "fast original speed")
 end sub

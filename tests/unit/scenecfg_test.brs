@@ -281,9 +281,9 @@ sub scenecfgTest_shippedReefParallax(t as object)
         values = sceneCfgDriftValues(cfg.drift, layer.parallax)
         amount[layer.id] = values[Int(cfg.drift.keyCount / 4)][0]
     end for
-    assertNear(t, amount.waterGradient, 40.0, 0.01, "deep backdrop travel is visible")
+    assertNear(t, amount.waterGradient, 160.0, 0.01, "deep backdrop travel is visible")
     assertTrue(t, amount.waterGradient < amount.midCoral and amount.midCoral < amount.foreground, "background, midground and foreground retain depth")
-    assertNear(t, amount.foreground, 80.0, 0.01, "sand amplitude stays the same")
+    assertNear(t, amount.foreground, sceneCfgDriftMaxAmplitude(cfg).x, 0.01, "foreground uses the full safe artwork margin")
 end sub
 
 sub scenecfgTest_shippedSeaweedSway(t as object)

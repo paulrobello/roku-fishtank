@@ -32,10 +32,12 @@ test("frozen Reef Tank frame matches the baseline", async ({ page }) => {
   await expect(page.locator("#display")).toHaveScreenshot("reeftank-t3.png");
 });
 
-// FishBrain under ?freeze runs its logic to T at once and poses the fish without movers,
-// so the frame depends only on seed and T (3 loads compared pixel-identical, 2026-11-04).
+// FishBrain under ?freeze runs its logic to T at once and poses the fish without movers.
+// T stays before the first turn: a fish that has turned restarts its tail side with a phase
+// read from the wall clock during the live start-up, so a later frame differs on each load
+// (none at T=0.5, 1 to 3 percent of the frame at T=4 to 5).
 test("frozen brain demo at seed 7 matches the baseline", async ({ page }) => {
-  await page.goto("/?scene=BrainDemoScene&seed=7&freeze=5");
+  await page.goto("/?scene=BrainDemoScene&seed=7&freeze=0.5");
   await page.waitForFunction(
     () => ["frozen", "error"].includes((window as PreviewWindow).__preview?.status ?? ""),
     null,
@@ -43,7 +45,7 @@ test("frozen brain demo at seed 7 matches the baseline", async ({ page }) => {
   );
   const preview = await page.evaluate(() => (window as PreviewWindow).__preview);
   expect(preview?.status, preview?.log.join("\n")).toBe("frozen");
-  await expect(page.locator("#display")).toHaveScreenshot("brain-seed7-t5.png");
+  await expect(page.locator("#display")).toHaveScreenshot("brain-seed7-t05.png");
 });
 
 // Keep the critters behind the existing foreground, with their feet visibly embedded

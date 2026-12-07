@@ -82,7 +82,9 @@ sub Main(args as object)
         print "PREVIEW_DETAIL " + FormatJson(counts)
     end if
     if args.lifeProbe = "1" and params.scene = "ReefTank" then
-        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredCoral: 0, archSwimmer: 0, anemone: 0, ripples: 0, starfish: 0, lionfish: 0, backdropglow: 0, othercoralglow: 0 }
+        ' brs-engine lowercases an AA key once a member assignment touches it, so a counter the
+        ' tests compare is spelled lowercase here and keeps one name whether or not it was counted.
+        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, anemoneBodyWithTentacles: false, anemoneCrownOverRoots: false, anemoneTentacles: 0, anemoneAheadOfFish: false, ripples: 0, starfish: 0, lionfish: 0, backdropglow: 0, othercoralglow: 0 }
         previewCountDetail(scene, counts)
         print "PREVIEW_LIFE " + FormatJson(counts)
     end if
@@ -102,8 +104,13 @@ sub Main(args as object)
     if args.driftProbe = "1" and params.scene = "ReefTank" then
         timeout = 50
         probeUntil = 18000
+        anim = scene.findNode("camera").findNode("cameraDrift")
+        print "PREVIEW_DRIFT_SETUP " + FormatJson({ duration: anim.duration, running: anim.state = "running" })
     end if
     clock = createObject("roTimespan")
+    clockProbe = args.clockProbe = "1" and params.scene = "ReefTank"
+    if clockProbe then timeout = 100
+    nextClockProbe = 0
     lifeMenuProbe = args.lifeProbe = "1" and params.scene = "ReefTankSettings"
     if lifeMenuProbe or motionCaptureProbe then timeout = 100
     priorMotionProbe = ""
@@ -126,7 +133,7 @@ sub Main(args as object)
         if lifeMenuProbe then
             places = scene.findNode("places")
             options = scene.findNode("options")
-            data = { menu: places.visible, focus: options.itemFocused, rows: [] }
+            data = { menu: places.visible, focus: options.itemFocused, rows: [], hint: scene.findNode("hint").text }
             list = options
             if places.visible then
                 list = places
@@ -155,6 +162,19 @@ sub Main(args as object)
             end if
         end if
         if type(msg) = "roSGScreenEvent" and msg.isScreenClosed() then exit while
+        if clockProbe and clock.totalMilliseconds() >= nextClockProbe then
+            clockNode = scene.findNode("backgroundClock")
+            if clockNode <> invalid then
+                anim = clockNode.findNode("clockShimmer")
+                data = { visible: clockNode.visible, created: anim <> invalid, scale: clockNode.findNode("clockFace").scale }
+                print "PREVIEW_CLOCK_SHIMMER " + FormatJson(data)
+            end if
+            nextClockProbe += 300
+            if nextClockProbe > 5400 then
+                clockProbe = false
+                if params.freeze = 0 then timeout = 0
+            end if
+        end if
         if probeUntil > 0 and clock.totalMilliseconds() >= nextProbe then
             camera = scene.findNode("camera")
             if camera <> invalid then
@@ -317,7 +337,25 @@ sub previewCountDetail(node as object, counts as object)
         if Instr(1, id, "_crablane") > 0 then counts.crab += 1
         if Instr(1, id, "_caustics") > 0 and Instr(1, id, "_causticscroll") = 0 then counts.caustics += 1
         if kind = "ArchSwimmer" then counts.archSwimmer += 1
-        if Instr(1, id, "_anemonefront") > 0 then counts.anemone += 1
+        ' reefAnemoneFront is the id components/lib/layerorder.brs inserts fish before.
+        if kind = "Group" and id = "reefanemonefront" then
+            counts.anemone += 1
+            if node.getChildCount() > 0 then
+                body = node.getChild(node.getChildCount() - 1)
+                counts.anemoneCrownOverRoots = body.subtype() = "Poster" and Instr(1, LCase(body.uri), "/anemone_body.") > 0
+            end if
+            for j = 0 to node.getChildCount() - 1
+                child = node.getChild(j)
+                if child.subtype() = "Group" then counts.anemoneTentacles += 1
+                if child.subtype() = "Poster" and Instr(1, LCase(child.uri), "/anemone_body.") > 0 then counts.anemoneBodyWithTentacles = true
+            end for
+            lane = node.getParent()
+            for j = 0 to lane.getChildCount() - 1
+                sibling = lane.getChild(j)
+                if sibling.isSameNode(node) then exit for
+                if sibling.subtype() = "FishBrain" then counts.anemoneAheadOfFish = true
+            end for
+        end if
         if kind = "Group" and Instr(1, id, "_ripplescroll") > 0 then counts.ripples += 1
         if Instr(1, id, "_starfish") > 0 then counts.starfish += 1
         if kind = "Poster" then

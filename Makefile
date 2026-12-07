@@ -20,11 +20,12 @@ node_modules: package.json bun.lock
 	bun install --frozen-lockfile
 	@touch node_modules
 
-# Device package: bsc validates/transpiles, then lossless deterministic DEFLATE-6.
+# Device package: bsc validates/transpiles, images restored to STORE, then lossless deterministic DEFLATE-6.
 build: node_modules
 	@mkdir -p dist
 	@rm -f $(ZIP)
 	$(BIN)/bsc --project bsconfig.json --create-package --out-file $(ZIP) > dist/bsc-build.log 2>&1 || { cat dist/bsc-build.log; exit 1; }
+	python3 tools/package/store_images.py $(ZIP)
 	python3 tools/package/repack.py $(ZIP)
 	@unzip -l $(ZIP) | grep -qE " manifest$$" || { echo "zip missing manifest"; exit 1; }
 	@unzip -l $(ZIP) | grep -qE " source/main\.brs$$" || { echo "zip missing source/main.brs"; exit 1; }
@@ -56,6 +57,7 @@ typecheck: node_modules
 # which makes brs-cli exit 1. FILTER=<substring> runs only the matching suites
 # and tests (case-insensitive, matched against `suite.test`): make test FILTER=brain
 test: node_modules
+	python3 tools/package/test_store_images.py
 	python3 tools/package/test_repack.py
 	python3 tools/changelog/test_history.py
 	python3 tools/localization/test_catalogs.py
@@ -174,6 +176,7 @@ fidelity-build: node_modules
 	@$(BIN)/bsc --project bsconfig.fidelity.json --create-package --out-file $(FIDELITY_ZIP) > dist/bsc-fidelity.log 2>&1; ec=$$?; \
 	  grep -E " - (error|warning) " dist/bsc-fidelity.log; \
 	  if [ $$ec -ne 0 ] || grep -qE " - (error|warning) " dist/bsc-fidelity.log; then cat dist/bsc-fidelity.log; echo "fidelity-build FAILED"; exit 1; fi
+	python3 tools/package/store_images.py $(FIDELITY_ZIP)
 	python3 tools/package/repack.py $(FIDELITY_ZIP)
 	@bash tools/zip_check.sh $(FIDELITY_ZIP)
 	@echo "built $(FIDELITY_ZIP)"

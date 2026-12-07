@@ -14,8 +14,8 @@ for (const fixture of ["ready", "malformed", "timing"]) {
     const buttons = () => expect.poll(async () => (await read())?.buttons);
     const messages = () => expect.poll(async () => (await read())?.messages?.join("\n"));
     await page.goto(`/?scene=ReefTankSettings&lifeProbe=1&motionReportFixture=${fixture}`);
-    await expect.poll(async () => (await read())?.rows[9]).toBe("Motion Report");
-    for (let row = 1; row <= 9; row++) {
+    await expect.poll(async () => (await read())?.rows[10]).toBe("Motion Report");
+    for (let row = 1; row <= 10; row++) {
       await page.keyboard.press("ArrowDown");
       await expect.poll(async () => (await read())?.focus).toBe(row);
     }
@@ -55,7 +55,7 @@ for (const fixture of ["ready", "malformed", "timing"]) {
     await buttons().toContain("Record next run");
     await page.keyboard.press("Escape");
     await dialog().toBeUndefined();
-    await expect.poll(async () => (await read())?.focus).toBe(9);
+    await expect.poll(async () => (await read())?.focus).toBe(10);
     const errors = await page.evaluate(() => (window as Preview).__preview?.log.filter((line) => /Runtime Error|Type Mismatch/i.test(line)));
     expect(errors).toEqual([]);
   });

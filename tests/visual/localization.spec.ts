@@ -54,7 +54,7 @@ for (const locale of locales) {
       await press("Enter");
       await expect(display).toHaveScreenshot(`locale-${locale}-countries.png`);
       await press("Enter"); // Cancel; focus returns to Solar location (row 4).
-      for (let i = 0; i < 3; i++) await press("ArrowDown"); // Changelog is row 7.
+      for (let i = 0; i < 4; i++) await press("ArrowDown"); // Changelog is row 8.
       await press("Enter");
       await expect(display).toHaveScreenshot(`locale-${locale}-changelog.png`);
     }

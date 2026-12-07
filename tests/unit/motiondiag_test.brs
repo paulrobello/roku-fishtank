@@ -61,10 +61,10 @@ sub motiondiagTest_trace(t as object)
     assertEqual(t, report.spans["Fish handoff"].totalMs, 8, "nested scope tracked independently")
     assertEqual(t, report.handoffs.Fish.lateCount, 1, "early handoff is not late")
     assertEqual(t, report.handoffs.Fish.maxLateMs, 16, "late handoff maximum")
-    for i = 1 to 35
+    for i = 1 to 70
         motionTraceAddSpan(trace, "Fish update", 1040 + 50 * i - 2, 1040 + 50 * i)
         motionTraceAddSample(trace, 1040 + 50 * i)
     end for
-    assertEqual(t, trace.recent.count(), 24, "recent spans are bounded")
+    assertEqual(t, trace.recent.count(), 48, "recent spans are bounded")
     assertEqual(t, trace.examples.count(), 8, "gap records are bounded")
 end sub

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 type ProbeWindow = Window & { __preview?: { status: string; log: string[] } };
-type Menu = { menu: boolean; focus: number; rows: string[] };
+type Menu = { menu: boolean; focus: number; rows: string[]; hint: string };
 function probe<T>(page: Page, tag: string): Promise<T | null> {
   return page.evaluate((prefix) => {
     const line = (window as ProbeWindow).__preview?.log.findLast((item) => item.includes(prefix));
@@ -9,107 +9,133 @@ function probe<T>(page: Page, tag: string): Promise<T | null> {
   }, tag);
 }
 
-test("Tank Life cycles and persists overrides without leaving the native list", async ({ page }) => {
-  await page.goto("/?scene=ReefTankSettings&lifeProbe=1");
+async function openTankLife(page: Page) {
   const menu = () => probe<Menu>(page, "PREVIEW_LIFE_MENU ");
-  async function focus(row: number) {
-    await expect.poll(async () => (await menu())?.focus).toBe(row);
-  }
-  async function label(row: number, title: string) {
-    await expect.poll(async () => (await menu())?.rows[row]).toBe(title);
-  }
-  async function open() {
-    await focus(0);
-    await label(1, "Detail: Normal");
-    await label(2, "Tank Life");
-    for (let i = 1; i <= 2; i++) {
+  const focus = (row: number) => expect.poll(async () => (await menu())?.focus).toBe(row);
+  const label = (row: number, title: string) => expect.poll(async () => (await menu())?.rows[row]).toBe(title);
+  async function downFrom(start: number, end: number) {
+    for (let i = start + 1; i <= end; i++) {
       await page.keyboard.press("ArrowDown");
       await focus(i);
     }
-    await page.keyboard.press("Enter");
-    await label(0, "Bubbles: Auto");
   }
-  await open();
-  await page.keyboard.press("Enter");
-  await label(0, "Bubbles: On");
-  await page.keyboard.press("Enter");
-  await label(0, "Bubbles: Off");
-  await expect.poll(async () => (await menu())?.rows[1]).toBe("Seaweed: Auto");
+  const select = () => page.keyboard.press("Enter");
+  await focus(0);
+  await label(2, "Tank Life");
+  await downFrom(0, 2);
+  await select();
+  await expect.poll(async () => (await menu())?.rows).toEqual([
+    "Fish", "Critters", "Plants & coral", "Water & lighting", "Back to settings",
+  ]);
+  await focus(0);
+  return { menu, label, focus, downFrom, select };
+}
 
-  for (let i = 1; i <= 16; i++) {
-    await page.keyboard.press("ArrowDown");
-    await focus(i);
-    if (i === 7) {
-      await label(i, "Fish school: Auto");
-      await page.keyboard.press("Enter");
-      await label(i, "Fish school: On");
-      await page.keyboard.press("Enter");
-      await label(i, "Fish school: Small");
-    }
-    if (i === 12) await label(i, "Starfish: Auto");
-    if (i === 13) {
-      await label(i, "Lionfish: Auto");
-      await page.keyboard.press("Enter");
-      await label(i, "Lionfish: On");
-      await page.keyboard.press("Enter");
-      await label(i, "Lionfish: Off");
-    }
-    if (i === 14 || i === 15) {
-      const name = i === 14 ? "Fish population" : "Fish motion";
-      await label(i, name + ": Auto");
-      await page.keyboard.press("Enter");
-      await label(i, name + (i === 14 ? ": Fewer" : ": Gentle"));
-    }
-    if (i === 5 || i === 6) {
-      const name = i === 5 ? "Caustics" : "God rays";
-      await label(i, name + ": Auto");
-      await page.keyboard.press("Enter");
-      await label(i, name + ": On");
-      await page.keyboard.press("Enter");
-      await label(i, name + ": Off");
-    }
-  }
-  await page.keyboard.press("Enter");
+test("Tank Life groups settings and persists individual overrides", async ({ page }) => {
+  await page.goto("/?scene=ReefTankSettings&lifeProbe=1");
+  const { menu, focus, label, downFrom, select } = await openTankLife(page);
+  await expect.poll(async () => (await menu())?.hint).toBe(
+    "Mix fish and critters. Open each category to choose what goes in your tank.",
+  );
+  await select();
+  await expect.poll(async () => (await menu())?.rows).toEqual([
+    "Fish population: Auto", "Fish motion: Auto", "Fish school: Auto",
+    "Arch swimmer: Auto", "Lionfish: Auto", "Back to Tank Life",
+  ]);
+  await focus(0);
+  await select();
+  await label(0, "Fish population: Fewer");
+  await downFrom(0, 1);
+  await select();
+  await label(1, "Fish motion: Gentle");
+  await downFrom(1, 2);
+  await select();
+  await label(2, "Fish school: On");
+  await select();
+  await label(2, "Fish school: Small");
+  await downFrom(2, 4);
+  await select();
+  await label(4, "Lionfish: On");
+  await select();
+  await label(4, "Lionfish: Off");
+  await downFrom(4, 5);
+  await select();
+  await label(0, "Fish");
+  await focus(0);
+
+  await downFrom(0, 1);
+  await select();
+  await expect.poll(async () => (await menu())?.rows).toEqual([
+    "Shrimp: Auto", "Crab: Auto", "Anemone: Auto", "Starfish: Auto", "Back to Tank Life",
+  ]);
+  await focus(0);
+  await downFrom(0, 4);
+  await select();
+  await label(1, "Critters");
+  await focus(1);
+
+  await downFrom(1, 2);
+  await select();
+  await expect.poll(async () => (await menu())?.rows).toEqual([
+    "Seaweed: Auto", "Layered coral: Auto", "Back to Tank Life",
+  ]);
+  await focus(0);
+  await downFrom(0, 2);
+  await select();
+  await label(2, "Plants & coral");
+  await focus(2);
+
+  await downFrom(2, 3);
+  await select();
+  await expect.poll(async () => (await menu())?.rows).toEqual([
+    "Bubbles: Auto", "Ripples: Auto", "Glow: Auto", "Caustics: Auto", "God rays: Auto", "Back to Tank Life",
+  ]);
+  await focus(0);
+  await select();
+  await label(0, "Bubbles: On");
+  await select();
+  await label(0, "Bubbles: Off");
+  await downFrom(0, 5);
+  await select();
+  await label(3, "Water & lighting");
+  await focus(3);
+  await downFrom(3, 4);
+  await select();
   await expect.poll(async () => (await menu())?.menu).toBe(false);
   await focus(2);
 
   await page.reload();
-  await focus(0);
-  for (let i = 1; i <= 2; i++) {
-    await page.keyboard.press("ArrowDown");
-    await focus(i);
-  }
-  await page.keyboard.press("Enter");
+  await openTankLife(page);
+  await select();
+  await label(0, "Fish population: Fewer");
+  await label(1, "Fish motion: Gentle");
+  await label(2, "Fish school: Small");
+  await label(4, "Lionfish: Off");
+  await downFrom(0, 5);
+  await select();
+  await label(0, "Fish");
+  await downFrom(0, 3);
+  await select();
   await label(0, "Bubbles: Off");
-  await label(5, "Caustics: Off");
-  await label(6, "God rays: Off");
-  await label(7, "Fish school: Small");
-  await label(13, "Lionfish: Off");
-  await label(14, "Fish population: Fewer");
-  await label(15, "Fish motion: Gentle");
 });
 
 test("Low Glow can cycle while other lights stay unavailable", async ({ page }) => {
   await page.goto("/?scene=ReefTankSettings&lifeProbe=1&lifeFixture=" +
     encodeURIComponent(JSON.stringify({ detailProfile: "low", caustics: "on", godRays: "on" })));
-  const menu = () => probe<Menu>(page, "PREVIEW_LIFE_MENU ");
-  await expect.poll(async () => (await menu())?.focus).toBe(0);
-  for (let i = 1; i <= 2; i++) {
-    await page.keyboard.press("ArrowDown");
-    await expect.poll(async () => (await menu())?.focus).toBe(i);
-  }
-  await page.keyboard.press("Enter");
-  await expect.poll(async () => (await menu())?.rows[4]).toBe("Glow: Auto");
-  for (let i = 1; i <= 4; i++) {
-    await page.keyboard.press("ArrowDown");
-    await expect.poll(async () => (await menu())?.focus).toBe(i);
-  }
+  const { downFrom, focus, label, select } = await openTankLife(page);
+  await downFrom(0, 3);
+  await select();
+  await label(2, "Glow: Auto");
+  await focus(0);
+  await downFrom(0, 2);
   for (const value of ["On", "Off", "Auto"]) {
-    await page.keyboard.press("Enter");
-    await expect.poll(async () => (await menu())?.rows[4]).toBe("Glow: " + value);
+    await select();
+    await label(2, "Glow: " + value);
   }
-  for (const [row, name] of [[5, "Caustics"], [6, "God rays"]] as const) {
-    await expect.poll(async () => (await menu())?.rows[row]).toBe(name + ": Unavailable in this Detail preset");
+  for (const [row, name] of [[3, "Caustics"], [4, "God rays"]] as const) {
+    await downFrom(row - 1, row);
+    await select();
+    await label(row, name + ": Unavailable in this Detail preset");
   }
 });
 
@@ -130,7 +156,19 @@ test("Low Glow On lights only painted coral behind the fish", async ({ page }) =
     encodeURIComponent(JSON.stringify({ glow: "on" })));
   const life = () => probe<{ emission: number }>(page, "PREVIEW_LIFE ");
   await expect.poll(async () => (await life())?.emission ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
-  await expect.poll(life).toMatchObject({ backdropglow: 1, othercoralglow: 0, schools: 0, layeredCoral: 0, caustics: 0, dayrays: 0, moonrays: 0 });
+  await expect.poll(life).toMatchObject({ backdropglow: 1, othercoralglow: 0, schools: 0, layeredcoral: 0, caustics: 0, dayrays: 0, moonrays: 0 });
+});
+
+test("The crown covers animated tentacle roots and the complete anemone draws in front of passing fish", async ({ page }) => {
+  await page.goto("/?detail=normal&night=0&seed=7&lifeProbe=1&lifeFixture=" +
+    encodeURIComponent(JSON.stringify({ anemone: "on" })));
+  await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject({
+    anemone: 1,
+    anemonebodywithtentacles: true,
+    anemonecrownoverroots: true,
+    anemonetentacles: 7,
+    anemoneaheadoffish: true,
+  });
 });
 
 test("Normal only builds coral glow for present decorations", async ({ page }) => {
@@ -164,16 +202,16 @@ const lifeOff = Object.fromEntries([
   "bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays",
   "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish",
 ].map((key) => [key, "off"]));
-const noScenery = { schools: 0, layeredCoral: 0, archSwimmer: 0, anemone: 0, ripples: 0, starfish: 0 };
+const noScenery = { schools: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, ripples: 0, starfish: 0 };
 const otherLifeOff = { bubbles: 0, seaweed: 0, shrimp: 0, crab: 0, emission: 0, caustics: 0, dayrays: 0, moonrays: 0 };
 
+// ripples is left out: its art left config/extras.json on 2026-11-04, so the option builds nothing.
 for (const [option, expected] of [
   ["", {}],
   ["fishSchool", { schools: 1 }],
-  ["layeredCoral", { layeredCoral: 22 }],
-  ["archSwimmer", { archSwimmer: 1 }],
+  ["layeredCoral", { layeredcoral: 22 }],
+  ["archSwimmer", { archswimmer: 1 }],
   ["anemone", { anemone: 1 }],
-  ["ripples", { ripples: 1 }],
   ["starfish", { starfish: 1 }],
 ] as const) {
   test(`Normal Tank Life isolates ${option || "all off"}`, async ({ page }) => {

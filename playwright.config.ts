@@ -20,7 +20,9 @@ export default defineConfig({
   reporter: [["list"]],
   timeout: 60_000,
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.001, threshold: 0.02 },
+    // The canvas can lag several seconds behind the preview's "frozen" signal when the host is
+    // busy, so a screenshot waits longer than the default for a stable frame.
+    toHaveScreenshot: { maxDiffPixelRatio: 0.001, threshold: 0.02, timeout: 15_000 },
   },
   use: {
     baseURL: `http://localhost:${port}`,

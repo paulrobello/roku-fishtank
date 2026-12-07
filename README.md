@@ -45,9 +45,10 @@ or [install it from the Roku Store](#install-from-the-roku-store).
 Each fish is a rigged cutout with an undulating body and tail, driven by a per-species behavior
 brain: fish cruise, dart, turn, school, graze, hide and weave in front of and behind the rock and
 coral. Around them are bubbles, swaying seaweed, anemones and invertebrates, scrolling
-caustics, and a slow parallax camera drift. Screen drift completes one full
-side-to-side-and-back cycle every 90 seconds. It is intentionally subtle: the
-foreground moves ±80 design pixels, while the painted backdrop moves only ±16.
+caustics, and a slow parallax camera drift. The drift sweeps the foreground
+±320 design pixels while the painted backdrop, at half its parallax, moves ±160,
+so the whole reef visibly pans. Its loop runs 90 seconds at Fast, 3 minutes at
+the default Medium speed, and 12 minutes at Slow.
 A watchdog recovers stopped/stalled drift without changing the saved On/Off setting. After sunset the tank switches to a
 moonlit night mode with glowing coral and bioluminescent sparkles, computed from real sunrise and
 sunset times at Woodland, CA. There are no Roku logos anywhere.
@@ -365,8 +366,8 @@ brs-engine with the SceneGraph extension on a 1920x1080 canvas scaled to the win
 
 `make test-visual` (part of `make checkall`) starts an isolated server on 8139
 (`PW_PORT=<port>` moves it when another worktree's gate holds 8139), opens
-`?freeze=3` (the Reef Tank), the camera drift at four loop phases (`tests/visual/drift.spec.ts`, `?speed=30&freeze=0.75..3`, asserts the frame edges never show the background) and `?scene=BrainDemoScene&seed=7&freeze=5`, and compares the
-canvas to `tests/visual/__screenshots__/reeftank-t3.png` and `brain-seed7-t5.png`.
+`?freeze=3` (the Reef Tank), the camera drift at four loop phases (`tests/visual/drift.spec.ts`, `?speed=30&freeze=0.75..3`, asserts the frame edges never show the background) and `?scene=BrainDemoScene&seed=7&freeze=0.5`, and compares the
+canvas to `tests/visual/__screenshots__/reeftank-t3.png` and `brain-seed7-t05.png`.
 After an intended visual change, refresh the baseline with
 `bunx playwright test --update-snapshots` and review the new PNG before committing.
 
@@ -499,7 +500,7 @@ schools, the arch swimmer, shrimp, crab, anemone, bubbles, seaweed and lighting
 effects. Large plates decode into smaller textures without changing their
 display geometry. Normal is the default on a fresh device. Low uses a continuous
 reef backdrop, including its painted coral and sand, with six individual fish
-and one seaweed stalk. With Camera Drift enabled, its backdrop pans farther
+and one seaweed stalk. Camera drift cycles through Off, Slow, Medium (default), and Fast. All three speeds use the same sweep, with loops of 12 minutes, 3 minutes, and 90 seconds respectively. With Camera Drift enabled, the Low-detail backdrop pans farther
 than in the other presets. Low uses day/night tint and leaves Glow off in Auto.
 
 In **Tank Life**, directly below **Detail**, choose Auto, On, or Off separately for

@@ -167,7 +167,7 @@ test("clock format cycles device to 12-hour to 24-hour and persists", async ({ p
     expect(preview?.status, preview?.log.join("\n")).toBe("frozen");
     expect(preview?.log.some((line) => line.includes(`PREVIEW_OPTION Clock format: ${expected}`))).toBe(true);
     expect(preview?.log.filter((line) => /error,|Runtime Error|Type Mismatch/i.test(line))).toEqual([]);
-    for (let i = 0; i < 6; i++) await press("ArrowDown");
+    for (let i = 0; i < 7; i++) await press("ArrowDown");
   };
   await openFormat("Device setting");
   await expect(display).toHaveScreenshot("settings-clock-format-device.png");

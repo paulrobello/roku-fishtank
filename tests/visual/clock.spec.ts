@@ -14,6 +14,30 @@ async function frozen(page: import("@playwright/test").Page, query: string): Pro
   expect(preview?.log.filter((line) => /error,|Runtime Error|Type Mismatch/i.test(line))).toEqual([]);
 }
 
+// Separate loads of one frozen URL differ by a few levels on a few hundred animated-edge
+// pixels, so two frames are compared with the screenshot baselines' tolerance, not byte for byte.
+async function changedPixels(page: import("@playwright/test").Page, a: Buffer, b: Buffer): Promise<number> {
+  return page.evaluate(async ({ x, y }) => {
+    const decode = async (b64: string): Promise<Uint8ClampedArray> => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext("2d") as CanvasRenderingContext2D;
+      ctx.drawImage(img, 0, 0);
+      return ctx.getImageData(0, 0, img.width, img.height).data;
+    };
+    const [p, q] = await Promise.all([decode(x), decode(y)]);
+    let n = 0;
+    for (let i = 0; i < p.length; i += 4) {
+      if (Math.max(Math.abs(p[i] - q[i]), Math.abs(p[i + 1] - q[i + 1]), Math.abs(p[i + 2] - q[i + 2])) > 8) n++;
+    }
+    return n;
+  }, { x: a.toString("base64"), y: b.toString("base64") });
+}
+
 for (const [name, time] of [["day", "2026-11-04T13:05"], ["night", "2026-11-04T23:05"]]) {
   test(`subtle background clock ${name}`, async ({ page }) => {
     await frozen(page, `clock=1&time=${time}`);
@@ -28,7 +52,10 @@ test("clock defaults off and leaves the tank unchanged", async ({ page }) => {
   await frozen(page, "time=2026-11-04T13:05");
   const defaultFrame = await page.locator("#display").screenshot();
   await frozen(page, "clock=0&time=2026-11-04T13:05");
-  await expect.poll(async () => (await page.locator("#display").screenshot()).equals(defaultFrame)).toBe(true);
+  // The suite's maxDiffPixelRatio (0.001) on a 1920x1080 frame.
+  await expect.poll(async () =>
+    (await changedPixels(page, defaultFrame, await page.locator("#display").screenshot())) / (1920 * 1080))
+    .toBeLessThan(0.001);
 });
 
 test("clock is behind fish and keeps independent drift with camera off", () => {
@@ -60,3 +87,55 @@ for (const [name, time] of [["midnight", "00:00"], ["noon", "12:00"], ["late-nig
     await expect(page.locator("#display")).toHaveScreenshot(`clock-24h-${name}.png`);
   });
 }
+
+test("Clock shimmer persists, animates only when both settings are on, and defaults off", async ({ page }) => {
+  test.setTimeout(125_000);
+  const menuUrl = "/?scene=ReefTankSettings&lifeProbe=1";
+  const probes = <T>(tag: string) => page.evaluate((prefix) =>
+    ((window as PreviewWindow).__preview?.log ?? []).flatMap((line) =>
+      line.includes(prefix) ? [JSON.parse(line.slice(line.indexOf(prefix) + prefix.length)) as T] : []), tag);
+  const menu = async () => (await probes<{focus: number; rows: string[]}>("PREVIEW_LIFE_MENU ")).at(-1);
+  const label = (value: string) =>
+    expect.poll(async () => (await menu())?.rows[6], { timeout: 20_000 }).toBe(`Clock shimmer: ${value}`);
+  const shimmer = () => probes<{visible: boolean; created: boolean; scale: [number, number]}>("PREVIEW_CLOCK_SHIMMER ");
+  const tank = (clock: 0 | 1) => page.goto(`/?detail=potato&seed=7&clock=${clock}&clockProbe=1&night=day&time=13:05`);
+  const select = async () => {
+    await expect.poll(async () => (await menu())?.focus).toBe(0);
+    for (let row = 1; row <= 6; row++) {
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(async () => (await menu())?.focus).toBe(row);
+    }
+    await page.keyboard.press("Enter");
+  };
+
+  await page.goto(menuUrl);
+  await label("Off");
+  const clockRows = (await menu())?.rows.slice(5, 8);
+  expect(clockRows).toEqual(["Background clock: Off", "Clock shimmer: Off", "Clock format: Device setting"]);
+  await tank(1);
+  await expect.poll(async () => (await shimmer()).at(-1), { timeout: 20_000 })
+    .toEqual({ visible: true, created: false, scale: [expect.closeTo(1.1), expect.closeTo(1.1)] });
+
+  await page.goto(menuUrl);
+  await label("Off");
+  await select();
+  await label("On");
+  await tank(1);
+  await expect.poll(async () => {
+    const samples = (await shimmer()).filter((sample) => sample.visible && sample.created);
+    const xs = samples.map((sample) => sample.scale[0]);
+    return xs.length >= 2 ? Math.max(...xs) - Math.min(...xs) : 0;
+  }, { timeout: 20_000 }).toBeGreaterThan(0.028);
+
+  await tank(0);
+  await expect.poll(async () => (await shimmer()).at(-1), { timeout: 20_000 })
+    .toEqual({ visible: false, created: false, scale: [expect.closeTo(1.1), expect.closeTo(1.1)] });
+
+  await page.goto(menuUrl);
+  await label("On");
+  await select();
+  await label("Off");
+  await tank(1);
+  await expect.poll(async () => (await shimmer()).at(-1), { timeout: 20_000 })
+    .toEqual({ visible: true, created: false, scale: [expect.closeTo(1.1), expect.closeTo(1.1)] });
+});

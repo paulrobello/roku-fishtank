@@ -146,8 +146,10 @@ timing variation and school staggering are retained. The Reef Tank’s seaweed
 periods are four-thirds of the previous periods, lowering sway frequency 25%
 without changing swing amplitude.
 
-The 90-second drift still moves the foreground up to 80 design pixels either
-way, but the deep backdrop now moves up to 40 pixels so the reef itself visibly
-pans. The drift animation targets direct sibling layers under the camera.
+The drift moves the foreground up to 320 design pixels either way, and the
+backdrop (parallax 0.5) half as far, 160 pixels, so the reef itself visibly
+pans. Its loop is 90 seconds at the Fast setting and scales with the Camera
+drift speed (3 minutes at Medium, 12 minutes at Slow). The drift animation
+targets direct sibling layers under the camera.
 Its watchdog samples actual translations across depths rather than treating a
 moving sand layer as evidence that the backdrop moves.

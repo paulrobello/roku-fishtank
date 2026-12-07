@@ -5,7 +5,7 @@ end function
 sub gentlemotionTest_dartAndTurn(t as object)
     cfg = brainTest_cfg()
     assertNear(t, brainGentleDartChance(cfg), cfg.dartChance, 0.000001, "old dart odds")
-    assertNear(t, brainGentleDartSpeed(cfg), cfg.dartSpeed, 0.001, "old dart maximum")
+    assertNear(t, brainGentleDartSpeed(cfg), cfg.dartSpeed * 0.8, 0.001, "Auto dart maximum softened 20%")
     assertEqual(t, brainGentleDartSteps(cfg), cfg.dartSteps, "old burst length")
     cfg.gentleMotion = true
     assertNear(t, brainGentleDartChance(cfg), cfg.dartChance * 0.25, 0.000001, "fewer bursts")

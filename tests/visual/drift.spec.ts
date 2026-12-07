@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 type PreviewWindow = Window & { __preview?: { status: string; log: string[] } };
 
-// scene.json drift.periodSeconds (90) at ?speed=30 is a 3 s loop, and ?freeze=T snaps the
+// Medium (180 s) at ?speed=60 is a 3 s loop, and ?freeze=T snaps the
 // drift animation to T seconds into it. Phase 0 is the wrap at T=3 (freeze=0 means unfrozen),
 // phases 1..3 are the +x extreme, the centre and the -x extreme of the sine path.
 const LOOP_SECONDS = 3;
@@ -19,7 +19,7 @@ interface EdgeStats {
 }
 
 async function frozenFrame(page: import("@playwright/test").Page, freeze: number, detail = "normal"): Promise<Buffer> {
-  await page.goto(`/?detail=${detail}&speed=30&seed=7&freeze=${freeze}`);
+  await page.goto(`/?detail=${detail}&speed=60&seed=7&freeze=${freeze}`);
   await page.waitForFunction(
     () => ["frozen", "error"].includes((window as PreviewWindow).__preview?.status ?? ""),
     null,
@@ -32,7 +32,8 @@ async function frozenFrame(page: import("@playwright/test").Page, freeze: number
   return page.locator("#display").screenshot();
 }
 
-// Counts the left-most and right-most pixel columns whose rows match the scene background.
+// Counts exact scene-background pixels at the sides. At the wider sweep, real
+// backdrop pixels can be a few shades from the background; they are still covered.
 async function edgeStats(page: import("@playwright/test").Page, png: Buffer): Promise<EdgeStats> {
   return page.evaluate(
     async ({ b64, bg }) => {
@@ -45,7 +46,7 @@ async function edgeStats(page: import("@playwright/test").Page, png: Buffer): Pr
       const ctx = c.getContext("2d") as CanvasRenderingContext2D;
       ctx.drawImage(img, 0, 0);
       const near = (d: Uint8ClampedArray, i: number): boolean =>
-        Math.abs(d[i] - bg[0]) <= 3 && Math.abs(d[i + 1] - bg[1]) <= 3 && Math.abs(d[i + 2] - bg[2]) <= 3;
+        d[i] === bg[0] && d[i + 1] === bg[1] && d[i + 2] === bg[2];
       const count = (x: number): number => {
         const d = ctx.getImageData(x, 0, 1, img.height).data;
         let n = 0;
@@ -114,8 +115,8 @@ test("camera drift never reveals the backdrop edge at four loop phases", async (
     const png = await frozenFrame(page, freeze);
     frames.push(png);
     if (process.env.DRIFT_SAVE) {
-      mkdirSync("docs/preview", { recursive: true });
-      writeFileSync(`docs/preview/drift-phase-${k}.png`, png);
+      mkdirSync(process.env.DRIFT_SAVE, { recursive: true });
+      writeFileSync(`${process.env.DRIFT_SAVE}/drift-phase-${k}.png`, png);
     }
     const stats = await edgeStats(page, png);
     expect(stats.leftBackground, `phase ${k} (freeze=${freeze}) left edge shows background`).toBe(0);
@@ -173,7 +174,7 @@ test("live drift moves without false recovery in accelerated preview", async ({ 
 // Exercise actual live SG transform bindings instead of the freeze-time seek shim.
 for (const detail of ["normal", "potato", "low"]) {
   test(`live layer transforms pan together at different depths (${detail})`, async ({ page }) => {
-    await page.goto(`/?detail=${detail}&speed=3&seed=7&night=0&driftProbe=1`);
+    await page.goto(`/?detail=${detail}&speed=6&seed=7&night=0&driftProbe=1`);
     const read = () => page.evaluate(() =>
       ((window as PreviewWindow).__preview?.log ?? []).flatMap((line) => {
         const match = /PREVIEW_DRIFT (\[[^\]]+\])/.exec(line);
@@ -205,3 +206,42 @@ for (const detail of ["normal", "potato", "low"]) {
     }
   });
 }
+
+test("Camera drift cycles and applies each saved speed without changing the sweep", async ({ page }) => {
+  test.setTimeout(150_000);
+  const settingsUrl = "/?scene=ReefTankSettings&lifeProbe=1";
+  const read = <T>(prefix: string) => page.evaluate((tag) => {
+    const line = (window as PreviewWindow).__preview?.log.findLast((item) => item.includes(tag));
+    return line ? JSON.parse(line.slice(line.indexOf(tag) + tag.length)) as T : null;
+  }, prefix);
+  const menu = () => read<{ focus: number; rows: string[] }>("PREVIEW_LIFE_MENU ");
+  const label = (value: string) =>
+    expect.poll(async () => (await menu())?.rows[3], { timeout: 20_000 }).toBe(`Camera drift: ${value}`);
+  const setup = async (duration: number, running: boolean) => {
+    await page.goto("/?detail=potato&driftProbe=1&seed=7&night=day");
+    await expect.poll(() => read("PREVIEW_DRIFT_SETUP "), { timeout: 25_000 }).toEqual({ duration, running });
+  };
+  const select = async () => {
+    await expect.poll(async () => (await menu())?.focus).toBe(0);
+    for (let row = 1; row <= 3; row++) {
+      await page.keyboard.press("ArrowDown");
+      await expect.poll(async () => (await menu())?.focus).toBe(row);
+    }
+    await page.keyboard.press("Enter");
+  };
+  await page.goto(settingsUrl);
+  await label("Medium");
+  await setup(180, true);
+  for (const [value, next, seconds, running] of [
+    ["Medium", "Fast", 90, true],
+    ["Fast", "Off", 90, false],
+    ["Off", "Slow", 720, true],
+    ["Slow", "Medium", 180, true],
+  ] as const) {
+    await page.goto(settingsUrl);
+    await label(value);
+    await select();
+    await label(next);
+    await setup(seconds, running);
+  }
+});

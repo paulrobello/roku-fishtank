@@ -34,6 +34,11 @@ sub clockTest_settings(t as object)
     assertEqual(t, settingsApplyPlan(settingsLoad(store)).digitalClockEnabled, true, "scene receives enabled")
     settingsLocationSave(store, "35.2,-80.8")
     assertEqual(t, settingsLoad(store).digitalClock, "on", "location does not clear clock")
+    assertEqual(t, settingsLoad(store).clockShimmer, "off", "shimmer defaults off")
+    values = settingsLoad(store)
+    values.clockShimmer = "on"
+    settingsSave(store, values)
+    assertEqual(t, settingsLoad(store).clockShimmer, "on", "shimmer persists")
     store.write("digitalClock", "yes")
     assertEqual(t, settingsLoad(store).digitalClock, "off", "invalid stored value defaults off")
 end sub
@@ -64,6 +69,15 @@ sub clockTest_style(t as object)
     assertTrue(t, Abs(clockDriftAt(210)[0] - clockDriftAt(0)[0]) > 40, "independent drift changes pixels")
     assertNear(t, plan.values[0][0], plan.values[48][0], 0.001, "x loop closes")
     assertNear(t, plan.values[0][1], plan.values[48][1], 0.001, "y loop closes")
+    shimmer = clockShimmerPlan()
+    assertNear(t, shimmer.duration, 8, 0.001, "visible within a few seconds")
+    assertEqual(t, shimmer.keys.count(), shimmer.values.count(), "matched shimmer keyframes")
+    assertNear(t, shimmer.values[0][0], shimmer.values[24][0], 0.0001, "shimmer x closes")
+    assertNear(t, shimmer.values[0][1], shimmer.values[24][1], 0.0001, "shimmer y closes")
+    assertTrue(t, shimmer.values[5][0] > 1.144 and shimmer.values[5][1] < 1.084, "subtle expansion and compression")
+    for each scale in shimmer.values
+        assertTrue(t, Abs(scale[0] - 1.1) < 0.058 and Abs(scale[1] - 1.1) < 0.023, "bounded scale")
+    end for
 end sub
 
 sub clockTest_preview(t as object)
