@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Deep-water clock: no seconds/blinking, outline, box, glow, or bundled assets. -->
 <component name="BackgroundClock" extends="Group">
     <interface>
-        <function name="clockStart" />
+        <field id="shimmer" type="boolean" value="false" onChange="onClockShimmer" />
         <field id="enabled" type="boolean" value="false" onChange="onClockEnabled" />
+        <function name="clockStart" />
     </interface>
     <script type="text/brightscript" uri="pkg:/components/lib/motiontrace.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/clock.brs" />
     <script type="text/brightscript" uri="BackgroundClock.brs" />
+    <script type="text/brightscript" uri="pkg:/source/bslib.brs" />
     <children>
         <Group id="clockFace" translation="[606.9,140]" scale="[1.1,1.1]">
             <Label id="backgroundClockText" width="500" height="200" horizAlign="right" vertAlign="center" color="0x70B7D0FF" font="font:LargeSystemFont" />

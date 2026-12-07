@@ -51,9 +51,8 @@ sub nightStart(args as object)
 
     ' Per layer: the moonlight tint target. Each Poster keeps its own day colour in a
     ' nightBase field (nightTintGroup), so nodes inserted, removed or moved between
-    ' layers never shift another Poster's base. Code that restyles a Poster sets
-    ' nightBase too and sets m.global.nightRetint (components/lib/tint.brs), which
-    ' re-tints every layer within nightRetint's duration instead of the next tick.
+    ' layers never shift another Poster's base. New populations and reef extras
+    ' can request a full pass; a lane move updates just the fish that moved.
     m.layers = {}
     for each layer in args.scene.layers
         group = m.camera.findNode(layer.id)
@@ -172,7 +171,7 @@ sub onTickTraced()
     m.tick.control = "start"
 end sub
 
-' A restyle burst (fish spawning or changing lane) restarts the short timer, so the
+' A burst of new fish or extras restarts the short timer, so the
 ' re-tint runs once after the burst.
 sub onRetintRequest()
     m.retint.control = "stop"
@@ -188,6 +187,24 @@ end sub
 sub onRetintTraced()
     m.forceTint = true
     nightApply()
+end sub
+
+' The destination multiplier is the exact value used on that lane at the
+' last global update. Reuse it on the fish's new day colours, without touching
+' lighting, overlays or other fish. Keep counts in sync only where this was
+' the sole change since the last pass; never hide a pending topology change.
+sub nightTintMovedFish(move as object)
+    if m.layers = invalid then return
+    dst = m.layers[move.destGroup.id]
+    if dst = invalid or not dst.group.isSameNode(move.destGroup) then return
+    started = motionTraceBegin()
+    nightTintGroup(move.fish, dst.mult)
+    dst.count = nightCountAfterMove(dst.count, move.oldDestCount, move.destGroup.getChildCount())
+    src = m.layers[move.sourceGroup.id]
+    if src <> invalid and not src.group.isSameNode(dst.group) and src.group.isSameNode(move.sourceGroup) then
+        src.count = nightCountAfterMove(src.count, move.oldSourceCount, move.sourceGroup.getChildCount())
+    end if
+    motionTraceEnd("Fish lane tint", started)
 end sub
 
 ' Reads the clock, maps it to a phase and blend, eases the shown blend toward it

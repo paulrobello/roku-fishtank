@@ -44,7 +44,7 @@
       ],
       "swing_deg": 22,
       "uri": "pkg:/images/fish/green_chromis_tail.png",
-      "width": 24
+      "width": 39
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 30,
         "offset": [
-          39,
+          24,
           5
         ],
         "pivot": [
-          2.6,
+          17.6,
           15.08
         ],
         "swing_deg": -22,
         "uri": "pkg:/images/fish/green_chromis_tail_mirrored.png",
-        "width": 24
+        "width": 39
       }
     },
     "texture_bytes": 14108
@@ -97,8 +97,8 @@
   "species": "green_chromis",
   "texture_bytes": 14108,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

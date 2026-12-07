@@ -15,7 +15,7 @@ sub init()
         backdrop.loadWidth = dr.width
         backdrop.loadHeight = dr.height
     end if
-    backdrop.uri = "pkg:/images/decor/reef_backdrop.jpg"
+    backdrop.uri = "pkg:/images/decor/reef_backdrop.webp"
     backdrop.translation = [-313 * s, 0]
     shade = m.top.findNode("dim")
     shade.width = dr.width
@@ -40,18 +40,22 @@ sub init()
     settingsUiPlace(m.top.findNode("subtitle"), smallFont, 60, 110, PANEL_W - 120, 64)
     settingsUiPlace(m.top.findNode("hint"), smallFont, 60, PANEL_H - 82, PANEL_W - 120, 64)
 
-    m.keys = ["nightMode", "density", "tankLife", "drift", "solarLocation", "digitalClock", "clockFormat", "changelog", "launchReport", "motionReport"]
-    m.titles = { nightMode: tr("Night mode"), density: tr("Detail"), drift: tr("Camera drift"), digitalClock: tr("Background clock"), clockFormat: tr("Clock format") }
+    m.keys = ["nightMode", "density", "tankLife", "drift", "solarLocation", "digitalClock", "clockShimmer", "clockFormat", "changelog", "launchReport", "motionReport"]
+    m.titles = { nightMode: tr("Night mode"), density: tr("Detail"), drift: tr("Camera drift"), digitalClock: tr("Background clock"), clockFormat: tr("Clock format"), clockShimmer: tr("Clock shimmer") }
     m.shown = {
         nightMode: { auto: tr("Auto"), day: tr("Always day"), night: tr("Always night") }
         density: { potato: tr("Potato"), low: tr("Low"), normal: tr("Normal"), high: tr("High") }
-        drift: { on: tr("On"), off: tr("Off") }
+        drift: { off: tr("Off"), slow: tr("Slow"), medium: tr("Medium"), fast: tr("Fast") }
         digitalClock: { on: tr("On"), off: tr("Off") }
+        clockShimmer: { on: tr("On"), off: tr("Off") }
         clockFormat: { device: tr("Device setting"), "12h": tr("12-hour"), "24h": tr("24-hour") }
     }
-    m.lifeKeys = settingsTankLifeKeys()
-    m.lifeKeys.push("fishPopulation")
-    m.lifeKeys.push("fishMotion")
+    m.lifeGroups = [
+        { title: tr("Fish"), keys: ["fishPopulation", "fishMotion", "fishSchool", "archSwimmer", "lionfish"] }
+        { title: tr("Critters"), keys: ["shrimp", "crab", "anemone", "starfish"] }
+        { title: tr("Plants & coral"), keys: ["seaweed", "layeredCoral"] }
+        { title: tr("Water & lighting"), keys: ["bubbles", "ripples", "glow", "caustics", "godRays"] }
+    ]
     m.lifeTitles = {
         bubbles: tr("Bubbles"), seaweed: tr("Seaweed"), shrimp: tr("Shrimp"), crab: tr("Crab")
         glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
@@ -108,7 +112,9 @@ sub settingsUiRefresh()
         else if key = "tankLife" then
             m.options.content.getChild(i).title = tr("Tank Life")
         else
-            m.options.content.getChild(i).title = tr("%1: %2").replace("%1", m.titles[key]).replace("%2", m.shown[key][m.values[key]])
+            value = m.values[key]
+            if key = "drift" then value = settingsDriftChoice(m.values)
+            m.options.content.getChild(i).title = tr("%1: %2").replace("%1", m.titles[key]).replace("%2", m.shown[key][value])
         end if
     end for
 end sub
@@ -141,19 +147,41 @@ sub settingsUiSelected()
         settingsUiChangelog()
         return
     end if
-    m.values[key] = settingsStep(key, m.values[key], 1)
+    if key = "drift" then
+        settingsCycleDrift(m.values)
+    else
+        m.values[key] = settingsStep(key, m.values[key], 1)
+    end if
     settingsSave(m.store, m.values)
     settingsUiRefresh()
 end sub
 
-sub settingsUiTankLife()
-    m.placeMode = "tankLife"
+sub settingsUiTankLife(focusRow = 0 as integer)
+    m.placeMode = "tankLifeGroups"
     names = []
-    for each key in m.lifeKeys
-        names.push(settingsUiTankLifeLabel(key))
+    for each group in m.lifeGroups
+        names.push(group.title)
     end for
     names.push(tr("Back to settings"))
-    settingsUiShowPlaces(names, tr("Tank Life"))
+    settingsUiShowPlaces(names, tr("Tank Life"), focusRow)
+    m.top.findNode("hint").text = tr("Mix fish and critters. Open each category to choose what goes in your tank.")
+end sub
+
+sub settingsUiTankLifeGroup(selected as integer)
+    if selected = m.lifeGroups.count() then
+        settingsUiEndPlaces()
+        return
+    end if
+    if selected > m.lifeGroups.count() then return
+    m.placeMode = "tankLifeOptions"
+    m.lifeGroupIndex = selected
+    group = m.lifeGroups[selected]
+    names = []
+    for each key in group.keys
+        names.push(settingsUiTankLifeLabel(key))
+    end for
+    names.push(tr("Back to Tank Life"))
+    settingsUiShowPlaces(names, tr("%1: %2").replace("%1", tr("Tank Life")).replace("%2", group.title))
     m.top.findNode("hint").text = tr("Auto follows Detail. Changes apply at next launch.")
 end sub
 
@@ -164,10 +192,11 @@ function settingsUiTankLifeLabel(key as string) as string
 end function
 
 sub settingsUiTankLifeSelected(selected as integer)
-    if selected = m.lifeKeys.count() then
-        settingsUiEndPlaces()
-    else if selected < m.lifeKeys.count() then
-        key = m.lifeKeys[selected]
+    keys = m.lifeGroups[m.lifeGroupIndex].keys
+    if selected = keys.count() then
+        settingsUiTankLife(m.lifeGroupIndex)
+    else if selected < keys.count() then
+        key = keys[selected]
         if not settingsTankLifeAvailable(m.values.density, key) then return
         m.values[key] = settingsStep(key, m.values[key], 1)
         settingsSave(m.store, m.values)
@@ -274,12 +303,12 @@ sub settingsUiCountries()
     settingsUiShowPlaces(names, tr("Choose country / territory"))
 end sub
 
-sub settingsUiShowPlaces(names as object, title as string)
+sub settingsUiShowPlaces(names as object, title as string, focusRow = 0 as integer)
     content = CreateObject("roSGNode", "ContentNode")
     for each name in names
         content.createChild("ContentNode").title = name
     end for
-    if m.placeMode = "tankLife" then
+    if m.placeMode = "tankLifeGroups" or m.placeMode = "tankLifeOptions" then
         m.places.itemSize = [980, m.rowH]
         m.places.numRows = names.count()
     else
@@ -287,7 +316,7 @@ sub settingsUiShowPlaces(names as object, title as string)
         m.places.numRows = 5
     end if
     m.places.content = content
-    m.places.jumpToItem = 0
+    m.places.jumpToItem = focusRow
     m.options.visible = false
     m.places.visible = true
     m.top.findNode("subtitle").text = title
@@ -297,7 +326,11 @@ end sub
 sub settingsUiPlaceSelected()
     selected = m.places.itemSelected
     if selected < 0 then return
-    if m.placeMode = "tankLife" then
+    if m.placeMode = "tankLifeGroups" then
+        settingsUiTankLifeGroup(selected)
+        return
+    end if
+    if m.placeMode = "tankLifeOptions" then
         settingsUiTankLifeSelected(selected)
         return
     end if

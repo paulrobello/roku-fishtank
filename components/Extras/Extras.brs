@@ -119,46 +119,24 @@ sub extrasBuildAnemone(an as object)
     back = CreateObject("roSGNode", "Group")
     back.id = extrasId("anemoneBack")
     lane.insertChild(back, 0)
-    b = an.body
-    body = back.createChild("Poster")
-    body.uri = b.uri
-    body.width = b.width
-    body.height = b.height
-    body.translation = [b.x, b.y]
     extrasBuildCritters(back, m.cfg.critters)
 
+    ' Keep the body and its tentacle roots on the same side of every passing fish.
     front = lane.createChild("Group")
-    front.id = extrasId("anemoneFront")
-    m.frontAnims = []
+    front.id = "reefAnemoneFront"
     art = m.cfg.chainArt[an.tentacleArt]
     for each t in an.tentacles
         root = front.createChild("Group")
         extrasChain(root, art, t)
-        m.frontAnims.push(root.getChild(0))
     end for
-    m.lane = lane
-    m.front = front
-    timer = m.top.findNode("reorderTimer")
-    timer.observeField("fire", "onReorder")
-    timer.control = "start"
-end sub
-
-' Keeps the tentacles last in the lane, so a FishBrain rebuilt by a density change still
-' draws its fish between the anemone body and the tentacles.
-sub onReorder()
-    started = motionTraceBegin()
-    onReorderTraced()
-    motionTraceEnd("Tank life reorder", started)
-end sub
-
-sub onReorderTraced()
-    n = m.lane.getChildCount()
-    if n = 0 or m.lane.getChild(n - 1).isSameNode(m.front) then return
-    m.lane.removeChild(m.front)
-    m.lane.appendChild(m.front)
-    for each anim in m.frontAnims
-        anim.control = "start"
-    end for
+    ' The opaque crown covers the flat painted roots as the tips sway behind it.
+    b = an.body
+    body = front.createChild("Poster")
+    body.id = front.id + "_body"
+    body.uri = b.uri
+    body.width = b.width
+    body.height = b.height
+    body.translation = [b.x, b.y]
 end sub
 
 sub extrasBuildCritters(holder as object, cr as object)

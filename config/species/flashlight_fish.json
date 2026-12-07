@@ -23,7 +23,7 @@
     "nightOnly": true,
     "organ_px": [601, 270],
     "darken_px": [50, 41],
-    "uri": "pkg:/images/night/fish_organ_glow.png",
+    "uri": "pkg:/images/night/fish_organ_glow.webp",
     "size": [40, 40],
     "blinkLoopSec": [9, 14],
     "blinkOnSec": [1.6, 5.0],

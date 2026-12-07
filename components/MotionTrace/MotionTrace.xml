@@ -3,10 +3,12 @@
     <interface>
         <function name="traceNow" />
         <function name="traceSpan" />
+        <function name="traceDetailSpan" />
         <function name="traceHandoff" />
         <function name="traceSample" />
         <function name="traceResult" />
     </interface>
     <script type="text/brightscript" uri="pkg:/components/lib/motiondiag.brs" />
     <script type="text/brightscript" uri="MotionTrace.brs" />
+    <script type="text/brightscript" uri="pkg:/source/bslib.brs" />
 </component>

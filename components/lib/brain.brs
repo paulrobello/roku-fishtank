@@ -125,8 +125,8 @@ function brainGentleDartTurn(cfg as object) as float
 end function
 
 function brainGentleDartSpeed(cfg as object) as float
-    if cfg.gentleMotion = true then return cfg.minSpeed + (cfg.dartSpeed - cfg.minSpeed) * 0.72
-    return cfg.dartSpeed
+    if cfg.gentleMotion = true then return (cfg.minSpeed + (cfg.dartSpeed - cfg.minSpeed) * 0.72) * 0.8
+    return cfg.dartSpeed * 0.8
 end function
 
 function brainGentleDartSteps(cfg as object) as integer
@@ -463,6 +463,35 @@ end sub
 ' One brain tick for any fish: P2.3 fish go straight to brainTickFish. A
 ' behaviour fish only rolls for darts mid-segment in cruise mode; when its
 ' segment has ended it may change mode, then plans the next segment.
+function brainForecastBoundary(fish as object, cfg as object, world as object, now as integer) as dynamic
+    due = fish.startTick + fish.steps
+    ' Hosting reads moving partners. It is not a forecast over static geometry.
+    if fish.host <> invalid or due - now < 2 or due - now > 6 then return invalid
+    future = brainMerge(fish, {})
+    future.agent = brainMerge(fish.agent, {})
+    future.rng = brainMerge(fish.rng, {})
+    if fish.wv <> invalid then
+        future.wv = brainMerge(fish.wv, {})
+        future.wv.rng = brainMerge(fish.wv.rng, {})
+    end if
+    for tick = now + 1 to due - 1
+        if brainTickBehavior(future, cfg, world, tick) <> "" then return invalid
+    end for
+    expectedRng = future.rng.state
+    expectedWeave = invalid
+    if future.wv <> invalid then expectedWeave = future.wv.rng.state
+    kind = brainTickBehavior(future, cfg, world, due)
+    if kind <> "segment" then return invalid
+    return { due: due, fromTick: fish.startTick, rng: expectedRng, weaveRng: expectedWeave, state: future }
+end function
+
+function brainForecastMatches(fish as object, forecast as dynamic, now as integer) as boolean
+    if forecast = invalid then return false
+    if now <> forecast.due or fish.startTick <> forecast.fromTick or fish.rng.state <> forecast.rng then return false
+    if fish.wv <> invalid then return fish.wv.rng.state = forecast.weaveRng
+    return forecast.weaveRng = invalid
+end function
+
 function brainTickBehavior(fish as object, cfg as object, world as object, now as integer) as string
     if fish.host <> invalid then return hostTick(fish, cfg, world, now)
 

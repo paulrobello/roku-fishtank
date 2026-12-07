@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!--
-    Reef Tank settings screen (P5.2), shown by RunScreenSaverSettings. OK changes
-    a preference or opens a native list or dialog; changelog is read-only.
-    up/down moves between rows, Back exits. Every change is saved to the registry at once.
-    Overdraw: the backdrop and one dim layer are the only full-screen layers (no
-    background Rectangle under the backdrop); the panel covers about a third of the screen.
--->
 <component name="ReefTankSettings" extends="Scene">
     <script type="text/brightscript" uri="pkg:/components/lib/settings.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/locationdb.brs" />
@@ -13,6 +6,7 @@
     <script type="text/brightscript" uri="pkg:/components/lib/motiondiag.brs" />
     <script type="text/brightscript" uri="pkg:/source/launch_report.brs" />
     <script type="text/brightscript" uri="ReefTankSettings.brs" />
+    <script type="text/brightscript" uri="pkg:/source/bslib.brs" />
     <children>
         <Poster id="backdrop" />
         <Rectangle id="dim" color="0x03142AB0" />

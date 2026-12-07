@@ -1498,6 +1498,46 @@
     <source>Motion Report now includes detailed timing to help diagnose stutter.</source>
     <target>Motion Report now includes detailed timing to help diagnose stutter.</target>
    </trans-unit>
+   <trans-unit id="reef-tank-groups-0">
+    <source>Fish</source>
+    <target>Fish</target>
+   </trans-unit>
+   <trans-unit id="reef-tank-groups-1">
+    <source>Critters</source>
+    <target>Critters</target>
+   </trans-unit>
+   <trans-unit id="reef-tank-groups-2">
+    <source>Plants &amp; coral</source>
+    <target>Plants &amp; coral</target>
+   </trans-unit>
+   <trans-unit id="reef-tank-groups-3">
+    <source>Water &amp; lighting</source>
+    <target>Water &amp; lighting</target>
+   </trans-unit>
+   <trans-unit id="reef-tank-groups-4">
+    <source>Back to Tank Life</source>
+    <target>Back to Tank Life</target>
+   </trans-unit>
+   <trans-unit id="reef-tank-groups-5">
+    <source>Mix fish and critters. Open each category to choose what goes in your tank.</source>
+    <target>Mix fish and critters. Open each category to choose what goes in your tank.</target>
+   </trans-unit>
+   <trans-unit id="reef-drift-speed-0">
+    <source>Slow</source>
+    <target>Slow</target>
+   </trans-unit>
+   <trans-unit id="reef-drift-speed-1">
+    <source>Medium</source>
+    <target>Medium</target>
+   </trans-unit>
+   <trans-unit id="reef-drift-speed-2">
+    <source>Fast</source>
+    <target>Fast</target>
+   </trans-unit>
+   <trans-unit id="reef-clock-shimmer">
+    <source>Clock shimmer</source>
+    <target>Clock shimmer</target>
+   </trans-unit>
   </body>
  </file>
 </xliff>

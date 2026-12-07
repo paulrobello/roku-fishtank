@@ -25,3 +25,8 @@ end function
 function traceResult() as object
     return motionTraceSummary(m.timing)
 end function
+
+sub traceDetailSpan(label as string, started as integer)
+    finished = traceNow()
+    motionTraceAddSpanTyped(m.timing, label, started, finished, true)
+end sub

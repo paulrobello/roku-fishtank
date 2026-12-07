@@ -1,5 +1,6 @@
 sub init()
     m.ready = false
+    m.shimmer = invalid
     m.label = m.top.findNode("backgroundClockText")
     m.label.font.size = 156
     m.period = m.top.findNode("backgroundClockPeriod")
@@ -37,6 +38,7 @@ sub onClockEnabled()
     m.top.visible = m.top.enabled
     m.tick.control = "stop"
     m.drift.control = "stop"
+    onClockShimmer()
     if not m.top.enabled then return
     clockRefresh()
     if m.freeze > 0 then
@@ -45,6 +47,36 @@ sub onClockEnabled()
         m.drift.control = "start"
         m.tick.control = "start"
     end if
+end sub
+
+' One native scale interpolation on the existing clock face, with no extra
+' labels, shaders, timer callbacks, or text updates. Idle until explicitly enabled.
+sub onClockShimmer()
+    if m.ready <> true then return
+    if not m.top.enabled or not m.top.shimmer then
+        if m.shimmer <> invalid then m.shimmer.control = "stop"
+        m.face.scale = [1.1, 1.1]
+        m.face.scaleRotateCenter = [0, 0]
+        return
+    end if
+    m.face.scaleRotateCenter = [321, 100]
+    if m.freeze > 0 then
+        m.face.scale = clockShimmerScale(m.freeze / clockShimmerDuration())
+        return
+    end if
+    if m.shimmer = invalid then
+        plan = clockShimmerPlan()
+        m.shimmer = m.top.createChild("Animation")
+        m.shimmer.id = "clockShimmer"
+        m.shimmer.repeat = true
+        m.shimmer.easeFunction = "linear"
+        m.shimmer.duration = plan.duration
+        interp = m.shimmer.createChild("Vector2DFieldInterpolator")
+        interp.fieldToInterp = ["clockFace.scale"]
+        interp.key = plan.keys
+        interp.keyValue = plan.values
+    end if
+    m.shimmer.control = "start"
 end sub
 
 sub onClockFormat()

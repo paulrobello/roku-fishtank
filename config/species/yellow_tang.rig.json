@@ -44,7 +44,7 @@
       ],
       "swing_deg": 20,
       "uri": "pkg:/images/fish/yellow_tang_tail.png",
-      "width": 46
+      "width": 61
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 70,
         "offset": [
-          114,
+          99,
           34
         ],
         "pivot": [
-          1.15,
+          16.15,
           34.73
         ],
         "swing_deg": -20,
         "uri": "pkg:/images/fish/yellow_tang_tail_mirrored.png",
-        "width": 46
+        "width": 61
       }
     },
     "texture_bytes": 106520
@@ -97,8 +97,8 @@
   "species": "yellow_tang",
   "texture_bytes": 106520,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

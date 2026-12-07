@@ -40,6 +40,27 @@ function clockDriftPlan() as object
     return { keys: keys, values: values, duration: 840.0 }
 end function
 
+function clockShimmerScale(phase as float) as object
+    angle = phase * 6.2831853
+    wave = 0.7 * Sin(angle) + 0.3 * Sin(angle * 2.0)
+    return [1.1 + 0.057 * wave, 1.1 - 0.022 * wave]
+end function
+
+function clockShimmerDuration() as float
+    return 8.0
+end function
+
+function clockShimmerPlan() as object
+    keys = []
+    values = []
+    for i = 0 to 24
+        phase = i / 24.0
+        keys.push(phase)
+        values.push(clockShimmerScale(phase))
+    end for
+    return { keys: keys, values: values, duration: clockShimmerDuration() }
+end function
+
 ' Deliberately limited to the existing preview HH:MM / ISO-date-time forms.
 function clockPreviewMinutes(text as string) as dynamic
     if Len(text) >= 16 then text = Mid(text, 12, 5)

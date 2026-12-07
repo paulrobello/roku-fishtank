@@ -44,7 +44,7 @@
       ],
       "swing_deg": 20,
       "uri": "pkg:/images/fish/royal_blue_tang_tail.png",
-      "width": 54
+      "width": 69
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 70,
         "offset": [
-          141,
+          126,
           24
         ],
         "pivot": [
-          1.64,
+          16.64,
           34.95
         ],
         "swing_deg": -20,
         "uri": "pkg:/images/fish/royal_blue_tang_tail_mirrored.png",
-        "width": 54
+        "width": 69
       }
     },
     "texture_bytes": 107600
@@ -97,8 +97,8 @@
   "species": "royal_blue_tang",
   "texture_bytes": 107600,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

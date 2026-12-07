@@ -44,7 +44,7 @@
       ],
       "swing_deg": 18,
       "uri": "pkg:/images/fish/mandarin_dragonet_tail.png",
-      "width": 29
+      "width": 44
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 40,
         "offset": [
-          57,
+          42,
           8
         ],
         "pivot": [
-          1.07,
+          16.07,
           18.39
         ],
         "swing_deg": -18,
         "uri": "pkg:/images/fish/mandarin_dragonet_tail_mirrored.png",
-        "width": 29
+        "width": 44
       }
     },
     "texture_bytes": 23072
@@ -97,8 +97,8 @@
   "species": "mandarin_dragonet",
   "texture_bytes": 23072,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

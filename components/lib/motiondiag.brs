@@ -94,10 +94,14 @@ function motionReportValid(report as dynamic) as boolean
 end function
 
 function motionTraceEmpty() as object
-    return { last: -1, priorGap: -1, gaps25: 0, gaps33: 0, cadence: 0, gapPairs: 0, spans: {}, handoffs: {}, recent: [], cursor: 0, examples: [] }
+    return { last: -1, priorGap: -1, gaps25: 0, gaps33: 0, cadence: 0, gapPairs: 0, spans: {}, handoffs: {}, recent: [], cursor: 0, examples: [], gapTimes: [], microGaps: [], schoolEdges: [], unmatched: 0 }
 end function
 
 sub motionTraceAddSpan(s as object, label as string, started as integer, finished as integer)
+    motionTraceAddSpanTyped(s, label, started, finished, false)
+end sub
+
+sub motionTraceAddSpanTyped(s as object, label as string, started as integer, finished as integer, detail as boolean)
     ms = finished - started
     row = s.spans[label]
     if row = invalid then
@@ -105,15 +109,16 @@ sub motionTraceAddSpan(s as object, label as string, started as integer, finishe
         s.spans[label] = row
     end if
     row.count += 1
+    if label = "School handoff" and s.schoolEdges.count() < 64 then s.schoolEdges.push([started, finished])
     row.totalMs += ms
     if ms > row.maxMs then row.maxMs = ms
     if ms < 2 then return
-    span = { label: label, started: started, finished: finished }
-    if s.recent.count() < 24 then
+    span = { label: label, started: started, finished: finished, detail: detail }
+    if s.recent.count() < 48 then
         s.recent.push(span)
     else
         s.recent[s.cursor] = span
-        s.cursor = (s.cursor + 1) mod 24
+        s.cursor = (s.cursor + 1) mod 48
     end if
 end sub
 
@@ -135,6 +140,8 @@ sub motionTraceAddSample(s as object, now as integer)
     elapsed = now - last
     if last < 0 or elapsed < 25 then return
     s.gaps25 += 1
+    ' Preserve enough micro-gap timestamps for phase comparison without unbounded growth.
+    if s.microGaps.count() < 240 then s.microGaps.push([now, elapsed])
     if elapsed < 34 then return
     s.gaps33 += 1
     if s.priorGap >= 0 then
@@ -143,7 +150,8 @@ sub motionTraceAddSample(s as object, now as integer)
         if separation >= 750 and separation <= 2250 then s.cadence += 1
     end if
     s.priorGap = now
-    best = { at: now, gap: elapsed, label: "", overlap: 0 }
+    if s.gapTimes.count() < 64 then s.gapTimes.push([now, elapsed])
+    best = { at: now, gap: elapsed, label: "", overlap: 0, detail: "", detailMs: 0 }
     for each span in s.recent
         fromMs = span.started
         toMs = span.finished
@@ -154,7 +162,12 @@ sub motionTraceAddSample(s as object, now as integer)
             best.label = span.label
             best.overlap = overlap
         end if
+        if span.detail and overlap > best.detailMs then
+            best.detail = span.label
+            best.detailMs = overlap
+        end if
     end for
+    if best.overlap = 0 then s.unmatched += 1
     if s.examples.count() < 8 then
         s.examples.push(best)
     else
@@ -167,5 +180,5 @@ sub motionTraceAddSample(s as object, now as integer)
 end sub
 
 function motionTraceSummary(s as object) as object
-    return { gaps25: s.gaps25, gaps33: s.gaps33, cadence: s.cadence, gapPairs: s.gapPairs, spans: s.spans, handoffs: s.handoffs, examples: s.examples }
+    return { gaps25: s.gaps25, gaps33: s.gaps33, cadence: s.cadence, gapPairs: s.gapPairs, spans: s.spans, handoffs: s.handoffs, examples: s.examples, gapTimes: s.gapTimes, microGaps: s.microGaps, schoolEdges: s.schoolEdges, unmatched: s.unmatched }
 end function

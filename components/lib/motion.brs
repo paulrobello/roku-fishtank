@@ -5,16 +5,10 @@ function motionTangent(a as float, b as float) as float
     return 2.0 * a * b / (a + b)
 end function
 
-function motionHermite(a as float, b as float, ma as float, mb as float, u as float) as float
-    u2 = u * u
-    u3 = u2 * u
-    return (2 * u3 - 3 * u2 + 1) * a + (u3 - 2 * u2 + u) * ma + (-2 * u3 + 3 * u2) * b + (u3 - u2) * mb
-end function
-
 ' Monotone smoothing stays in the waypoint bounds. A handoff adds at most the
 ' full displayed-start offset on each axis. Keep obstacles touching that union,
 ' with extra room for steerSkin and float rounding before exact chord checks.
-function motionRelevantEllipses(points as object, current as object, ellipses as object) as object
+function motionRelevantEllipses(points as object, current as object, ellipses as object, pad = 0.0 as float) as object
     first = points[0]
     left = first[0]
     right = first[0]
@@ -30,6 +24,10 @@ function motionRelevantEllipses(points as object, current as object, ellipses as
     dy = current[1] - first[1]
     if dx < 0 then left += dx else right += dx
     if dy < 0 then top += dy else bottom += dy
+    left -= pad
+    right += pad
+    top -= pad
+    bottom += pad
     relevant = []
     for each e in ellipses
         rx = e.rx * 1.001
@@ -47,10 +45,22 @@ function motionFishRenderPath(points as object, current as object, ellipses as o
     return motionBridge(points, current, relevant, duration, dartEase)
 end function
 
+' Prefilter a small envelope around the next path. Any larger live-position
+' correction re-filters against the full obstacle list before bridging.
+function motionPrepareStaticPath(points as object, ellipses as object, halfSamples as boolean) as object
+    nearby = motionRelevantEllipses(points, points[0], ellipses, 2.0)
+    return { rounded: motionSmoothPath(points, nearby, halfSamples), nearby: nearby }
+end function
+
+function motionPreparedCovers(start as object, current as object) as boolean
+    return Abs(start[0] - current[0]) <= 2.0 and Abs(start[1] - current[1]) <= 2.0
+end function
+
 ' Four linear render samples per steering interval (31.25 ms at the usual 8 Hz).
 ' Test every rendered chord; unsafe rounded spans retain the approved straight path.
-function motionSmoothPath(points as object, ellipses as object) as object
+function motionSmoothPath(points as object, ellipses as object, halfSamples = false as boolean) as object
     out = [[points[0][0], points[0][1]]]
+    checkObstacles = ellipses.count() > 0
     last = points.count() - 1
     for i = 0 to last - 1
         a = points[i]
@@ -59,35 +69,59 @@ function motionSmoothPath(points as object, ellipses as object) as object
         after = b
         if i > 0 then before = points[i - 1]
         if i + 1 < last then after = points[i + 2]
-        start = []
-        finish = []
-        for axis = 0 to 1
-            d = b[axis] - a[axis]
-            ma = d
-            mb = d
-            if i > 0 then ma = motionTangent(a[axis] - before[axis], d)
-            if i + 1 < last then mb = motionTangent(d, after[axis] - b[axis])
-            start.push(ma)
-            finish.push(mb)
-        end for
-        samples = []
-        previous = a
-        safe = true
-        for n = 1 to 4
-            u = n / 4.0
-            p = [motionHermite(a[0], b[0], start[0], finish[0], u), motionHermite(a[1], b[1], start[1], finish[1], u)]
-            if steerFirstHit(ellipses, previous[0], previous[1], p[0], p[1]) >= 0 then safe = false
-            samples.push(p)
-            previous = p
-        end for
-        for n = 1 to 4
-            if safe then
-                out.push(samples[n - 1])
-            else
-                u = n / 4.0
-                out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u])
+        ax = a[0]
+        ay = a[1]
+        bx = b[0]
+        by = b[1]
+        dx = bx - ax
+        dy = by - ay
+        max0 = dx
+        may0 = dy
+        mbx = dx
+        mby = dy
+        if i > 0 then
+            max0 = motionTangent(ax - before[0], dx)
+            may0 = motionTangent(ay - before[1], dy)
+        end if
+        if i + 1 < last then
+            mbx = motionTangent(dx, after[0] - bx)
+            mby = motionTangent(dy, after[1] - by)
+        end if
+        ' Hermite basis at fixed quarter-steps. The fourth sample is the
+        ' original endpoint. No per-coordinate calls or tangent scratch arrays.
+        p2 = [0.5 * ax + 0.125 * max0 + 0.5 * bx - 0.125 * mbx, 0.5 * ay + 0.125 * may0 + 0.5 * by - 0.125 * mby]
+        if halfSamples then
+            ' School movers interpolate natively on every rendered frame.
+            ' Two checked chords per steering tick halve per-school key data.
+            if checkObstacles then
+                if steerFirstHit(ellipses, ax, ay, p2[0], p2[1]) >= 0 or steerFirstHit(ellipses, p2[0], p2[1], bx, by) >= 0 then
+                    p2 = [ax + dx * 0.5, ay + dy * 0.5]
+                end if
             end if
-        end for
+            out.push(p2)
+            out.push(b)
+        else
+            p1 = [0.84375 * ax + 0.140625 * max0 + 0.15625 * bx - 0.046875 * mbx, 0.84375 * ay + 0.140625 * may0 + 0.15625 * by - 0.046875 * mby]
+            p3 = [0.15625 * ax + 0.046875 * max0 + 0.84375 * bx - 0.140625 * mbx, 0.15625 * ay + 0.046875 * may0 + 0.84375 * by - 0.140625 * mby]
+            safe = true
+            if checkObstacles then
+                if steerFirstHit(ellipses, ax, ay, p1[0], p1[1]) >= 0 then safe = false
+                if safe and steerFirstHit(ellipses, p1[0], p1[1], p2[0], p2[1]) >= 0 then safe = false
+                if safe and steerFirstHit(ellipses, p2[0], p2[1], p3[0], p3[1]) >= 0 then safe = false
+                if safe and steerFirstHit(ellipses, p3[0], p3[1], bx, by) >= 0 then safe = false
+            end if
+            if safe then
+                out.push(p1)
+                out.push(p2)
+                out.push(p3)
+            else
+                for n = 1 to 3
+                    u = n / 4.0
+                    out.push([ax + dx * u, ay + dy * u])
+                end for
+            end if
+            out.push(b)
+        end if
     end for
     return out
 end function
@@ -103,6 +137,7 @@ function motionBridge(points as object, current as object, ellipses as object, d
     blend = 0.35
     if duration < blend then blend = duration
     corrected = []
+    checkObstacles = ellipses.count() > 0
     last = points.count() - 1
     for i = 0 to last
         fraction = i / last
@@ -112,7 +147,7 @@ function motionBridge(points as object, current as object, ellipses as object, d
         if u > 1 then u = 1
         weight = 1.0 - u * u * (3.0 - 2.0 * u)
         p = [points[i][0] + dx * weight, points[i][1] + dy * weight]
-        if i > 0 then
+        if checkObstacles and i > 0 then
             previous = corrected[i - 1]
             if steerFirstHit(ellipses, previous[0], previous[1], p[0], p[1]) >= 0 then return points
         end if
@@ -150,38 +185,84 @@ end function
 
 ' Called by the existing shared brain/school timer: no per-fish timer is added.
 ' Derive velocity from the actual issued path, not camera/lane transforms or buckets.
-sub motionDriveTail(item as object, seconds as float, dt as float)
-    if item.motionPoints = invalid then return
+function motionDriveTail(item as object, seconds as float, dt as float, allowRetime = true as boolean) as boolean
+    if item.motionPoints = invalid then return false
     target = motionPathSpeed(item.motionPoints, seconds - item.motionStart, item.motionDuration, item.motionDart)
-    previous = item.node.tailSpeed
-    if previous < 0 then previous = target
-    item.node.tailSpeed = motionFollowSpeed(previous, target, dt)
-end sub
+    return motionSubmitTailSpeed(item, target, dt, allowRetime)
+end function
+
+' Keep the smoothing cursor separate from the published speed. The Fish
+' component already ignores changes below its period threshold, so do not send
+' those samples through SceneGraph at all. Seed from the actual applied period.
+function motionSubmitTailSpeed(item as object, target as float, dt as float, allowRetime = true as boolean) as boolean
+    if item.tailSmoothed = invalid then
+        item.tailSmoothed = item.node.tailSpeed
+        if item.tailSmoothed < 0 then item.tailSmoothed = target
+        item.tailSentPeriod = item.node.tailAppliedPeriod
+    end if
+    sample = motionFollowSpeed(item.tailSmoothed, target, dt)
+    item.tailSmoothed = sample
+    period = fishBeatTailPeriod(sample)
+    if allowRetime and fishBeatShouldRetime(item.tailSentPeriod, period) then
+        item.tailSentPeriod = period
+        item.node.tailSpeed = sample
+        return true
+    end if
+    return false
+end function
 
 ' Check school spacing over every rendered interval, including between sample times.
 ' Relative motion is linear on each chord; its closest approach has a closed form.
 function motionSchoolClear(paths as object, minimum as float) as boolean
+    min2 = minimum * minimum
     for i = 0 to paths.count() - 2
+        pathA = paths[i]
+        last = pathA.count() - 1
         for j = i + 1 to paths.count() - 1
-            for k = 1 to paths[i].count() - 1
-                ax = paths[i][k - 1][0] - paths[j][k - 1][0]
-                ay = paths[i][k - 1][1] - paths[j][k - 1][1]
-                bx = paths[i][k][0] - paths[j][k][0]
-                by = paths[i][k][1] - paths[j][k][1]
-                dx = bx - ax
-                dy = by - ay
-                dd = dx * dx + dy * dy
-                f = 0.0
-                if dd > 0 then f = - (ax * dx + ay * dy) / dd
-                if f < 0 then f = 0
-                if f > 1 then f = 1
-                x = ax + dx * f
-                y = ay + dy * f
-                if x * x + y * y < minimum * minimum then return false
+            pathB = paths[j]
+            a = pathA[0]
+            b = pathB[0]
+            ax = a[0] - b[0]
+            ay = a[1] - b[1]
+            for k = 1 to last
+                a = pathA[k]
+                b = pathB[k]
+                bx = a[0] - b[0]
+                by = a[1] - b[1]
+                ' A relative chord entirely beyond any side of the minimum
+                ' distance square cannot cross the forbidden circle.
+                separated = (ax > minimum and bx > minimum) or (ax < -minimum and bx < -minimum) or (ay > minimum and by > minimum) or (ay < -minimum and by < -minimum)
+                if not separated then
+                    dx = bx - ax
+                    dy = by - ay
+                    dd = dx * dx + dy * dy
+                    f = 0.0
+                    if dd > 0 then f = - (ax * dx + ay * dy) / dd
+                    if f < 0 then f = 0
+                    if f > 1 then f = 1
+                    x = ax + dx * f
+                    y = ay + dy * f
+                    if x * x + y * y < min2 then return false
+                end if
+                ax = bx
+                ay = by
             end for
         end for
     end for
     return true
+end function
+
+function motionSchoolFallback(originals as object, drawn as object, nearby as object, duration as float, minimum as float) as object
+    connected = []
+    for i = 0 to originals.count() - 1
+        points = motionBridge(originals[i], drawn[i], nearby[i], duration)
+        ' The obstacle guard may decline to bridge a member. Do not mix a
+        ' snapping member with adjusted paths for the rest of its school.
+        if Abs(points[0][0] - drawn[i][0]) + Abs(points[0][1] - drawn[i][1]) > 0.001 then return originals
+        connected.push(points)
+    end for
+    if motionSchoolClear(connected, minimum) then return connected
+    return originals
 end function
 
 ' Preserve sequential simulation ticks while discarding excessive live wall-clock

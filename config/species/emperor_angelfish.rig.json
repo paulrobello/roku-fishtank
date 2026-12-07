@@ -44,7 +44,7 @@
       ],
       "swing_deg": 15,
       "uri": "pkg:/images/fish/emperor_angelfish_tail.png",
-      "width": 51
+      "width": 66
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 86,
         "offset": [
-          182,
+          167,
           35
         ],
         "pivot": [
-          0.97,
+          15.97,
           42.18
         ],
         "swing_deg": -15,
         "uri": "pkg:/images/fish/emperor_angelfish_tail_mirrored.png",
-        "width": 51
+        "width": 66
       }
     },
     "texture_bytes": 168632
@@ -97,8 +97,8 @@
   "species": "emperor_angelfish",
   "texture_bytes": 168632,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

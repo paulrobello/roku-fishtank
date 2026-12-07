@@ -2,8 +2,8 @@
 <!--
     Green chromis school (P2.5). Set configUri to a school config (config/school.json) to
     spawn the school and start the ~8 Hz schoolTimer, one tick for the whole school. Each
-    member gets one Fish node and one reused mover Animation + Vector2DFieldInterpolator,
-    all created once here; segments only rewrite key, keyValue and duration. Every member
+    member gets one Fish node and one reused Vector2DFieldInterpolator under a
+    shared, reusable Animation. Segments update keys, values and duration. Every member
     uses the same species, so all share the same image URIs. Logic lives in
     components/lib/school.brs. sceneTime is the school clock in seconds (wall time x
     m.global.previewSpeed); holdCount counts moves refused by the spacing guard.
@@ -14,6 +14,8 @@
 <component name="School" extends="Group">
     <interface>
         <field id="configOverride" type="assocarray" />
+        <function name="schoolStop" />
+        <field id="staggerStart" type="boolean" value="false" />
         <field id="seedSalt" type="integer" value="0" />
         <field id="fishScale" type="float" value="1.0" />
         <field id="fishTint" type="integer" value="-1" />
@@ -28,9 +30,11 @@
     <script type="text/brightscript" uri="pkg:/components/lib/steer.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/school.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/tint.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/fishbeat.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/motion.brs" />
     <children>
         <Group id="fishLayer" />
+        <Timer id="schoolStartTimer" duration="0.5" repeat="false" />
         <Timer id="schoolTimer" duration="0.125" repeat="true" />
     </children>
 </component>

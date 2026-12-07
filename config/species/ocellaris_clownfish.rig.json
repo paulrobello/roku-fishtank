@@ -44,7 +44,7 @@
       ],
       "swing_deg": 20,
       "uri": "pkg:/images/fish/ocellaris_clownfish_tail.png",
-      "width": 36
+      "width": 51
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 42,
         "offset": [
-          65,
+          50,
           15
         ],
         "pivot": [
-          1.09,
+          16.09,
           20.28
         ],
         "swing_deg": -20,
         "uri": "pkg:/images/fish/ocellaris_clownfish_tail_mirrored.png",
-        "width": 36
+        "width": 51
       }
     },
     "texture_bytes": 35716
@@ -97,8 +97,8 @@
   "species": "ocellaris_clownfish",
   "texture_bytes": 35716,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

@@ -50,7 +50,7 @@
       ],
       "swing_deg": 20,
       "uri": "pkg:/images/fish/flashlight_fish_tail.png",
-      "width": 26
+      "width": 41
     }
   },
   "mirror_center": [
@@ -91,16 +91,16 @@
       "tail": {
         "height": 64,
         "offset": [
-          51,
+          36,
           -6
         ],
         "pivot": [
-          1.41,
+          16.41,
           31.4
         ],
         "swing_deg": -20,
         "uri": "pkg:/images/fish/flashlight_fish_tail_mirrored.png",
-        "width": 26
+        "width": 41
       }
     },
     "texture_bytes": 23316
@@ -109,8 +109,8 @@
   "species": "flashlight_fish",
   "texture_bytes": 23316,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

@@ -17,7 +17,7 @@ sub onConfig()
     freeze = 0.0
     if m.global.hasField("previewFreeze") then freeze = m.global.previewFreeze
     m.pool = bubblesNewPool(cfg, bubblesSeed(freeze))
-    uri = "pkg:/images/decor/bubble.png"
+    uri = "pkg:/images/decor/bubble.webp"
     if cfg.uri <> invalid then uri = cfg.uri
     m.byId = {}
     for i = 0 to m.pool.slots.count() - 1

@@ -72,11 +72,37 @@ sub onConfigUri()
         brainPose(Int(freeze * m.speed / cfg.tick))
         return
     end if
+    ' The live lanes otherwise start within the same render frame. Give each
+    ' native lane a separate slot on the 125 ms cycle. Leave direct-scene
+    ' previews and their fixed seeds alone.
+    if m.global.hasField("reefNativeStartup") and m.global.reefNativeStartup then
+        wall = CreateObject("roDateTime")
+        m.timer.repeat = false
+        m.timer.duration = brainLiveStartDelay(wall.GetMilliseconds(), m.top.seedSalt)
+        m.timer.control = "start"
+    else
+        brainStart()
+    end if
+end sub
+
+' The 125 ms budget divides evenly into 1000 ms. Slots are relative to the
+' shared wall clock, not to each lane's asset-construction completion time.
+function brainLiveStartDelay(ms as integer, lane as integer) as float
+    slot = (1 + (lane mod 3)) * 31
+    delay = (slot - (ms mod 125) + 125) mod 125
+    if delay < 12 then delay += 125
+    return delay / 1000.0
+end function
+
+sub brainStart()
     m.clock = CreateObject("roTimespan")
     m.tailSampleTime = 0.0
+    m.tailCursor = 0
     m.discardedTicks = 0
     m.tick = -1
     brainAdvance(0)
+    m.timer.duration = m.cfg.tick
+    m.timer.repeat = true
     m.timer.control = "start"
 end sub
 
@@ -133,6 +159,12 @@ function brainRig(species as string) as object
 end function
 
 sub onTick()
+    if m.clock = invalid then
+        ' The one-shot must be stopped before reconfiguring it as repeating.
+        m.timer.control = "stop"
+        brainStart()
+        return
+    end if
     started = motionTraceBegin()
     onTickTraced()
     motionTraceEnd("Fish update", started)
@@ -148,11 +180,29 @@ sub onTickTraced()
     if target > m.tick then brainAdvance(target)
     seconds = m.clock.TotalMilliseconds() / 1000.0
     dt = seconds - m.tailSampleTime
-    for each item in m.items
-        motionDriveTail(item, seconds, dt)
-    end for
+    tailStarted = motionTraceDetailBegin()
+    m.tailCursor = brainBudgetTail(m.items, m.tailCursor, seconds, dt)
+    motionTraceDetailEnd("Fish tail drive", tailStarted)
     m.tailSampleTime = seconds
 end sub
+
+' Update speed estimates at the original cadence but queue at most one
+' synchronous SceneGraph tail retime per lane per tick. Preserve the running
+' animation while a retime waits; resume after the last fish served.
+function brainBudgetTail(items as object, cursor as integer, seconds as float, dt as float) as integer
+    count = items.count()
+    if count = 0 then return 0
+    nextCursor = cursor
+    available = true
+    for i = 0 to count - 1
+        index = (cursor + i) mod count
+        if motionDriveTail(items[index], seconds, dt, available) then
+            nextCursor = (index + 1) mod count
+            available = false
+        end if
+    end for
+    return nextCursor
+end function
 
 ' Runs every brain tick up to `target` in order, then writes each changed fish's mover
 ' once, starting at the sub-step reached at `target`.
@@ -163,10 +213,21 @@ sub brainAdvance(target as integer)
 end sub
 
 sub brainAdvanceTraced(target as integer)
+    steerStarted = motionTraceDetailBegin()
     for now = m.tick + 1 to target
         for each item in m.items
-            kind = brainTickBehavior(item.state, m.cfg, m.world, now)
-            if kind <> "" then item.dirty = true
+            if brainForecastMatches(item.state, item.forecast, now) then
+                item.state = item.forecast.state
+                item.readyPath = item.forecast.path
+                kind = "segment"
+            else
+                kind = brainTickBehavior(item.state, m.cfg, m.world, now)
+                if kind <> "" then item.readyPath = invalid
+            end if
+            if kind <> "" then
+                item.dirty = true
+                item.forecast = invalid
+            end if
             if item.state.beh <> invalid then
                 if item.state.trTo <> "" then brainLogBehavior(item, now)
             end if
@@ -179,10 +240,18 @@ sub brainAdvanceTraced(target as integer)
             end if
         end for
     end for
+    motionTraceDetailEnd("Fish steer batch", steerStarted)
     m.tick = target
+    issueStarted = motionTraceDetailBegin()
+    issued = false
     for each item in m.items
-        if item.dirty then brainIssue(item, target)
+        if item.dirty then
+            brainIssue(item, target)
+            issued = true
+        end if
     end for
+    motionTraceDetailEnd("Fish issue batch", issueStarted)
+    if not issued then brainPrepareBoundary(target)
     t = target * m.cfg.tick
     m.top.sceneTime = t
     if m.nodeLogSeconds > 0 and t >= m.nextNodeLog then
@@ -193,6 +262,31 @@ end sub
 
 ' Logs a dart with the gap between the drawn Fish and the brain-time start point. The
 ' brain starts darts from its own clock, not a read-back, so paths stay seed-determined.
+sub brainPrepareBoundary(now as integer)
+    ' At most one fish per quiet brain tick. Old paths keep moving on the
+    ' renderer while we prepare, and urgent darts/catch-up still work normally.
+    choice = invalid
+    deadline = now + 7
+    for each item in m.items
+        st = item.state
+        due = st.startTick + st.steps
+        if st.host = invalid and due >= now + 2 and due < deadline then
+            if item.forecastAttempt <> st.startTick then
+                choice = item
+                deadline = due
+            end if
+        end if
+    end for
+    if choice = invalid then return
+    choice.forecastAttempt = choice.state.startTick
+    started = motionTraceDetailBegin()
+    choice.forecast = brainForecastBoundary(choice.state, m.cfg, m.world, now)
+    if choice.forecast <> invalid then
+        choice.forecast.path = motionPrepareStaticPath(choice.forecast.state.points, m.world.ellipses, false)
+    end if
+    motionTraceDetailEnd("Fish lookahead", started)
+end sub
+
 sub brainLogDart(item as object, now as integer)
     p = item.state.points[0]
     tr = item.node.translation
@@ -226,6 +320,7 @@ sub brainIssueTraced(item as object, now as integer)
     offset = now - st.startTick
     remain = st.steps - offset
     if remain < 1 then return
+    buildStarted = motionTraceDetailBegin()
     ease = "linear"
     if st.dart and offset = 0 then ease = m.cfg.dartEase
     points = []
@@ -234,7 +329,16 @@ sub brainIssueTraced(item as object, now as integer)
     end for
     duration = remain * m.cfg.tick / m.speed
     drawn = item.node.translation
-    points = motionFishRenderPath(points, [drawn[0] + item.anchor[0], drawn[1] + item.anchor[1]], m.world.ellipses, duration, st.dart, ease <> "linear")
+    current = [drawn[0] + item.anchor[0], drawn[1] + item.anchor[1]]
+    ready = item.readyPath
+    item.readyPath = invalid
+    if offset = 0 and ready <> invalid and motionPreparedCovers(points[0], current) then
+        cachedStarted = motionTraceDetailBegin()
+        points = motionBridge(ready.rounded, current, ready.nearby, duration)
+        motionTraceDetailEnd("Fish prepared path", cachedStarted)
+    else
+        points = motionFishRenderPath(points, current, m.world.ellipses, duration, st.dart, ease <> "linear")
+    end if
     keys = []
     values = []
     for k = 0 to points.count() - 1
@@ -249,6 +353,8 @@ sub brainIssueTraced(item as object, now as integer)
         pitches.push(brainPitchAtTick(st, now + k))
     end for
     pitches[0] = item.node.rotation
+    motionTraceDetailEnd("Fish curve build", buildStarted)
+    publishStarted = motionTraceDetailBegin()
     motionTraceHandoff("Fish", item, m.clock)
     anim = item.anim
     anim.control = "stop"
@@ -264,6 +370,7 @@ sub brainIssueTraced(item as object, now as integer)
     item.motionStart = m.clock.TotalMilliseconds() / 1000.0
     anim.control = "start"
     if item.node.facing <> st.facing then item.node.facing = st.facing
+    motionTraceDetailEnd("Fish mover publish", publishStarted)
     if item.speed <> st.speed then
         item.speed = st.speed
         item.node.swimSpeed = st.speed
@@ -354,9 +461,23 @@ sub brainSwitchLane(item as object, now as integer)
         print "FishBrain ERROR: no lane Group '"; lane.id; "'"
         return
     end if
-    item.holder.getParent().removeChild(item.holder)
-    group.appendChild(item.holder)
+    moveStarted = motionTraceDetailBegin()
+    sourceGroup = item.holder.getParent()
+    oldSourceCount = sourceGroup.getChildCount()
+    oldDestCount = group.getChildCount()
+    sourceGroup.removeChild(item.holder)
+    reefInsertFishInLane(group, item.holder)
+    motionTraceDetailEnd("Fish reparent", moveStarted)
+    styleStarted = motionTraceDetailBegin()
     laneSetStyle(item.node, item.anchor, lane.scale, lane.tint)
+    scene = m.top.getScene()
+    if scene <> invalid then
+        lighting = scene.findNode("night")
+        if lighting <> invalid and lighting.isSubtype("Night") then
+            lighting.callFunc("nightTintMovedFish", { fish: item.node, sourceGroup: sourceGroup, destGroup: group, oldSourceCount: oldSourceCount, oldDestCount: oldDestCount })
+        end if
+    end if
+    motionTraceDetailEnd("Fish lane style", styleStarted)
     item.dirty = true
     print "WEAVE fish=" + item.index.toStr() + " species=" + item.species + " lane=" + lane.id + " t=" + Str(now * m.cfg.tick).trim()
 end sub

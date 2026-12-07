@@ -9,9 +9,9 @@
   "coordinate_space": "body Poster local pixels at display size; offset = Poster translation, pivot = scaleRotateCenter",
   "display_length_px": 280,
   "draw_order": [
+    "tail",
     "body",
     "spines",
-    "tail",
     "fin"
   ],
   "extra_layers": [
@@ -68,7 +68,7 @@
       ],
       "swing_deg": 12,
       "uri": "pkg:/images/fish/lionfish_tail.png",
-      "width": 69
+      "width": 84
     }
   },
   "mirror_center": [
@@ -121,16 +121,16 @@
       "tail": {
         "height": 84,
         "offset": [
-          151,
+          136,
           74
         ],
         "pivot": [
-          2.21,
+          17.21,
           41.65
         ],
         "swing_deg": -12,
         "uri": "pkg:/images/fish/lionfish_tail_mirrored.png",
-        "width": 69
+        "width": 84
       }
     },
     "texture_bytes": 329568
@@ -139,8 +139,8 @@
   "species": "lionfish",
   "texture_bytes": 329568,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

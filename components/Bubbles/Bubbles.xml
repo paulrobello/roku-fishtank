@@ -1,16 +1,4 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!--
-    Pooled bubble column (P1.3). Set config to the scene.json "bubbles" block. init builds
-    the whole pool once: per slot one Poster (all share uri) and one Animation with a
-    Vector2DFieldInterpolator (rise + wobble) and a FloatFieldInterpolator (fade). When a
-    slot's Animation stops, the slot recycles in place (restarted from restartTimer): components/lib/bubbles.brs draws its
-    next cycle and only key, keyValue, duration and delay are rewritten, so no node is ever
-    created or removed after init. Under ?freeze=T the schedule runs to T at once and the
-    Posters are posed without starting any Animation, so the frame depends only on seed and T.
-    nightLevel (0 day .. 1 night, pushed by Night): above 0.5 the odd slots finish their climb and
-    are then parked, so half the bubbles run at night; they restart when the level drops back. The whole column also
-    dims to config.nightOpacity (default 0.45) of its day opacity at night.
--->
 <component name="Bubbles" extends="Group">
     <interface>
         <field id="config" type="assocarray" onChange="onConfig" />
@@ -21,6 +9,7 @@
     <script type="text/brightscript" uri="Bubbles.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/prng.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/bubbles.brs" />
+    <script type="text/brightscript" uri="pkg:/source/bslib.brs" />
     <children>
         <Timer id="restartTimer" duration="0.05" repeat="false" />
     </children>

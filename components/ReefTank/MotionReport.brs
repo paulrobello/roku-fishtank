@@ -41,7 +41,9 @@ sub motionReportStart()
     m.motionReportTicker.color = &h00000000
     m.motionReportTicker.observeField("opacity", "motionReportOnFrame")
     m.motionReportAnimation = m.top.createChild("Animation")
-    m.motionReportAnimation.duration = 1.0
+    ' The probe must not create a wrap on the one-second cadence being tested.
+    ' A 31-second ramp covers the whole 30-second sample without any wrap.
+    m.motionReportAnimation.duration = 31.0
     m.motionReportAnimation.repeat = true
     m.motionReportAnimation.easeFunction = "linear"
     interp = m.motionReportAnimation.createChild("FloatFieldInterpolator")

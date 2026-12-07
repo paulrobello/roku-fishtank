@@ -260,3 +260,9 @@ sub nightRefreshSolar(state as object, clock as object)
     state.solar = solarTimes(loc.latitude, loc.longitude, clock.year, clock.month, clock.day, clock.offset)
     state.solarKey = key
 end sub
+
+' Preserve an existing dirty lane if unrelated children changed before a move.
+function nightCountAfterMove(recorded as integer, before as integer, after as integer) as integer
+    if recorded <> before then return -1
+    return after
+end function

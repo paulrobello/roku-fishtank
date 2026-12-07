@@ -308,6 +308,15 @@ function schoolTick(school as object, cfg as object, lane as object, ellipses as
     return true
 end function
 
+' Advance one extra sub-step between cuts to leave time for render prep.
+' Never go beyond the next segment's end: schoolTick still cuts exactly
+' segSteps + 1 points, with the same RNG sequence and steering order.
+function schoolPrimeNext(school as object, cfg as object, lane as object, ellipses as object) as boolean
+    nextEnd = school.segStart + school.segSteps + cfg.segSteps
+    if school.simTick < nextEnd then schoolStep(school, cfg, lane, ellipses)
+    return school.simTick = nextEnd
+end function
+
 ' Facing after a segment with net horizontal travel dx: flips only past the
 ' deadband, so near-vertical segments do not flip a fish back and forth.
 function schoolFacing(current as integer, dx as float, deadband as float) as integer

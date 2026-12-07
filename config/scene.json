@@ -1,5 +1,5 @@
 {
-  "_notes": "ReefTank layout (P1.1). Coordinates are design pixels at 1920x1080 inside the camera Group; ReefTank scales the camera by screen width / design.width. layers run back to front, each built as a Group whose id is the layer id; name is the PRD scene-stack label. parallax is the per-layer drift factor P1.2 applies to the camera offset (0 = fixed, 1 = moves with the camera); the backdrop now travels half as far as the foreground, so the whole reef visibly pans. drift (P1.2) is the camera loop: amplitude is in design px and the validator rejects an amplitude where parallax * amplitude exceeds the art margin of a decor that spans the view (the 2560-wide sand_lip in foreground has 320 px of margin at parallax 1.0, so amplitude x stays at or under 320; nothing spans the view vertically, so y stays 0). A layer with a lane block is a fish lane: rect bounds the fish anchor, scale and tint (0xRRGGBBAA multiply) set the lane's depth. decor (P1.7 art, placed by P1.8 from docs/art/placement-proposal.json, ids are the proposal keys): the painted backdrop sits in waterGradient with 313 px of drift margin on each side; the mid coral tiles and rock pillar in midCoral hide back-lane fish; the front coral clumps in frontCoral hide mid-lane (and back-lane) fish; the sand lip, algae tufts and plant cluster in foreground sit in front of every lane. Flat sprite bottoms end at y 1060, inside the solid sand. Within a layer, decor draws in array order. Colors are hex strings because JSON integers cannot hold the 32-bit RGBA values.",
+  "_notes": "ReefTank layout (P1.1). Coordinates are design pixels at 1920x1080 inside the camera Group; ReefTank scales the camera by screen width / design.width. layers run back to front, each built as a Group whose id is the layer id; name is the PRD scene-stack label. parallax is the per-layer drift factor P1.2 applies to the camera offset (0 = fixed, 1 = moves with the camera); the backdrop now travels half as far as the foreground, so the whole reef visibly pans. drift (P1.2) is the camera loop: amplitude is in design px and the validator rejects an amplitude where parallax * amplitude exceeds the art margin of a decor that spans the view (the 2560-wide sand_lip in foreground has 320 px of margin at parallax 1.0, so camera drift uses the full +/-320 px horizontal range; nothing spans the view vertically, so y stays 0). A layer with a lane block is a fish lane: rect bounds the fish anchor, scale and tint (0xRRGGBBAA multiply) set the lane's depth. decor (P1.7 art, placed by P1.8 from docs/art/placement-proposal.json, ids are the proposal keys): the painted backdrop sits in waterGradient with 313 px of drift margin on each side; the mid coral tiles and rock pillar in midCoral hide back-lane fish; the front coral clumps in frontCoral hide mid-lane (and back-lane) fish; the sand lip, algae tufts and plant cluster in foreground sit in front of every lane. Flat sprite bottoms end at y 1060, inside the solid sand. Within a layer, decor draws in array order. Colors are hex strings because JSON integers cannot hold the 32-bit RGBA values.",
   "location": {
     "name": "Woodland, CA",
     "latitude": 38.68,
@@ -14,7 +14,7 @@
     "enabled": true,
     "periodSeconds": 90,
     "amplitude": {
-      "x": 80,
+      "x": 320,
       "y": 0
     },
     "keyCount": 48
@@ -110,7 +110,7 @@
     {
       "id": "reefBackdrop",
       "layer": "waterGradient",
-      "uri": "pkg:/images/decor/reef_backdrop.jpg",
+      "uri": "pkg:/images/decor/reef_backdrop.webp",
       "x": -313,
       "y": 0,
       "width": 2546,
@@ -119,7 +119,7 @@
     {
       "id": "mid_coral_0",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_0.png",
+      "uri": "pkg:/images/decor/mid_coral_0.webp",
       "x": -320,
       "y": 573,
       "width": 256,
@@ -128,7 +128,7 @@
     {
       "id": "mid_coral_1",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_1.png",
+      "uri": "pkg:/images/decor/mid_coral_1.webp",
       "x": -64,
       "y": 565,
       "width": 256,
@@ -137,7 +137,7 @@
     {
       "id": "mid_coral_2",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_2.png",
+      "uri": "pkg:/images/decor/mid_coral_2.webp",
       "x": 192,
       "y": 708,
       "width": 256,
@@ -146,7 +146,7 @@
     {
       "id": "mid_coral_3",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_3.png",
+      "uri": "pkg:/images/decor/mid_coral_3.webp",
       "x": 448,
       "y": 521,
       "width": 256,
@@ -155,7 +155,7 @@
     {
       "id": "mid_coral_4",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_4.png",
+      "uri": "pkg:/images/decor/mid_coral_4.webp",
       "x": 704,
       "y": 596,
       "width": 256,
@@ -164,7 +164,7 @@
     {
       "id": "mid_coral_5",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_5.png",
+      "uri": "pkg:/images/decor/mid_coral_5.webp",
       "x": 960,
       "y": 620,
       "width": 256,
@@ -173,7 +173,7 @@
     {
       "id": "mid_coral_6",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_6.png",
+      "uri": "pkg:/images/decor/mid_coral_6.webp",
       "x": 1216,
       "y": 620,
       "width": 256,
@@ -182,7 +182,7 @@
     {
       "id": "mid_coral_7",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_7.png",
+      "uri": "pkg:/images/decor/mid_coral_7.webp",
       "x": 1472,
       "y": 657,
       "width": 256,
@@ -191,7 +191,7 @@
     {
       "id": "mid_coral_8",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_8.png",
+      "uri": "pkg:/images/decor/mid_coral_8.webp",
       "x": 1728,
       "y": 688,
       "width": 256,
@@ -200,7 +200,7 @@
     {
       "id": "mid_coral_9",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/mid_coral_9.png",
+      "uri": "pkg:/images/decor/mid_coral_9.webp",
       "x": 1984,
       "y": 757,
       "width": 256,
@@ -209,7 +209,7 @@
     {
       "id": "rock_pillar",
       "layer": "midCoral",
-      "uri": "pkg:/images/decor/rock_pillar.png",
+      "uri": "pkg:/images/decor/rock_pillar.webp",
       "x": 1520,
       "y": 616,
       "width": 230,
@@ -218,7 +218,7 @@
     {
       "id": "front_coral_a0_0",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a0_0.png",
+      "uri": "pkg:/images/decor/front_coral_a0_0.webp",
       "x": -250,
       "y": 698,
       "width": 192,
@@ -227,7 +227,7 @@
     {
       "id": "front_coral_a0_1",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a0_1.png",
+      "uri": "pkg:/images/decor/front_coral_a0_1.webp",
       "x": -58,
       "y": 698,
       "width": 190,
@@ -236,7 +236,7 @@
     {
       "id": "front_coral_a1_0",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a1_0.png",
+      "uri": "pkg:/images/decor/front_coral_a1_0.webp",
       "x": 330,
       "y": 633,
       "width": 192,
@@ -245,7 +245,7 @@
     {
       "id": "front_coral_a1_1",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a1_1.png",
+      "uri": "pkg:/images/decor/front_coral_a1_1.webp",
       "x": 522,
       "y": 654,
       "width": 191,
@@ -254,7 +254,7 @@
     {
       "id": "front_coral_a2_0",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a2_0.png",
+      "uri": "pkg:/images/decor/front_coral_a2_0.webp",
       "x": 1460,
       "y": 595,
       "width": 192,
@@ -263,7 +263,7 @@
     {
       "id": "front_coral_a2_1",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_a2_1.png",
+      "uri": "pkg:/images/decor/front_coral_a2_1.webp",
       "x": 1652,
       "y": 645,
       "width": 168,
@@ -272,7 +272,7 @@
     {
       "id": "front_coral_b0_0",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b0_0.png",
+      "uri": "pkg:/images/decor/front_coral_b0_0.webp",
       "x": 1960,
       "y": 684,
       "width": 192,
@@ -281,7 +281,7 @@
     {
       "id": "front_coral_b0_1",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b0_1.png",
+      "uri": "pkg:/images/decor/front_coral_b0_1.webp",
       "x": 2152,
       "y": 682,
       "width": 184,
@@ -290,7 +290,7 @@
     {
       "id": "front_coral_b1_0",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b1_0.png",
+      "uri": "pkg:/images/decor/front_coral_b1_0.webp",
       "x": 760,
       "y": 671,
       "width": 192,
@@ -299,7 +299,7 @@
     {
       "id": "front_coral_b1_1",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b1_1.png",
+      "uri": "pkg:/images/decor/front_coral_b1_1.webp",
       "x": 952,
       "y": 586,
       "width": 192,
@@ -308,7 +308,7 @@
     {
       "id": "front_coral_b1_2",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b1_2.png",
+      "uri": "pkg:/images/decor/front_coral_b1_2.webp",
       "x": 1144,
       "y": 587,
       "width": 192,
@@ -317,7 +317,7 @@
     {
       "id": "front_coral_b1_3",
       "layer": "frontCoral",
-      "uri": "pkg:/images/decor/front_coral_b1_3.png",
+      "uri": "pkg:/images/decor/front_coral_b1_3.webp",
       "x": 1336,
       "y": 665,
       "width": 168,
@@ -326,7 +326,7 @@
     {
       "id": "sand_lip",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_lip.png",
+      "uri": "pkg:/images/decor/sand_lip.webp",
       "x": -320,
       "y": 952,
       "width": 2560,
@@ -335,7 +335,7 @@
     {
       "id": "sand_tuft_0",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_0.png",
+      "uri": "pkg:/images/decor/sand_tuft_0.webp",
       "x": -288,
       "y": 782,
       "width": 64,
@@ -344,7 +344,7 @@
     {
       "id": "sand_tuft_1",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_1.png",
+      "uri": "pkg:/images/decor/sand_tuft_1.webp",
       "x": -224,
       "y": 715,
       "width": 96,
@@ -353,7 +353,7 @@
     {
       "id": "sand_tuft_2",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_2.png",
+      "uri": "pkg:/images/decor/sand_tuft_2.webp",
       "x": -128,
       "y": 580,
       "width": 96,
@@ -362,7 +362,7 @@
     {
       "id": "sand_tuft_3",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_3.png",
+      "uri": "pkg:/images/decor/sand_tuft_3.webp",
       "x": -32,
       "y": 629,
       "width": 96,
@@ -371,7 +371,7 @@
     {
       "id": "sand_tuft_4",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_4.png",
+      "uri": "pkg:/images/decor/sand_tuft_4.webp",
       "x": 64,
       "y": 572,
       "width": 96,
@@ -380,7 +380,7 @@
     {
       "id": "sand_tuft_5",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_5.png",
+      "uri": "pkg:/images/decor/sand_tuft_5.webp",
       "x": 160,
       "y": 612,
       "width": 96,
@@ -389,7 +389,7 @@
     {
       "id": "sand_tuft_6",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_6.png",
+      "uri": "pkg:/images/decor/sand_tuft_6.webp",
       "x": 256,
       "y": 903,
       "width": 96,
@@ -398,7 +398,7 @@
     {
       "id": "sand_tuft_7",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_7.png",
+      "uri": "pkg:/images/decor/sand_tuft_7.webp",
       "x": 352,
       "y": 908,
       "width": 22,
@@ -407,7 +407,7 @@
     {
       "id": "sand_tuft_8",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_8.png",
+      "uri": "pkg:/images/decor/sand_tuft_8.webp",
       "x": 489,
       "y": 853,
       "width": 55,
@@ -416,7 +416,7 @@
     {
       "id": "sand_tuft_9",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_9.png",
+      "uri": "pkg:/images/decor/sand_tuft_9.webp",
       "x": 544,
       "y": 877,
       "width": 64,
@@ -425,7 +425,7 @@
     {
       "id": "sand_tuft_10",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_10.png",
+      "uri": "pkg:/images/decor/sand_tuft_10.webp",
       "x": 981,
       "y": 901,
       "width": 43,
@@ -434,7 +434,7 @@
     {
       "id": "sand_tuft_11",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_11.png",
+      "uri": "pkg:/images/decor/sand_tuft_11.webp",
       "x": 1024,
       "y": 809,
       "width": 96,
@@ -443,7 +443,7 @@
     {
       "id": "sand_tuft_12",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_12.png",
+      "uri": "pkg:/images/decor/sand_tuft_12.webp",
       "x": 1120,
       "y": 719,
       "width": 96,
@@ -452,7 +452,7 @@
     {
       "id": "sand_tuft_13",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_13.png",
+      "uri": "pkg:/images/decor/sand_tuft_13.webp",
       "x": 1216,
       "y": 724,
       "width": 96,
@@ -461,7 +461,7 @@
     {
       "id": "sand_tuft_14",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_14.png",
+      "uri": "pkg:/images/decor/sand_tuft_14.webp",
       "x": 1312,
       "y": 634,
       "width": 96,
@@ -470,7 +470,7 @@
     {
       "id": "sand_tuft_15",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_15.png",
+      "uri": "pkg:/images/decor/sand_tuft_15.webp",
       "x": 1408,
       "y": 635,
       "width": 96,
@@ -479,7 +479,7 @@
     {
       "id": "sand_tuft_16",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_16.png",
+      "uri": "pkg:/images/decor/sand_tuft_16.webp",
       "x": 1504,
       "y": 891,
       "width": 36,
@@ -497,7 +497,7 @@
     {
       "id": "sand_tuft_18",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_18.png",
+      "uri": "pkg:/images/decor/sand_tuft_18.webp",
       "x": 1792,
       "y": 648,
       "width": 96,
@@ -506,7 +506,7 @@
     {
       "id": "sand_tuft_19",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_19.png",
+      "uri": "pkg:/images/decor/sand_tuft_19.webp",
       "x": 1888,
       "y": 652,
       "width": 96,
@@ -515,7 +515,7 @@
     {
       "id": "sand_tuft_20",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_20.png",
+      "uri": "pkg:/images/decor/sand_tuft_20.webp",
       "x": 1984,
       "y": 695,
       "width": 96,
@@ -524,7 +524,7 @@
     {
       "id": "sand_tuft_21",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/sand_tuft_21.png",
+      "uri": "pkg:/images/decor/sand_tuft_21.webp",
       "x": 2080,
       "y": 685,
       "width": 96,
@@ -542,7 +542,7 @@
     {
       "id": "plant_cluster",
       "layer": "foreground",
-      "uri": "pkg:/images/decor/plant_cluster.png",
+      "uri": "pkg:/images/decor/plant_cluster.webp",
       "x": -120,
       "y": 690,
       "width": 264,
@@ -551,7 +551,7 @@
   ],
   "bubbles": {
     "_notes": "P1.3 pooled bubble column (components/Bubbles, logic in components/lib/bubbles.brs), built in the bubbles layer. pool Posters share uri and are created once; slot i rises from sources[i mod n] (x, y = start, top = end, spread = +- x jitter in px) and recycles in place. Sizes are px, rise is seconds for the full climb, wobble is the horizontal sine amplitude in px over wobbleCycles periods per climb, gapMax the longest pause before a recycled bubble starts, nightOpacity the share of the day opacity the column keeps at full night. Optional keys fall back to defaults in bubblesDefaults().",
-    "uri": "pkg:/images/decor/bubble.png",
+    "uri": "pkg:/images/decor/bubble.webp",
     "pool": 40,
     "sources": [
       {
@@ -583,18 +583,18 @@
   "seaweed": {
     "_notes": "P1.4 segmented seaweed (components/Seaweed): one Seaweed component per stalk, placed in its layer with its base at (x, y). segmentUris run base to tip (tools/art/seaweed.py); each Poster is segmentSize and the next segment starts segmentStep px higher, so joints overlap by segmentSize[1] - segmentStep px. Segment k swings amplitudeDeg * (0.5 + 0.5 * k / (n - 1)) degrees with a lag of k * phaseStepDeg, so the bend travels up the stalk over period seconds. The twelve segments make a 680 px blade at scale 1 (P1.4 made it 400 px); with phaseStepDeg 25 the stalk holds about three quarters of a wave and the tip swings about 8% of the blade height either side. The tallest tip (weedC) reaches about y 270, well clear of the y 0-120 surface band the drift spec compares. scale must stay positive (fidelity F4). tint is a 0xRRGGBBAA multiply.",
     "segmentUris": [
-      "pkg:/images/decor/seaweed_seg0.png",
-      "pkg:/images/decor/seaweed_seg1.png",
-      "pkg:/images/decor/seaweed_seg2.png",
-      "pkg:/images/decor/seaweed_seg3.png",
-      "pkg:/images/decor/seaweed_seg4.png",
-      "pkg:/images/decor/seaweed_seg5.png",
-      "pkg:/images/decor/seaweed_seg6.png",
-      "pkg:/images/decor/seaweed_seg7.png",
-      "pkg:/images/decor/seaweed_seg8.png",
-      "pkg:/images/decor/seaweed_seg9.png",
-      "pkg:/images/decor/seaweed_seg10.png",
-      "pkg:/images/decor/seaweed_seg11.png"
+      "pkg:/images/decor/seaweed_seg0.webp",
+      "pkg:/images/decor/seaweed_seg1.webp",
+      "pkg:/images/decor/seaweed_seg2.webp",
+      "pkg:/images/decor/seaweed_seg3.webp",
+      "pkg:/images/decor/seaweed_seg4.webp",
+      "pkg:/images/decor/seaweed_seg5.webp",
+      "pkg:/images/decor/seaweed_seg6.webp",
+      "pkg:/images/decor/seaweed_seg7.webp",
+      "pkg:/images/decor/seaweed_seg8.webp",
+      "pkg:/images/decor/seaweed_seg9.webp",
+      "pkg:/images/decor/seaweed_seg10.webp",
+      "pkg:/images/decor/seaweed_seg11.webp"
     ],
     "segmentSize": [
       64,

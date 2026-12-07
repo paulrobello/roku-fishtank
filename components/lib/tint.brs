@@ -41,5 +41,4 @@ sub laneSetStyle(node as object, anchor as object, scale as float, tint as integ
     node.scaleRotateCenter = [anchor[0], anchor[1]]
     node.scale = [scale, scale]
     laneTintPosters(node, tint)
-    tintRequestNight()
 end sub

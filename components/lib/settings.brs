@@ -4,7 +4,9 @@
 '   nightMode  auto | day | night   (default auto)
 '   density    potato | low | normal | high (default normal)
 '   drift      on | off             (default on)
+'   driftSpeed  slow | medium | fast (default medium)
 '   digitalClock on | off           (default off)
+'   clockShimmer on | off           (default off)
 '   clockFormat device | 12h | 24h   (default device)
 '   Tank Life options: auto | on | off (default auto); Fish School also has small.
 '   fishPopulation auto | fewer    (default auto)
@@ -16,7 +18,7 @@
 ' is an assocarray-backed store for tests.
 
 function settingsDefaults() as object
-    defaults = { nightMode: "auto", density: "normal", drift: "on", digitalClock: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto" }
+    defaults = { nightMode: "auto", density: "normal", drift: "on", driftSpeed: "medium", digitalClock: "off", clockShimmer: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto" }
     for each key in settingsTankLifeKeys()
         defaults[key] = "auto"
     end for
@@ -29,7 +31,9 @@ function settingsOptions() as object
         nightMode: ["auto", "day", "night"]
         density: ["potato", "low", "normal", "high"]
         drift: ["on", "off"]
+        driftSpeed: ["slow", "medium", "fast"]
         digitalClock: ["off", "on"]
+        clockShimmer: ["off", "on"]
         clockFormat: ["device", "12h", "24h"]
         fishPopulation: ["auto", "fewer"]
         fishMotion: ["auto", "gentle"]
@@ -42,7 +46,7 @@ function settingsOptions() as object
 end function
 
 function settingsKeys() as object
-    keys = ["nightMode", "density", "drift", "digitalClock", "clockFormat", "fishPopulation", "fishMotion"]
+    keys = ["nightMode", "density", "drift", "driftSpeed", "digitalClock", "clockFormat", "clockShimmer", "fishPopulation", "fishMotion"]
     keys.append(settingsTankLifeKeys())
     return keys
 end function
@@ -165,6 +169,32 @@ function settingsStep(key as string, current as string, dir as integer) as strin
     i = settingsIndexOf(list, current)
     if i < 0 then i = 0
     return list[(i + dir + n) mod n]
+end function
+
+function settingsDriftChoice(values as object) as string
+    if values.drift = "off" then return "off"
+    return values.driftSpeed
+end function
+
+sub settingsCycleDrift(values as object)
+    choice = settingsDriftChoice(values)
+    if choice = "fast" then
+        values.drift = "off"
+    else
+        values.drift = "on"
+        if choice = "off" then
+            values.driftSpeed = "slow"
+        else
+            values.driftSpeed = settingsStep("driftSpeed", choice, 1)
+        end if
+    end if
+end sub
+
+' Each choice follows the same path and extents; only time changes.
+function settingsDriftPeriodScale(choice as string) as integer
+    if choice = "fast" then return 1
+    if choice = "slow" then return 8
+    return 2
 end function
 
 ' Maps stored settings to the ReefTank interface fields (P5.3):

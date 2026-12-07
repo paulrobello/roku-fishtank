@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!--
-    Reef Tank channel scene (P1.1). init() reads config/scene.json and builds the PRD
-    layer stack, back to front, as Groups (id = layer id) inside the camera Group, then
-    places the decor Posters into their layers. Later phases find layers by id.
-    Fish (P2.7): density ("calm", "normal" or "busy"; unknown names build normal) picks
-    the scene.json population. Each lane with fish gets a FishBrain inside its Group and
-    the chromis School goes in its configured lane, then the night-only flashlight fish
-    School (density nightSchool) in its lane; setting density rebuilds them.
-    m.global.previewDensity (preview ?density=) overrides the default at init.
--->
 <component name="ReefTank" extends="Scene">
     <interface>
         <field id="launchWatch" type="boolean" value="false" onChange="launchReportStart" />
@@ -19,11 +9,7 @@
         <field id="clockFormat" type="string" value="device" />
         <field id="digitalClockEnabled" type="boolean" value="false" onChange="onDigitalClockChanged" />
         <field id="density" type="string" value="normal" onChange="onDensityChanged" />
-        <!-- Camera drift on/off (P5.3 settings). scene.json drift.enabled must also be true. -->
         <field id="drift" type="boolean" value="true" onChange="onDriftChange" />
-        <!-- Night mode (P3.3-P3.6, components/Night): nightMode "auto" | "day" | "night" (P5.3
-             settings). Outputs: nightPhase, nightBlend (0 day .. 1 night) and isNight (true from
-             blend 0.5, when the night overlays fade in; caustics hide while it is true). -->
         <field id="nightMode" type="string" alias="night.mode" />
         <field id="nightPhase" type="string" alias="night.phase" />
         <field id="nightBlend" type="float" alias="night.blend" />
@@ -39,7 +25,9 @@
     <script type="text/brightscript" uri="pkg:/source/launch_report.brs" />
     <script type="text/brightscript" uri="MotionReport.brs" />
     <script type="text/brightscript" uri="LaunchReport.brs" />
+    <script type="text/brightscript" uri="pkg:/components/lib/layerorder.brs" />
     <script type="text/brightscript" uri="ReefTank.brs" />
+    <script type="text/brightscript" uri="pkg:/source/bslib.brs" />
     <children>
         <Rectangle id="fill" color="0x0B2F55FF" />
         <Group id="camera" />

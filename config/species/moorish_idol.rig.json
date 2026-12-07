@@ -44,7 +44,7 @@
       ],
       "swing_deg": 20,
       "uri": "pkg:/images/fish/moorish_idol_tail.png",
-      "width": 60
+      "width": 75
     }
   },
   "mirror_center": [
@@ -79,16 +79,16 @@
       "tail": {
         "height": 78,
         "offset": [
-          164,
+          149,
           58
         ],
         "pivot": [
-          1.29,
+          16.29,
           38.5
         ],
         "swing_deg": -20,
         "uri": "pkg:/images/fish/moorish_idol_tail_mirrored.png",
-        "width": 60
+        "width": 75
       }
     },
     "texture_bytes": 177224
@@ -97,8 +97,8 @@
   "species": "moorish_idol",
   "texture_bytes": 177224,
   "z_order": [
-    "body",
     "tail",
+    "body",
     "fin"
   ]
 }

@@ -357,7 +357,7 @@ sub onPerfSecond()
 end sub
 
 ' P4 reef extras (components/Extras, config/extras.json). Built after the fish, so the
-' anemone tentacles land after the front lane's FishBrain. reefExtras.nightLevel
+' whole anemone lands after the front lane's FishBrain. reefExtras.nightLevel
 ' (0 day .. 1 night) dims the caustics and ripple; the night phase owner sets it.
 sub reefTankAddExtras()
     extras = m.top.createChild("Extras")
@@ -408,8 +408,7 @@ sub reefTankBuildFish(name as string)
         if node.isSubtype("FishBrain") then
             node.callFunc("brainStop")
         else
-            timer = node.findNode("schoolTimer")
-            if timer <> invalid then timer.control = "stop"
+            node.callFunc("schoolStop")
         end if
         node.getParent().removeChild(node)
     end for
@@ -423,7 +422,8 @@ sub reefTankBuildFish(name as string)
     total = 0
     for each entry in plan.lanes
         lane = entry.lane
-        brain = camera.findNode(lane.id).createChild("FishBrain")
+        brain = CreateObject("roSGNode", "FishBrain")
+        reefInsertFishInLane(camera.findNode(lane.id), brain)
         brain.id = lane.id + "Brain"
         brain.seedSalt = salt
         brain.fishScale = lane.scale
@@ -447,7 +447,8 @@ sub reefTankBuildFish(name as string)
     schoolCount = 0
     if plan.school <> invalid then
         lane = plan.school.lane
-        school = camera.findNode(lane.id).createChild("School")
+        school = CreateObject("roSGNode", "School")
+        reefInsertFishInLane(camera.findNode(lane.id), school)
         school.id = lane.id + "School"
         school.seedSalt = salt
         school.fishScale = lane.scale
@@ -463,8 +464,10 @@ sub reefTankBuildFish(name as string)
     nightCount = 0
     if m.tankLife.glow and plan.nightSchool <> invalid then
         lane = plan.nightSchool.lane
-        school = camera.findNode(lane.id).createChild("School")
+        school = CreateObject("roSGNode", "School")
+        reefInsertFishInLane(camera.findNode(lane.id), school)
         school.id = lane.id + "NightSchool"
+        school.staggerStart = plan.school <> invalid
         school.seedSalt = salt + 1
         school.fishScale = lane.scale
         school.fishTint = lane.tint
@@ -492,7 +495,7 @@ sub reefTankBuildDrift()
     anim.id = "cameraDrift"
     anim.repeat = true
     anim.easeFunction = "linear"
-    anim.duration = drift.periodSeconds / reefTankDriftSpeed()
+    anim.duration = drift.periodSeconds * settingsDriftPeriodScale(m.tankPrefs.driftSpeed) / reefTankDriftSpeed()
     keys = sceneCfgDriftKeys(drift)
     for each layer in m.sceneCfg.layers
         if layer.parallax > 0 then
@@ -652,6 +655,7 @@ sub reefTankAddClock()
     if water = invalid then return
     m.backgroundClock = water.createChild("BackgroundClock")
     m.backgroundClock.id = "backgroundClock"
+    m.backgroundClock.shimmer = m.tankPrefs.clockShimmer = "on"
     m.backgroundClock.callFunc("clockStart", m.top)
     if m.global.hasField("previewClock") then
         if m.global.previewClock = "1" then m.top.digitalClockEnabled = true
