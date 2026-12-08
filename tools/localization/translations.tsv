@@ -134,3 +134,22 @@ Recording canceled.	Enregistrement annulé.	Grabación cancelada.	Aufzeichnung a
 Could not change the recording setting.	Impossible de modifier le réglage d’enregistrement.	No se pudo cambiar el ajuste de grabación.	Aufzeichnungseinstellung konnte nicht geändert werden.	Impossibile modificare l’impostazione di registrazione.	Não foi possível alterar a configuração de gravação.
 More settings	Autres réglages	Más ajustes	Weitere Einstellungen	Altre impostazioni	Mais configurações
 Back to report	Retour au rapport	Volver al informe	Zurück zum Bericht	Torna al rapporto	Voltar ao relatório
+Fish	Poissons	Peces	Fische	Pesci	Peixes
+Critters	Petits animaux	Otros animales	Kleine Meerestiere	Piccoli animali	Pequenos animais
+Plants & coral	Plantes et coraux	Plantas y corales	Pflanzen und Korallen	Piante e coralli	Plantas e corais
+Water & lighting	Eau et éclairage	Agua e iluminación	Wasser und Beleuchtung	Acqua e illuminazione	Água e iluminação
+Back to Tank Life	Retour à Vie du récif	Volver a Vida del arrecife	Zurück zu Riffleben	Torna a Vita della barriera	Voltar à Vida do recife
+Mix fish and critters. Open each category to choose what goes in your tank.	Combinez poissons et autres animaux. Choisissez dans chaque catégorie ce qui ira dans votre aquarium.	Combina peces y otros animales. En cada categoría puedes elegir qué poner en el acuario.	Kombiniere Fische und andere Tiere. Wähle in jeder Kategorie, was ins Aquarium kommt.	Combina pesci e altri animali. In ogni categoria scegli cosa mettere nel tuo acquario.	Combine peixes e outros animais. Em cada categoria, escolha o que colocar no aquário.	Combina peces y otros animales. Elige en cada categoría qué poner en tu acuario.
+Slow	Lent	Lento	Langsam	Lento	Lento
+Medium	Moyen	Medio	Mittel	Medio	Médio
+Fast	Rapide	Rápido	Schnell	Veloce	Rápido
+Clock shimmer	Ondulation de l’horloge	Ondulación del reloj	Uhrschimmer	Ondulazione orologio	Ondulação do relógio
+0.2.17 - November 27, 2026	0.2.17 - 27 novembre 2026	0.2.17 - 27 de noviembre de 2026	0.2.17 - 27. November 2026	0.2.17 - 27 novembre 2026	0.2.17 - 27 de novembro de 2026
+Motion Report now includes detailed timing to help diagnose stutter.	Le rapport de mouvement inclut maintenant des temps détaillés pour aider à diagnostiquer les saccades.	El informe de movimiento ahora incluye tiempos detallados para ayudar a diagnosticar los tirones.	Der Bewegungsbericht enthält jetzt detaillierte Zeitmessungen zur Diagnose von Rucklern.	Il rapporto sul movimento include ora tempi dettagliati per aiutare a diagnosticare gli scatti.	O relatório de movimento agora inclui medições detalhadas para ajudar a diagnosticar engasgos.
+Timing details	Détails des temps	Detalles de tiempos	Zeitmessung	Dettagli sui tempi	Detalhes de tempo
+Callback gaps: %1 at 25 ms or more; %2 at 34 ms or more	Pauses entre les rappels : %1 de 25 ms ou plus; %2 de 34 ms ou plus	Pausas entre llamadas: %1 de 25 ms o más; %2 de 34 ms o más	Callback-Pausen: %1 ab 25 ms; %2 ab 34 ms	Pause tra callback: %1 di almeno 25 ms; %2 di almeno 34 ms	Pausas entre retornos de chamada: %1 de 25 ms ou mais; %2 de 34 ms ou mais
+Gap pairs about 1–2 seconds apart: %1 of %2	Paires de pauses espacées d’environ 1 à 2 secondes : %1 sur %2	Pares de pausas con unos 1–2 segundos de separación: %1 de %2	Pausenpaare mit ca. 1–2 Sekunden Abstand: %1 von %2	Coppie di pause a circa 1–2 secondi di distanza: %1 su %2	Pares de pausas com cerca de 1–2 segundos de intervalo: %1 de %2
+%1 of %2 handoffs were at least 16 ms late; worst %3 ms	%1 transitions sur %2 avaient au moins 16 ms de retard; maximum de %3 ms	%1 de %2 transiciones se retrasaron al menos 16 ms; máximo %3 ms	%1 von %2 Übergängen waren mindestens 16 ms verspätet; maximal %3 ms	%1 passaggi su %2 in ritardo di almeno 16 ms; massimo %3 ms	%1 de %2 transições atrasaram pelo menos 16 ms; máximo de %3 ms
+Largest gap: %1 ms; %2 overlapped by %3 ms	Pause la plus longue : %1 ms; chevauchement avec %2 de %3 ms	Pausa más larga: %1 ms; coincidió con %2 durante %3 ms	Längste Pause: %1 ms; %2 überschnitt sich um %3 ms	Pausa più lunga: %1 ms; %2 si è sovrapposto per %3 ms	Pausa mais longa: %1 ms; %2 coincidiu por %3 ms
+max %1 ms, total %2 ms, %3 calls	max. %1 ms, total %2 ms, %3 appels	máx. %1 ms, total %2 ms, %3 llamadas	max. %1 ms, gesamt %2 ms, %3 Aufrufe	max %1 ms, totale %2 ms, %3 chiamate	máx. %1 ms, total %2 ms, %3 chamadas
+More timing	Autres mesures	Más datos de tiempo	Weitere Zeiten	Altri tempi	Mais dados de tempo

@@ -4,12 +4,12 @@ Run `python3 tools/localization/build_catalogs.py` to regenerate `locale/*/trans
 The generator uses only checked-in UTF-8 data and Python's standard library.
 
 - `translations.tsv`: English source, Canadian French, Spanish, German, Italian,
-  Brazilian Portuguese. UI and development-history translations are maintained
+  Brazilian Portuguese, and an optional seventh column of Mexican Spanish for a
+  string that differs there. UI and development-history translations are maintained
   here. Preserve `%1`, `%2` placeholders exactly.
-- The committed catalogs also carry 19 units with `reef-` ids (Tank Life group
-  titles, drift speeds, clock shimmer, timing details) that are not in
-  `translations.tsv`. A rebuild drops them and fails `test_catalogs.py`, so edit
-  `locale/*/translations.xml` directly until they are added to the table.
+- `locale/*/translations.xml` is generated from the table and `countries.json` and
+  is never edited by hand. `test_catalogs.py` fails when a rebuild does not
+  reproduce the committed catalogs.
 - `countries.json`: the same five target-language columns for all 228 source
   country/territory labels. Most names were generated with `Intl.DisplayNames`
   in Bun 1.4.4, ICU 78.1 / Unicode 17.0, then frozen so rebuilding is deterministic.
@@ -20,7 +20,8 @@ The generator uses only checked-in UTF-8 data and Python's standard library.
 - Canadian English (`en_CA`) uses native English-source fallback because Roku's
   package analyzer rejects an `en_CA` catalog despite listing the device locale.
   Other English regional catalogs use the existing English wording. Spanish ES and MX
-  share broadly understandable Spanish; localized UI does not promise country-
+  share broadly understandable Spanish except where a row's seventh column gives MX
+  its own wording; localized UI does not promise country-
   specific postal, date, or number parsing conventions.
 - The source dataset typo `Necw Zealand` is displayed as `New Zealand` in English
   and translated normally elsewhere. It retains its separate original dataset ID.

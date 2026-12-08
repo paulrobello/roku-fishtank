@@ -39,8 +39,9 @@ Locale list: https://developer.roku.com/dev/docs/ifdeviceinfo
 
 ## Verification scope
 
-The integrity gate verifies 290 source strings in each of nine catalogs, matching
-placeholders, valid XLIFF, bundled notices and unchanged location-data hashes.
+The integrity gate verifies 383 source strings in each of nine catalogs, matching
+placeholders, valid XLIFF, bundled notices and unchanged location-data hashes, and
+fails when a rebuild from the translation table differs from the committed catalogs.
 The browser preview uses the emulator's native device locale, not a replacement
 translation function. Its localized visual cases cover all ten locales, six
 non-English settings/location/country/history paths, German/French/Spanish
