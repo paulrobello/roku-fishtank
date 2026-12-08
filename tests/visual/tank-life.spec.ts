@@ -11,6 +11,12 @@ function probe<T>(page: Page, tag: string): Promise<T | null> {
 
 async function openTankLife(page: Page) {
   const menu = () => probe<Menu>(page, "PREVIEW_LIFE_MENU ");
+  // A loaded host can take several seconds to boot the preview, longer than the 5 s a poll waits.
+  await page.waitForFunction(
+    () => (window as ProbeWindow).__preview?.log.some((item) => item.includes("PREVIEW_LIFE_MENU ")) ?? false,
+    null,
+    { timeout: 30_000 },
+  );
   const focus = (row: number) => expect.poll(async () => (await menu())?.focus).toBe(row);
   const label = (row: number, title: string) => expect.poll(async () => (await menu())?.rows[row]).toBe(title);
   async function downFrom(start: number, end: number) {
