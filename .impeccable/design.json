@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T18:09:25Z",
+  "title": "Design System: Reef Tank Guide",
+  "extensions": {
+    "colorMeta": {
+      "deep-water": {
+        "role": "primary-surface",
+        "displayName": "Deep Water",
+        "canonical": "#072b36",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 -137.3)",
+          "oklch(26.4% 0.029 -137.3)",
+          "oklch(37.9% 0.044 -137.3)",
+          "oklch(49.3% 0.044 -137.3)",
+          "oklch(60.7% 0.044 -137.3)",
+          "oklch(72.1% 0.044 -137.3)",
+          "oklch(83.6% 0.024 -137.3)",
+          "oklch(95.0% 0.004 -137.3)"
+        ]
+      },
+      "reef-mint": {
+        "role": "primary",
+        "displayName": "Reef Mint",
+        "canonical": "#b0efd9",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 171.1)",
+          "oklch(26.4% 0.046 171.1)",
+          "oklch(37.9% 0.070 171.1)",
+          "oklch(49.3% 0.070 171.1)",
+          "oklch(60.7% 0.070 171.1)",
+          "oklch(72.1% 0.070 171.1)",
+          "oklch(83.6% 0.038 171.1)",
+          "oklch(95.0% 0.006 171.1)"
+        ]
+      },
+      "foam": {
+        "role": "neutral",
+        "displayName": "Foam",
+        "canonical": "#eef6ec",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 139.4)",
+          "oklch(26.4% 0.010 139.4)",
+          "oklch(37.9% 0.016 139.4)",
+          "oklch(49.3% 0.016 139.4)",
+          "oklch(60.7% 0.016 139.4)",
+          "oklch(72.1% 0.016 139.4)",
+          "oklch(83.6% 0.008 139.4)",
+          "oklch(95.0% 0.001 139.4)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f3f2e9",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 101.5)",
+          "oklch(26.4% 0.008 101.5)",
+          "oklch(37.9% 0.012 101.5)",
+          "oklch(49.3% 0.012 101.5)",
+          "oklch(60.7% 0.012 101.5)",
+          "oklch(72.1% 0.012 101.5)",
+          "oklch(83.6% 0.006 101.5)",
+          "oklch(95.0% 0.001 101.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#102e35",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 -144.6)",
+          "oklch(26.4% 0.025 -144.6)",
+          "oklch(37.9% 0.038 -144.6)",
+          "oklch(49.3% 0.038 -144.6)",
+          "oklch(60.7% 0.038 -144.6)",
+          "oklch(72.1% 0.037 -144.6)",
+          "oklch(83.6% 0.020 -144.6)",
+          "oklch(95.0% 0.003 -144.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#48645e",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 -179.9)",
+          "oklch(26.4% 0.023 -179.9)",
+          "oklch(37.9% 0.034 -179.9)",
+          "oklch(49.3% 0.034 -179.9)",
+          "oklch(60.7% 0.034 -179.9)",
+          "oklch(72.1% 0.034 -179.9)",
+          "oklch(83.6% 0.019 -179.9)",
+          "oklch(95.0% 0.003 -179.9)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#b6c7be",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 162.9)",
+          "oklch(26.4% 0.015 162.9)",
+          "oklch(37.9% 0.022 162.9)",
+          "oklch(49.3% 0.022 162.9)",
+          "oklch(60.7% 0.022 162.9)",
+          "oklch(72.1% 0.022 162.9)",
+          "oklch(83.6% 0.012 162.9)",
+          "oklch(95.0% 0.002 162.9)"
+        ]
+      },
+      "shell-coral": {
+        "role": "secondary",
+        "displayName": "Shell Coral",
+        "canonical": "#f7ab86",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 46.8)",
+          "oklch(26.4% 0.067 46.8)",
+          "oklch(37.9% 0.103 46.8)",
+          "oklch(49.3% 0.103 46.8)",
+          "oklch(60.7% 0.103 46.8)",
+          "oklch(72.1% 0.102 46.8)",
+          "oklch(83.6% 0.055 46.8)",
+          "oklch(95.0% 0.008 46.8)"
+        ]
+      },
+      "button-ink": {
+        "role": "neutral",
+        "displayName": "Button Ink",
+        "canonical": "#143d37",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 -177.8)",
+          "oklch(26.4% 0.031 -177.8)",
+          "oklch(37.9% 0.047 -177.8)",
+          "oklch(49.3% 0.047 -177.8)",
+          "oklch(60.7% 0.047 -177.8)",
+          "oklch(72.1% 0.047 -177.8)",
+          "oklch(83.6% 0.025 -177.8)",
+          "oklch(95.0% 0.004 -177.8)"
+        ]
+      },
+      "button-hover": {
+        "role": "neutral",
+        "displayName": "Button Hover",
+        "canonical": "#e6f9e9",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 150.1)",
+          "oklch(26.4% 0.019 150.1)",
+          "oklch(37.9% 0.029 150.1)",
+          "oklch(49.3% 0.029 150.1)",
+          "oklch(60.7% 0.029 150.1)",
+          "oklch(72.1% 0.029 150.1)",
+          "oklch(83.6% 0.016 150.1)",
+          "oklch(95.0% 0.002 150.1)"
+        ]
+      },
+      "focus-flame": {
+        "role": "secondary",
+        "displayName": "Focus Flame",
+        "canonical": "#f17742",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 42.7)",
+          "oklch(26.4% 0.108 42.7)",
+          "oklch(37.9% 0.165 42.7)",
+          "oklch(49.3% 0.165 42.7)",
+          "oklch(60.7% 0.165 42.7)",
+          "oklch(72.1% 0.164 42.7)",
+          "oklch(83.6% 0.088 42.7)",
+          "oklch(95.0% 0.013 42.7)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The cover title only, two lines, the second word in Reef Mint."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section openings and the closing line."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "The title of each settings chapter."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything explanatory. 16px below 820px."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The one sentence under a heading that says what to do first."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Plate captions, chapter numbers and names, uppercase and wide-set."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "820px"
+      },
+      {
+        "name": "stacked",
+        "value": "680px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action in a band: install, or star the project.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Install free on Roku <span aria-hidden=\"true\">↗</span></a>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:22px;min-height:44px;padding:10px 20px;border-radius:100px;background:var(--mint, #b0efd9);color:var(--button-ink, #143d37);font:700 .9rem/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;text-decoration:none}.ds-btn-primary:hover{background:var(--button-hover, #e6f9e9);color:#123931}.ds-btn-primary:focus-visible{outline:3px solid var(--focus-flame, #f17742);outline-offset:4px;border-radius:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A bordered pill beside the primary action, on Deep Water.",
+      "html": "<div class=\"ds-on-water\"><a class=\"ds-btn-secondary\" href=\"#\">Buy me a coffee <span aria-hidden=\"true\">↗</span></a></div>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:22px;min-height:44px;padding:10px 20px;border-radius:100px;border:1px solid #80a29d;background:transparent;color:var(--foam, #eef6ec);font:700 .9rem/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;text-decoration:none}.ds-btn-secondary:hover{background:var(--button-hover, #e6f9e9);color:#123931}.ds-btn-secondary:focus-visible{outline:3px solid var(--focus-flame, #f17742);outline-offset:4px;border-radius:2px}.ds-on-water{display:inline-block;background:var(--deep, #072b36);color:var(--foam, #eef6ec);padding:14px 18px;border-radius:6px;font:400 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}"
+    },
+    {
+      "name": "Key Cap",
+      "kind": "custom",
+      "description": "A remote key named in the instructions, drawn as a key.",
+      "html": "<p class=\"ds-on-water\">Use <kbd class=\"ds-key\">↑</kbd> and <kbd class=\"ds-key\">↓</kbd>, then <kbd class=\"ds-key\">OK</kbd> or <kbd class=\"ds-key\">Back</kbd>.</p>",
+      "css": ".ds-key{font:600 .77em ui-monospace, SFMono-Regular, Consolas, monospace;border:1px solid #76929a;border-bottom-width:2px;padding:.08em .35em;border-radius:4px;white-space:nowrap;color:var(--foam, #eef6ec)}.ds-on-water{display:inline-block;background:var(--deep, #072b36);color:var(--foam, #eef6ec);padding:14px 18px;border-radius:6px;font:400 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}"
+    },
+    {
+      "name": "Badge",
+      "kind": "chip",
+      "description": "The only chips: a setting marked Default or Beta.",
+      "html": "<span class=\"ds-setting\"><strong>Normal</strong> <em class=\"ds-badge\">Default</em></span>",
+      "css": ".ds-setting{display:inline-flex;align-items:center;gap:8px;color:var(--ink, #102e35);font:700 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}.ds-badge{font:600 .72rem ui-monospace, SFMono-Regular, Consolas, monospace;letter-spacing:.03em;text-transform:uppercase;background:#d7e8cd;color:var(--ink, #102e35);padding:3px 7px;border-radius:2px;font-style:normal;line-height:1.1}"
+    },
+    {
+      "name": "Caption Label",
+      "kind": "custom",
+      "description": "A plate's caption: number, then name, in the field-guide label style.",
+      "html": "<div class=\"ds-on-water\"><figcaption class=\"ds-caption\"><b>Plate 03</b> &nbsp; The reef at dusk</figcaption></div>",
+      "css": ".ds-caption{display:flex;align-items:baseline;gap:0 6px;margin-top:10px;font:650 .72rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;letter-spacing:.075em;text-transform:uppercase;color:#d9efe6}.ds-caption-paper{color:var(--muted, #48645e)}.ds-caption b{color:inherit}.ds-on-water{display:inline-block;background:var(--deep, #072b36);color:var(--foam, #eef6ec);padding:14px 18px;border-radius:6px;font:400 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}"
+    },
+    {
+      "name": "Setting Row",
+      "kind": "custom",
+      "description": "One setting: its name on the left and what it does on the right, opened by a rule.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-term\">Camera drift</span><span class=\"ds-text\">When drift is off, the viewpoint stays fixed and the fish keep swimming.</span></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:minmax(100px,.85fr) minmax(0,2.6fr);gap:15px;border-top:1px solid var(--line, #b6c7be);padding:13px 0;color:var(--ink, #102e35);font:400 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}.ds-term{font-weight:700}"
+    },
+    {
+      "name": "Preset Card",
+      "kind": "card",
+      "description": "The sage card that holds the detail presets.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-row\"><span class=\"ds-term\">Potato</span><span class=\"ds-text\">Three fish, reef and sand. Keeps day/night lighting and the optional clock.</span></div></div>",
+      "css": ".ds-card{background:#e7ece1;border-radius:6px;padding:4px 17px;color:var(--ink, #102e35);font:400 17px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}.ds-card-row{display:grid;grid-template-columns:minmax(100px,.85fr) minmax(0,2.6fr);gap:15px;padding:13px 0}.ds-card-row + .ds-card-row{border-top:1px solid var(--line, #b6c7be)}.ds-term{font-weight:700}"
+    },
+    {
+      "name": "Note",
+      "kind": "custom",
+      "description": "A short aside with a green left rule.",
+      "html": "<p class=\"ds-note\">Neither report is sent automatically. To share feedback, note your model and build.</p>",
+      "css": ".ds-note{margin:0;border-left:3px solid #648575;padding:9px 15px;background:#e3e9df;color:var(--ink, #102e35);font:400 .95rem/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}"
+    },
+    {
+      "name": "Brand and Navigation",
+      "kind": "nav",
+      "description": "The header: the fish mark in Reef Mint, the name, and two links.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 46 28\" width=\"40\" height=\"25\" aria-hidden=\"true\"><path d=\"M1 5l10 6C18 1 34 2 44 14 33 26 18 27 11 17L1 23z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/><path d=\"M28 5q-7 10 0 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"35\" cy=\"12\" r=\"1.8\" fill=\"currentColor\"/></svg>Reef Tank</a><nav class=\"ds-links\"><a class=\"ds-link\" href=\"#\">Settings guide</a><a class=\"ds-link\" href=\"#\">Support</a></nav></header>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:68px;padding-inline:24px;background:var(--deep, #072b36);border-bottom:1px solid #426069;color:var(--foam, #eef6ec);font-family:ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif}.ds-brand{display:inline-flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.04em;font-size:1.1rem;color:inherit;text-decoration:none}.ds-brand svg{color:var(--mint, #b0efd9)}.ds-links{display:flex;gap:clamp(14px,3vw,40px)}.ds-link{font-size:.87rem;color:inherit;text-decoration:none;text-underline-offset:4px}.ds-link:hover{text-decoration:underline}.ds-brand:focus-visible{outline:3px solid var(--focus-flame, #f17742);outline-offset:4px;border-radius:2px}.ds-link:focus-visible{outline:3px solid var(--focus-flame, #f17742);outline-offset:4px;border-radius:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tide Pool Field Guide",
+    "overview": "The guide is a nature guide carried to the water's edge. Its cover is deep water, its inner pages are paper, and its labels are the small plain captions a field guide prints under each plate. The reef itself supplies all the color that matters; the page around it stays quiet so the photographs read.\n\nIts manner is calm, handmade and plain-spoken (Paul Robello, 2026-12-08). Nothing moves, nothing is layered in shadow, and every band of the page is one flat color. The type is large, close-set and unhurried: a roman serif for what the page has to say, the reader's own system sans for how to do it, and small monospace labels for what things are called. It should feel written by the one person who made the screensaver, for someone holding a remote in the other hand.",
+    "keyCharacteristics": [
+      "Flat bands of color, one per section: deep water, paper, deep water again.",
+      "One accent, Reef Mint, that only marks: an accent word, the fish mark, the main button.",
+      "Roman serif headings at display sizes, with tight tracking and a single mint accent word.",
+      "System fonts only: serif headings, sans body, monospace labels. Nothing is downloaded.",
+      "Real plates from the product, captioned in the style of a field guide.",
+      "Remote keys shown as key caps, steps numbered in monospace."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Reef Mint marks; nothing else does. Use it for one accent word per heading, the fish mark and the primary button. Shell Coral is reserved for step numbers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Papers Rule",
+        "body": "Every section is either Deep Water with Foam text or Paper with Ink text. A third background color does not exist.",
+        "section": "colors"
+      },
+      {
+        "name": "The Roman Heading Rule",
+        "body": "Headings are always roman. An accent word differs by color alone, never by slant (settled 2026-12-08).",
+        "section": "typography"
+      },
+      {
+        "name": "The 11px Floor Rule",
+        "body": "No functional text is smaller than 11px (settled 2026-12-08). Labels sit at 0.72rem, which is 11.5px at the small root size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Bands-Only Rule",
+        "body": "Surfaces are flat. One section, one flat color. Never lift a surface with a shadow or a gradient (settled 2026-12-08).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep every section one flat band, Deep Water or Paper, and separate with one-pixel lines.",
+      "**Do** use Reef Mint only to mark: one accent word, the fish mark, the main button.",
+      "**Do** keep headings roman and tell an accent word by its color.",
+      "**Do** keep functional text at 11px or larger.",
+      "**Do** show the real reef: captures from `docs/guide-media/`, captioned as plates.",
+      "**Do** name remote keys as key caps and number setup steps with the monospace counters."
+    ],
+    "donts": [
+      "**Don't** use Roku's brand look: no Roku purple and no Roku logos (confirmed 2026-12-08).",
+      "**Don't** fall into the generic site look: gradient heroes, glass cards, purple glows, emoji or numbered feature cards (confirmed 2026-12-08).",
+      "**Don't** turn the guide into a dashboard: tables of specifications, status badges or admin-panel styling in place of explanation. The Default and Beta chips are the only chips (confirmed 2026-12-08).",
+      "**Don't** set a heading in italic (confirmed 2026-12-08).",
+      "**Don't** add a shadow, a gradient or a transition. See the Bands-Only Rule.",
+      "**Don't** put a payment or an account between the reader and a setting. Reef Tank is free."
+    ]
+  }
+}
