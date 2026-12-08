@@ -35,7 +35,7 @@ The 4850X is **fill-rate bound, not node bound**.
 
 Each stage runs 10 s; the median and min skip the first sample after a stage change, which catches the scene rebuild. Run 1 ramped fish and layers together and agrees with this. 20 fish with 2 layers held 60 fps. 30 fish with 4 layers fell to 30 fps, and so did every heavier stage up to 140 fish with 8 layers. The one exception was 100 fish with 8 layers, which ran at 20 fps.
 
-**Design limit for 60 fps:** at most the background plus **two more full-screen layers of overdraw** in any part of the screen. Three costs up to 10 fps. Fish, decor and particles that cover a small part of the screen are cheap. Large translucent overlays such as light shafts, caustics, surface ripple and full-width foreground cost about as much as one full-screen layer each, whatever their opacity. The P1 layer stack has to keep the full-screen ones to two.
+**Design limit for 60 fps:** at most the background plus **two more full-screen layers of overdraw** in any part of the screen. Three costs up to 10 fps. Fish, decor and particles that cover a small part of the screen are cheap. Large translucent overlays such as light shafts, caustics and full-width foreground cost about as much as one full-screen layer each, whatever their opacity. The P1 layer stack has to keep the full-screen ones to two.
 
 ## Texture memory
 
@@ -60,15 +60,15 @@ The ceiling for our own resident textures is **100 MB**. Keeping 25% margin leav
 | Fish rigs: 8 species plus chromis, right and left facing | 6 MB total, each layer at most 512x320 | 6.0 | 1.3 (right only), plus the night-only flashlight fish 0.07 (both facings, 73,728 padded bytes) |
 | Day light shafts | 2 x 512x1088 | 4.5 | 2.2 (2 x 256x1088) |
 | Night: moon shafts, coral glow masks | 2 x 512x1088 + 6 MB of masks at half resolution | 10.5 | 4.0: moon shafts 2.2, glow masks 1.8 (P1.8 retired the acropora glow mask), flashlight fish organ glow 0.02 (64x64, 16,384 bytes) |
-| Caustic and ripple tiles | 2 x 512x512 + 1920x128 | 3.1 | 2.1: caustic tiles only (surface ripple removed 2026-11-04) |
+| Caustic tiles | 2 x 512x512 | 2.1 | 2.1: caustic tiles |
 | Bubbles, sparkles | 0.5 MB total, each at most 64x64 | 0.5 | none |
 | Settings screen panel | 1 x 1280x704 (backdrop shared) | 3.6 | none |
 | Launch splash (resident at start) | 1920x1088 | 8.4 | `splash_fhd.png` 8.4 |
-| **Total** | | **69.1** | **43.8** |
+| **Total** | | **68.1** | **43.8** |
 
-68.5 MB leaves 6.5 MB of the 75 MB unallocated. P1.7 moved 0.3 MB of that reserve to the foreground row, for the algae tufts above the sand band, which leaves 6.2 MB. The arch swimmer moved 0.3 MB to the back reef row, for the arch overlay that hides the swimmer behind the painted rock (its fish reuses the royal gramma rig, already resident), which leaves 5.9 MB. The P1.7, P3.7 and P4.6 figures above are printed by `uv run tools/art/reef_review.py`. An art card that needs more takes it from that reserve or from another row, and records the move in this table.
+68.5 MB leaves 6.5 MB of the 75 MB unallocated. P1.7 moved 0.3 MB of that reserve to the foreground row, for the algae tufts above the sand band, which leaves 6.2 MB. The arch swimmer moved 0.3 MB to the back reef row, for the arch overlay that hides the swimmer behind the painted rock (its fish reuses the royal gramma rig, already resident), which leaves 5.9 MB. The 1.0 MB once allowed for a 1920x128 surface strip went back to the reserve on 2026-12-08, which leaves 6.9 MB. The P1.7, P3.7 and P4.6 figures above are printed by `uv run tools/art/reef_review.py`. An art card that needs more takes it from that reserve or from another row, and records the move in this table.
 
-The fill-rate limit is separate from the texture limit and is usually the one that binds. No point on screen may have more than two full-screen-sized translucent layers over the background (see Result). The shaft, caustic and ripple allowances are sized so they can each cover part of the screen. Caustics stay in the sand band, shafts are narrow, the ripple is a 128 px strip, and day and night shafts crossfade, so they never stack.
+The fill-rate limit is separate from the texture limit and is usually the one that binds. No point on screen may have more than two full-screen-sized translucent layers over the background (see Result). The shaft and caustic allowances are sized so they can each cover part of the screen. Caustics stay in the sand band, shafts are narrow, and day and night shafts crossfade, so they never stack.
 
 ## How to measure
 

@@ -9,7 +9,6 @@ reruns are byte-identical.
 
 Outputs (white RGB, the shape lives in alpha, so ``blendColor`` sets the tint):
   - images/fx/caustic_a.png, caustic_b.png  512x512, exactly periodic on the torus
-  - images/fx/ripple.png                    1920x128, exactly periodic in x
   - images/fx/shaft_day_a.png, shaft_day_b.png      256x1088 light shafts
   - images/night/moon_shaft_a.png, moon_shaft_b.png 256x1088 narrower moon shafts
   - images/night/sparkle.png                32x32 bioluminescent sparkle
@@ -111,20 +110,6 @@ def caustic(seed: int, cells: int, warp: float, line: float) -> Float:
     net = periodic_blur(net, 1.2)
     net = np.clip((net - 0.08) / 0.92, 0.0, 1.0) ** 1.6
     return (0.85 * net).astype(np.float32)
-
-
-def ripple() -> Float:
-    w, h = 1920, 128
-    # Cells are wide and flat (surface seen at a grazing angle): period 1920 in x.
-    net = cellular_net(w, h, 1920.0, 128.0 * 2, 64, 4207, 18.0, 4.5)
-    # Squash the net vertically toward the top by blending two rows of cells.
-    net = periodic_blur(net, 1.0)
-    ys = np.arange(h, dtype=np.float32)[:, None] / (h - 1)
-    band = (1.0 - ys) ** 1.8  # bright at the surface (top), zero at the bottom row
-    base = 0.18 * (1.0 - ys) ** 3  # soft glow of the surface itself
-    alpha = np.clip(base + 0.75 * net * band, 0.0, 1.0)
-    alpha[-1, :] = 0.0
-    return alpha.astype(np.float32)
 
 
 def shaft(w: int, h: int, seed: int, top_x: float, bottom_x: float, w_top: float, w_bot: float, peak: float) -> Float:
@@ -235,10 +220,6 @@ def main() -> int:
         q = np.rint(a * 255.0)
         print(f"{name}: seam ratio x {seam_ratio(q, 1):.3f}, y {seam_ratio(q, 0):.3f} (1.0 = no seam)")
     wrap_test(tiles)
-
-    rp = ripple()
-    save_png(white_alpha(rp), FX / "ripple.png")
-    print(f"ripple: seam ratio x {seam_ratio(np.rint(rp * 255.0), 1):.3f}")
 
     save_png(white_alpha(shaft(256, 1088, 11, 100, 150, 90, 236, 0.80)), FX / "shaft_day_a.png")
     save_png(white_alpha(shaft(256, 1088, 12, 150, 105, 80, 224, 0.72)), FX / "shaft_day_b.png")

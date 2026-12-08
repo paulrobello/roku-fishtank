@@ -10,7 +10,6 @@ None of this art used a generator, so it cost no credits. Everything is either p
 | `images/night/moon_shaft_a.png`, `moon_shaft_b.png` (256x1088) | The same generator, narrower and fainter. Seeds 21 and 22. They are white, so the cool moonlight tint comes from `blendColor` |
 | `images/night/sparkle.png` (32x32) | A Gaussian core plus a soft halo. White, alpha 0 at the border |
 | `images/fx/caustic_a.png`, `caustic_b.png` (512x512) | A Voronoi F2−F1 net with wrapped (toroidal) distances, over a domain warp built only from integer-frequency sinusoids, then an FFT blur, which wraps. The tile is periodic by construction, not by edge blending. Seeds 7301 and 9157, with different cell counts and warps so the two layers do not beat |
-| `images/fx/ripple.png` (1920x128) | The same cellular net on a 1920x256 torus, rows 0–127. Bright at the surface, alpha 0 on the bottom row, periodic in x with period 1920 |
 | `images/night/glow_*.png` | `tools/art/reef_decor.py` derives these from each shipped mid and front coral chunk and from `images/decor/reef_backdrop.png`, in five steps (below) |
 
 The glow masks are built like this:
@@ -23,7 +22,7 @@ The glow masks are built like this:
 
 With water excluded, only one small chunk of the backdrop glows, so the back reef stays dark at night.
 
-## Tile seam proof (caustics and ripple)
+## Tile seam proof (caustics)
 
 `docs/art/caustic-wrap-test.png` shows each caustic tile rolled by (256, 256), which puts the original wrap edges across the middle of the panel, and a 2x2 tiling of each tile. No seam is visible.
 
@@ -33,4 +32,3 @@ The script also prints a seam ratio: the difference across the wrap edge divided
 |---|---|---|
 | caustic_a | 0.870 | 0.595 |
 | caustic_b | 0.863 | 1.138 |
-| ripple (x only, since it scrolls horizontally) | 0.554 | not applicable |

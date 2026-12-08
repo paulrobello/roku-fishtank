@@ -154,8 +154,6 @@ def mockup(night: bool) -> Image.Image:
             tiled.alpha_composite(c, (tx, 0))
         band.alpha_composite(tiled.crop((off, off, off + W, off + 160)))
     frame.alpha_composite(band, (0, 920))
-    rip = tinted(rgba("fx/ripple.png"), tint=(120, 150, 200) if night else (225, 245, 255), opacity=0.35 if night else 0.6)
-    put(frame, rip, 0, 0)
     if night:
         sp = rgba("night/sparkle.png")
         rng = np.random.default_rng(23)
@@ -252,7 +250,6 @@ def sheets() -> None:
     extras += [
         ("caustic_a", rgba("fx/caustic_a.png")),
         ("caustic_b", rgba("fx/caustic_b.png")),
-        ("ripple (left 640 px)", rgba("fx/ripple.png").crop((0, 0, 640, 128))),
     ]
     contact(extras, DOCS / "contact-extras.png", "P4.6 reef extras (left: checkerboard, right: on the reef backdrop)")
 
@@ -277,7 +274,7 @@ def rects(night: bool, dx: float, parallax: dict[str, float]) -> list[tuple[str,
     shafts = (("moon_a", 424, 448), ("moon_b", 1204, 448)) if night else (("day_a", 264, 448), ("day_b", 1064, 448))
     for name, x, w in shafts:
         out.append((name, round(x + dx * parallax["lightShafts"]), 0, w, 1088))
-    out += [("caustic_a", 0, 920, W, 160), ("caustic_b", 0, 920, W, 160), ("ripple", 0, 0, W, 128)]
+    out += [("caustic_a", 0, 920, W, 160), ("caustic_b", 0, 920, W, 160)]
     return out
 
 
@@ -317,7 +314,7 @@ GROUPS: list[tuple[str, list[str], float]] = [
     ("Anemone, soft coral, invertebrates (this batch)", ["extras/*.png"], 6.0),
     ("Day light shafts", ["fx/shaft_day_*.png"], 4.5),
     ("Night: moon shafts, coral glow masks", ["night/moon_shaft_*.png", "night/glow_*.png"], 10.5),
-    ("Caustic and ripple tiles", ["fx/caustic_*.png", "fx/ripple.png"], 3.1),
+    ("Caustic tiles", ["fx/caustic_*.png"], 2.1),
     ("Sparkles (this batch)", ["night/sparkle.png"], 0.5),
 ]
 

@@ -1,6 +1,6 @@
 # Reef extras provenance (card P4.6: anemone, soft coral, sea fan, invertebrates)
 
-Status: **awaiting Paul's review**. See `docs/art/contact-extras.png` and the mockups `docs/art/mockup-day.png` and `mockup-night.png`. Date: 2026-11-04. The procedural caustic and ripple tiles from P4.6 are recorded in `assets/source/night/PROVENANCE.md`.
+Status: **awaiting Paul's review**. See `docs/art/contact-extras.png` and the mockups `docs/art/mockup-day.png` and `mockup-night.png`. Date: 2026-11-04. The procedural caustic tiles from P4.6 are recorded in `assets/source/night/PROVENANCE.md`.
 
 | Field | Value |
 |---|---|

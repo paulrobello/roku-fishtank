@@ -96,11 +96,6 @@
       "parallax": 1.0
     },
     {
-      "id": "surfaceRipple",
-      "name": "Surface ripple",
-      "parallax": 0.56
-    },
-    {
       "id": "bubbles",
       "name": "Bubbles and sparkles",
       "parallax": 0.9

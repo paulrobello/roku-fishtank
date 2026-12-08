@@ -30,7 +30,7 @@ Fish and reef life animated by code from seeded rigs, not looped video or slidin
 - Detail presets (Potato, Low, Normal, High), Tank Life controls for each creature and effect, night mode with a solar location, camera drift, a background clock, and on-device reports (Launch report and Motion report).
 - Store certification caps the package at 4,000,000 bytes. Measured on the reference Roku Ultra 4850X at Normal detail: 60 fps by day, 56 at night (README).
 - Guide pages keep functional text at 11px or larger (settled on 2026-12-08).
-- Undecided: whether the removed surface ripple ever comes back. The options are on board card 01a2530c27b7734f9202ea3b83d35f34.
+- No surface ripple. Paul ruled it out on 2026-11-04, and on 2026-12-08 had its empty scene layer, its art and its tooling removed for good.
 
 ## Brand Commitments
 
