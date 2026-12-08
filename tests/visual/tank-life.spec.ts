@@ -88,14 +88,14 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   await downFrom(2, 3);
   await select();
   await expect.poll(async () => (await menu())?.rows).toEqual([
-    "Bubbles: Auto", "Ripples: Auto", "Glow: Auto", "Caustics: Auto", "God rays: Auto", "Back to Tank Life",
+    "Bubbles: Auto", "Glow: Auto", "Caustics: Auto", "God rays: Auto", "Back to Tank Life",
   ]);
   await focus(0);
   await select();
   await label(0, "Bubbles: On");
   await select();
   await label(0, "Bubbles: Off");
-  await downFrom(0, 5);
+  await downFrom(0, 4);
   await select();
   await label(3, "Water & lighting");
   await focus(3);
@@ -125,14 +125,14 @@ test("Low Glow can cycle while other lights stay unavailable", async ({ page }) 
   const { downFrom, focus, label, select } = await openTankLife(page);
   await downFrom(0, 3);
   await select();
-  await label(2, "Glow: Auto");
+  await label(1, "Glow: Auto");
   await focus(0);
-  await downFrom(0, 2);
+  await downFrom(0, 1);
   for (const value of ["On", "Off", "Auto"]) {
     await select();
-    await label(2, "Glow: " + value);
+    await label(1, "Glow: " + value);
   }
-  for (const [row, name] of [[3, "Caustics"], [4, "God rays"]] as const) {
+  for (const [row, name] of [[2, "Caustics"], [3, "God rays"]] as const) {
     await downFrom(row - 1, row);
     await select();
     await label(row, name + ": Unavailable in this Detail preset");
@@ -200,12 +200,11 @@ for (const [name, detail, night, flags, expected] of [
 
 const lifeOff = Object.fromEntries([
   "bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays",
-  "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish",
+  "fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish",
 ].map((key) => [key, "off"]));
-const noScenery = { schools: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, ripples: 0, starfish: 0 };
+const noScenery = { schools: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, starfish: 0 };
 const otherLifeOff = { bubbles: 0, seaweed: 0, shrimp: 0, crab: 0, emission: 0, caustics: 0, dayrays: 0, moonrays: 0 };
 
-// ripples is left out: its art left config/extras.json on 2026-11-04, so the option builds nothing.
 for (const [option, expected] of [
   ["", {}],
   ["fishSchool", { schools: 1 }],

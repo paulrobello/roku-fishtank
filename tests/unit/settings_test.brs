@@ -200,7 +200,7 @@ sub settingsTest_tankLife(t as object)
     for each key in settingsTankLifeKeys()
         assertEqual(t, allOff[key], false, key + " Off on Normal")
     end for
-    for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish"]
+    for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish", "lionfish"]
         values[key] = "on"
         assertEqual(t, settingsTankLifePlan("low", settingsSave(store, values))[key], true, key + " Low opt-in")
         assertEqual(t, settingsTankLifePlan("potato", settingsLoad(store))[key], false, key + " Potato allocation guard")
@@ -233,6 +233,11 @@ sub settingsTest_tankLife(t as object)
     assertTrue(t, not low.caustics and not low.godRays, "Low ignores explicit lighting On")
     store.write("glow", "bad")
     assertEqual(t, settingsLoad(store).glow, "auto", "invalid stored option defaults")
+    store.write("ripples", "on")
+    values = settingsSave(store, settingsLoad(store))
+    assertTrue(t, values.ripples = invalid, "a stored ripples value has no effect")
+    assertTrue(t, settingsTankLifePlan("normal", values).ripples = invalid, "the plan has no ripples")
+    assertEqual(t, store.read("ripples"), "on", "a stored ripples value is not deleted")
 end sub
 
 sub settingsTest_motionOptions(t as object)

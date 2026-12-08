@@ -253,7 +253,7 @@ sub nightApply()
             nightRunOverlay("glow" + i.toStr(), m.glowMasters[i], nightLevel > 0)
         end for
     end if
-    ' The reef extras (caustics, ripple) are built after nightStart, so look the node up lazily.
+    ' The reef extras (caustics) are built after nightStart, so look the node up lazily.
     if m.extras = invalid then m.extras = m.top.getParent().findNode("reefExtras")
     if m.extras <> invalid then m.extras.nightLevel = nightLevel
     ' The arch swimmer is built before nightStart, so it is found at once.

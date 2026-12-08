@@ -55,7 +55,7 @@ sub Main(args as object)
         lifeFixture = ParseJson(args.lifeFixture)
         if type(lifeFixture) = "roAssociativeArray" then
             store = CreateObject("roRegistrySection", "ReefTank")
-            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "ripples", "starfish", "lionfish", "fishPopulation", "fishMotion"]
+            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish", "lionfish", "fishPopulation", "fishMotion"]
                 if lifeFixture[key] <> invalid then store.write(key, lifeFixture[key])
             end for
             if lifeFixture.detailProfile <> invalid then store.write("detailProfile", lifeFixture.detailProfile)
@@ -84,7 +84,7 @@ sub Main(args as object)
     if args.lifeProbe = "1" and params.scene = "ReefTank" then
         ' brs-engine lowercases an AA key once a member assignment touches it, so a counter the
         ' tests compare is spelled lowercase here and keeps one name whether or not it was counted.
-        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, anemoneBodyWithTentacles: false, anemoneCrownOverRoots: false, anemoneTentacles: 0, anemoneAheadOfFish: false, ripples: 0, starfish: 0, lionfish: 0, backdropglow: 0, othercoralglow: 0 }
+        counts = { fish: 0, schools: 0, seaweed: 0, emission: 0, bubbles: 0, shrimp: 0, crab: 0, caustics: 0, dayrays: 0, moonrays: 0, layeredcoral: 0, archswimmer: 0, anemone: 0, anemoneBodyWithTentacles: false, anemoneCrownOverRoots: false, anemoneTentacles: 0, anemoneAheadOfFish: false, starfish: 0, lionfish: 0, backdropglow: 0, othercoralglow: 0 }
         previewCountDetail(scene, counts)
         print "PREVIEW_LIFE " + FormatJson(counts)
     end if
@@ -356,7 +356,6 @@ sub previewCountDetail(node as object, counts as object)
                 if sibling.subtype() = "FishBrain" then counts.anemoneAheadOfFish = true
             end for
         end if
-        if kind = "Group" and Instr(1, id, "_ripplescroll") > 0 then counts.ripples += 1
         if Instr(1, id, "_starfish") > 0 then counts.starfish += 1
         if kind = "Poster" then
             if Left(id, 10) = "mid_coral_" or Left(id, 12) = "front_coral_" then counts.layeredCoral += 1

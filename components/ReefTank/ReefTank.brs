@@ -115,7 +115,7 @@ sub reefTankBuildFinishing()
     fill = m.top.findNode("fill")
     m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal, glow: m.tankLife.glow, godRays: m.tankLife.godRays })
     life = m.tankLife
-    if life.layeredCoral or life.anemone or life.ripples or life.caustics or life.shrimp or life.crab or life.starfish then reefTankAddExtras()
+    if life.layeredCoral or life.anemone or life.caustics or life.shrimp or life.crab or life.starfish then reefTankAddExtras()
     reefTankAddClock()
     reefTankPerf()
     m.launchSceneBuilt = true
@@ -358,13 +358,12 @@ end sub
 
 ' P4 reef extras (components/Extras, config/extras.json). Built after the fish, so the
 ' whole anemone lands after the front lane's FishBrain. reefExtras.nightLevel
-' (0 day .. 1 night) dims the caustics and ripple; the night phase owner sets it.
+' (0 day .. 1 night) dims the caustics; the night phase owner sets it.
 sub reefTankAddExtras()
     extras = m.top.createChild("Extras")
     extras.id = "reefExtras"
     extras.showCoral = m.tankLife.layeredCoral
     extras.showAnemone = m.tankLife.anemone
-    extras.showRipples = m.tankLife.ripples
     extras.showStarfish = m.tankLife.starfish
     extras.showShrimp = m.tankLife.shrimp
     extras.showCrab = m.tankLife.crab

@@ -1074,10 +1074,6 @@
     <source>Render-ready</source>
     <target>Renderbereit</target>
    </trans-unit>
-   <trans-unit id="268">
-    <source>Ripples</source>
-    <target>Wellenbewegung</target>
-   </trans-unit>
    <trans-unit id="269">
     <source>Roku OS: %1</source>
     <target>Roku OS: %1</target>

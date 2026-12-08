@@ -1074,10 +1074,6 @@
     <source>Render-ready</source>
     <target>Pronto per la visualizzazione</target>
    </trans-unit>
-   <trans-unit id="268">
-    <source>Ripples</source>
-    <target>Increspature</target>
-   </trans-unit>
    <trans-unit id="269">
     <source>Roku OS: %1</source>
     <target>Roku OS: %1</target>

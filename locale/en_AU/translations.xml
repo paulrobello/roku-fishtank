@@ -1074,10 +1074,6 @@
     <source>Render-ready</source>
     <target>Render-ready</target>
    </trans-unit>
-   <trans-unit id="268">
-    <source>Ripples</source>
-    <target>Ripples</target>
-   </trans-unit>
    <trans-unit id="269">
     <source>Roku OS: %1</source>
     <target>Roku OS: %1</target>

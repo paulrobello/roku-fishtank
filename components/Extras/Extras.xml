@@ -3,7 +3,6 @@
     <interface>
         <field id="showCoral" type="boolean" value="true" />
         <field id="showAnemone" type="boolean" value="true" />
-        <field id="showRipples" type="boolean" value="true" />
         <field id="showStarfish" type="boolean" value="true" />
         <field id="showShrimp" type="boolean" value="true" />
         <field id="showCrab" type="boolean" value="true" />

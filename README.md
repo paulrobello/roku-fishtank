@@ -505,7 +505,7 @@ than in the other presets. Low uses day/night tint and leaves Glow off in Auto.
 
 In **Tank Life**, directly below **Detail**, choose Auto, On, or Off separately for
 bubbles, seaweed, shrimp, crab, glow, caustics, God rays, the fish school,
-layered coral, the arch swimmer, anemone, ripples, starfish, and lionfish. Auto preserves
+layered coral, the arch swimmer, anemone, starfish, and lionfish. Auto preserves
 each preset's default look. Lionfish are present by default in Normal and High.
 Turning Lionfish On in Low swaps one fish for a lionfish and keeps six fish total. Layered coral controls the extra scenery layers
 and swaying corals, not the painted reef backdrop. Turning off the anemone

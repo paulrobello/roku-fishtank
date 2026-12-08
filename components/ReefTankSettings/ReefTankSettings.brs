@@ -54,13 +54,13 @@ sub init()
         { title: tr("Fish"), keys: ["fishPopulation", "fishMotion", "fishSchool", "archSwimmer", "lionfish"] }
         { title: tr("Critters"), keys: ["shrimp", "crab", "anemone", "starfish"] }
         { title: tr("Plants & coral"), keys: ["seaweed", "layeredCoral"] }
-        { title: tr("Water & lighting"), keys: ["bubbles", "ripples", "glow", "caustics", "godRays"] }
+        { title: tr("Water & lighting"), keys: ["bubbles", "glow", "caustics", "godRays"] }
     ]
     m.lifeTitles = {
         bubbles: tr("Bubbles"), seaweed: tr("Seaweed"), shrimp: tr("Shrimp"), crab: tr("Crab")
         glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
         fishSchool: tr("Fish school"), layeredCoral: tr("Layered coral"), archSwimmer: tr("Arch swimmer")
-        anemone: tr("Anemone"), ripples: tr("Ripples"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
+        anemone: tr("Anemone"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
         fishPopulation: tr("Fish population"), fishMotion: tr("Fish motion")
     }
     m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off"), small: tr("Small"), fewer: tr("Fewer"), gentle: tr("Gentle") }

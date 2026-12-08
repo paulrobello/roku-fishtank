@@ -18,7 +18,6 @@ function extrasTestSuite() as object
             { name: "turnTrackSwapsAtMiddle", fn: extrasTest_turnTrackSwapsAtMiddle }
             { name: "tileGridCoversClipWhileScrolling", fn: extrasTest_tileGridCoversClipWhileScrolling }
             { name: "nightOpacityFadesAndHides", fn: extrasTest_nightOpacityFadesAndHides }
-            { name: "lerpColorEndpointsAndMidpoint", fn: extrasTest_lerpColorEndpointsAndMidpoint }
             { name: "seedRules", fn: extrasTest_seedRules }
             { name: "hostNestlesWithinRadiusOver10000Ticks", fn: extrasTest_hostNestlesWithinRadiusOver10000Ticks }
             { name: "hostRoamsWithinLeash", fn: extrasTest_hostRoamsWithinLeash }
@@ -241,14 +240,6 @@ sub extrasTest_nightOpacityFadesAndHides(t as object)
     if not assertNear(t, extrasNightOpacity(0.3, 0.5, 0.9), 0.15, 0.000001, "half at nightLevel 0.5") then return
     if not assertNear(t, extrasNightOpacity(0.3, 0.9, 0.9), 0.0, 0.000001, "hidden at hideAt") then return
     assertNear(t, extrasNightOpacity(0.3, 1.0, 0.9), 0.0, 0.000001, "hidden at full night")
-end sub
-
-sub extrasTest_lerpColorEndpointsAndMidpoint(t as object)
-    a = &h102030FF
-    b = &h304050FF
-    if not assertEqual(t, extrasLerpColor(a, b, 0.0), a, "f 0 returns a") then return
-    if not assertEqual(t, extrasLerpColor(a, b, 1.0), b, "f 1 returns b") then return
-    assertEqual(t, extrasLerpColor(a, b, 0.5), &h203040FF, "f 0.5 blends each channel")
 end sub
 
 sub extrasTest_seedRules(t as object)

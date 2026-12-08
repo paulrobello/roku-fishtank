@@ -1,7 +1,6 @@
 sub init()
     m.built = false
     m.caustics = []
-    m.ripples = []
 end sub
 
 sub onConfigUri()
@@ -39,7 +38,6 @@ sub onConfigUri()
         lane = m.scene.findNode(cfg.anemone.layer)
         if lane <> invalid then extrasBuildCritters(lane, cfg.critters)
     end if
-    if m.top.showRipples then extrasBuildRipple(cfg.ripple)
     if m.top.showCaustics then extrasBuildCaustics(cfg.caustics)
     ' Night (components/Night) may have started first and only pushes nightLevel on its
     ' next evaluation, so start from the level it already published.
@@ -300,34 +298,7 @@ sub extrasBuildShrimp(holder as object, sh as object)
     paddle.control = "start"
 end sub
 
-' ---- Ripple (P4.4) and caustics (P4.5) ----
-
-sub extrasBuildRipple(r as object)
-    if r = invalid then return
-    layer = m.scene.findNode(r.layer)
-    if layer = invalid then return
-    holder = layer.createChild("Group")
-    bob = holder.createChild("Group")
-    bob.id = extrasId("rippleBob")
-    scroll = bob.createChild("Group")
-    scroll.id = extrasId("rippleScroll")
-    for i = 0 to r.copies - 1
-        p = extrasSprite(scroll, r.uri, r.width, r.height)
-        p.translation = [r.x0 + i * r.width, r.y]
-        m.ripples.push(p)
-    end for
-    anim = extrasLoop(holder, "rippleScroll", r.periodSec)
-    extrasInterp(anim, "Vector2DFieldInterpolator", scroll, "translation", [0.0, 1.0], [[0, 0], [-r.width, 0]])
-    anim.control = "start"
-    bobAnim = extrasLoop(holder, "rippleBob", r.bobSec)
-    values = []
-    for each v in extrasSwayValues(r.bobPx, 0, 9)
-        values.push([0, v])
-    end for
-    bob.translation = values[0]
-    extrasInterp(bobAnim, "Vector2DFieldInterpolator", bob, "translation", extrasLoopKeys(9), values)
-    bobAnim.control = "start"
-end sub
+' ---- Caustics (P4.5) ----
 
 sub extrasBuildCaustics(c as object)
     if c = invalid then return
@@ -378,13 +349,5 @@ sub onNightLevelTraced()
                 c.anim.control = "pause"
             end if
         end if
-    end for
-    r = m.cfg.ripple
-    if r = invalid then return
-    tint = extrasLerpColor(sceneCfgParseColor(r.dayTint), sceneCfgParseColor(r.nightTint), n)
-    opacity = r.dayOpacity + (r.nightOpacity - r.dayOpacity) * n
-    for each p in m.ripples
-        p.blendColor = tint
-        p.opacity = opacity
     end for
 end sub

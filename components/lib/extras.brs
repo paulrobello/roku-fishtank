@@ -243,20 +243,6 @@ function extrasNightOpacity(dayOpacity as float, nightLevel as float, hideAt as 
     return dayOpacity * (1 - nightLevel)
 end function
 
-' Per-channel linear blend of two 0xRRGGBBAA colours, f in [0, 1].
-function extrasLerpColor(a as integer, b as integer, f as float) as integer
-    if f <= 0 then return a
-    if f >= 1 then return b
-    out = 0
-    for shift = 24 to 0 step -8
-        ca = (a >> shift) and &hFF
-        cb = (b >> shift) and &hFF
-        c = Int(ca + (cb - ca) * f + 0.5)
-        out = out or (c << shift)
-    end for
-    return out
-end function
-
 ' Seed for the extras: ?seed in the preview, 1 under ?freeze without one,
 ' otherwise from the wall clock. Pass the preview globals in.
 function extrasSeed(previewSeed as integer, freeze as float, clockSeed as integer) as integer

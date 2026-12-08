@@ -6,6 +6,10 @@ The generator uses only checked-in UTF-8 data and Python's standard library.
 - `translations.tsv`: English source, Canadian French, Spanish, German, Italian,
   Brazilian Portuguese. UI and development-history translations are maintained
   here. Preserve `%1`, `%2` placeholders exactly.
+- The committed catalogs also carry 19 units with `reef-` ids (Tank Life group
+  titles, drift speeds, clock shimmer, timing details) that are not in
+  `translations.tsv`. A rebuild drops them and fails `test_catalogs.py`, so edit
+  `locale/*/translations.xml` directly until they are added to the table.
 - `countries.json`: the same five target-language columns for all 228 source
   country/territory labels. Most names were generated with `Intl.DisplayNames`
   in Bun 1.4.4, ICU 78.1 / Unicode 17.0, then frozen so rebuilding is deterministic.
