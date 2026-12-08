@@ -13,15 +13,6 @@
         "reason": "Agent: the four matches are the kbd key caps in the setup steps; a 2px bottom edge on a 4px-radius box is the keyboard-key idiom, not an accent border on a card"
       },
       {
-        "rule": "italic-serif-display",
-        "value": "*",
-        "files": [
-          "docs/index.html"
-        ],
-        "createdAt": "2026-12-08T15:41:42.265Z",
-        "reason": "Agent: the page is built as a field guide (Plate 01 to 04 captions, numbered chapters) and the serif headings with a mint italic accent appear on every heading, which is the editorial register this rule exempts. Not confirmed by the user."
-      },
-      {
         "rule": "cramped-padding",
         "value": "*",
         "files": [
