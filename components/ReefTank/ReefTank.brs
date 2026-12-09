@@ -113,7 +113,7 @@ end sub
 sub reefTankBuildFinishing()
     camera = m.top.findNode("camera")
     fill = m.top.findNode("fill")
-    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal, glow: m.tankLife.glow, godRays: m.tankLife.godRays })
+    m.top.findNode("night").callFunc("nightStart", { camera: camera, fill: fill, scene: m.sceneCfg, minimal: m.minimal, glow: m.tankLife.glow, godRays: m.tankLife.godRays, layeredCoral: m.tankLife.layeredCoral })
     life = m.tankLife
     if life.layeredCoral or life.anemone or life.caustics or life.shrimp or life.crab or life.starfish then reefTankAddExtras()
     reefTankAddClock()

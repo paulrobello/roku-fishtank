@@ -177,12 +177,13 @@ test("The crown covers animated tentacle roots and the complete anemone draws in
   });
 });
 
-test("Normal only builds coral glow for present decorations", async ({ page }) => {
+test("Normal glow lights the layered coral, or the painted reef without it", async ({ page }) => {
   for (const layeredCoral of ["off", "on"]) {
     await page.goto("/?detail=normal&night=1&seed=7&freeze=1&lifeProbe=1&lifeFixture=" +
       encodeURIComponent(JSON.stringify({ glow: "on", layeredCoral })));
-    const life = () => probe<{ othercoralglow: number }>(page, "PREVIEW_LIFE ");
-    await expect.poll(life, { timeout: 30_000 }).toMatchObject({ backdropglow: 0 });
+    const life = () => probe<{ backdropglow: number; othercoralglow: number }>(page, "PREVIEW_LIFE ");
+    const expected = layeredCoral === "off" ? { backdropglow: 1, othercoralglow: 0 } : { backdropglow: 0 };
+    await expect.poll(life, { timeout: 30_000 }).toMatchObject(expected);
     const count = (await life())!.othercoralglow;
     if (layeredCoral === "on") expect(count).toBeGreaterThan(0);
     else expect(count).toBe(0);

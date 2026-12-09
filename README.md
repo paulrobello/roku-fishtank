@@ -511,7 +511,8 @@ Turning Lionfish On in Low swaps one fish for a lionfish and keeps six fish tota
 and swaying corals, not the painted reef backdrop. Turning off the anemone
 also turns off clownfish hosting; it does not affect the other critters.
 Glow controls night coral glow, sparkles, and flashlight fish without
-disabling the day/night tint. The fish school toggle disables both the day
+disabling the day/night tint. With Layered coral off, Glow lights the coral
+painted into the backdrop in every detail. The fish school toggle disables both the day
 school and the flashlight fish. Caustics controls the moving light patterns
 on the sand; God rays controls both daytime and moonlit shafts. On Low, set
 Glow to On for sparkles and glow on the painted coral behind the fish.
