@@ -462,8 +462,9 @@ function nightBuildGlow(block as object, freeze as float, backdropOnly as boolea
             poster.height = Int(item.height * item.scale)
             poster.translation = [item.x, item.y]
             poster.opacity = 0
-            period = prngRange(m.state.rng, nightNum(block.periodMin, 5.0), nightNum(block.periodMax, 9.0))
-            phase = prngRange(m.state.rng, 0, 360)
+            breathe = nightGlowBreathe(block, item.id, m.state.rng)
+            period = breathe.period
+            phase = breathe.phase
             if freeze > 0 then
                 poster.opacity = nightBreathAt(lo, hi, phase, freeze, period)
             else
