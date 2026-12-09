@@ -17,6 +17,19 @@ PROPOSAL = ROOT / "docs" / "art" / "placement-proposal.json"
 NIGHT = ROOT / "config" / "night.json"
 
 
+def runtime_uri(rel: str) -> str:
+    """The 0.2.93 beta re-encoded the runtime image set to .webp outside these tools;
+    the config follows the runtime file that is actually on disk (new glow art ships
+    as .png)."""
+    source = ROOT / rel
+    if source.exists():
+        return "pkg:/" + rel
+    webp = source.with_suffix(".webp")
+    if webp.exists():
+        return "pkg:/" + webp.relative_to(ROOT).as_posix()
+    raise SystemExit(f"night_config: no runtime file for {rel}")
+
+
 def glow_items(proposal: dict[str, Any]) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for key, v in proposal.items():
@@ -25,7 +38,7 @@ def glow_items(proposal: dict[str, Any]) -> list[dict[str, Any]]:
         items.append(
             {
                 "id": key,
-                "uri": "pkg:/" + v["file"],
+                "uri": runtime_uri(v["file"]),
                 "layer": v["layer"],
                 "over": v["over"],
                 "x": v["x"],

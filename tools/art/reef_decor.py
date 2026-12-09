@@ -286,15 +286,23 @@ def hsv_to_rgb(h: Float, s: float, v: float) -> Float:
     return np.dstack([r, g, b]).astype(np.float32)
 
 
-def glow_mask(arr: Float) -> Float:
+def glow_mask(
+    arr: Float,
+    sat_lo: float = 0.45,
+    sat_hi: float = 0.70,
+    val_lo: float = 0.55,
+    val_hi: float = 0.85,
+    blur: float = 1.5,
+) -> Float:
     """Bright, saturated coral tissue -> fluorescent colour at full value, half resolution.
 
-    Water blues (hue 0.53-0.66) are excluded so open water and haze never glow.
+    Water blues (hue 0.53-0.66) are excluded so open water and haze never glow. The
+    gentler ranges catch the muted painted coral; see tools/art/backdrop_glow.py.
     """
     rgb_img = to_image(arr).convert("RGB")
     hsv = np.asarray(rgb_img.convert("HSV"), dtype=np.float32) / 255.0
-    sat = ramp(hsv[..., 1], 0.45, 0.70)
-    val = ramp(hsv[..., 2], 0.55, 0.85)
+    sat = ramp(hsv[..., 1], sat_lo, sat_hi)
+    val = ramp(hsv[..., 2], val_lo, val_hi)
     hue = hsv[..., 0]
     not_water = 1.0 - ramp(hue, 0.51, 0.53) * (1.0 - ramp(hue, 0.66, 0.68))
     g = arr[..., 3] * sat * val * not_water
@@ -302,7 +310,7 @@ def glow_mask(arr: Float) -> Float:
     out = np.dstack([col, g]).astype(np.float32)
     h, w = arr.shape[:2]
     half = scale(out, (max(1, (w + 1) // 2), max(1, (h + 1) // 2)))
-    return to_float(to_image(half).filter(ImageFilter.GaussianBlur(1.5)))
+    return to_float(to_image(half).filter(ImageFilter.GaussianBlur(blur)))
 
 
 def glow_chunks(key: str, m: Float, width: int, x: int, y: int, layer: str, over: str) -> None:

@@ -72,7 +72,7 @@ sub nightStart(args as object)
     end if
     ' An explicit setting can opt Low into glow without lifting its other limits.
     ' Without the layered coral there are no cut-tile corals to light, so glow falls
-    ' back to the one painted into the backdrop (the path Low already uses).
+    ' back to the coral painted into the backdrop (the path Low already uses).
     if args.glow = true or (args.minimal <> true and args.glow <> false) then
         m.glowMasters = nightBuildGlow(cfg.glow, m.freezeT, args.minimal = true or args.layeredCoral = false)
         m.sparkleMaster = nightBuildSparkles(cfg.sparkles, m.freezeT)

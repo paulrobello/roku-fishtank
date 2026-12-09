@@ -359,8 +359,8 @@ sub previewCountDetail(node as object, counts as object)
         if Instr(1, id, "_starfish") > 0 then counts.starfish += 1
         if kind = "Poster" then
             if Left(id, 10) = "mid_coral_" or Left(id, 12) = "front_coral_" then counts.layeredCoral += 1
-            if id = "nightglow_glow_backdrop_1" then counts.backdropglow += 1
-            if Left(id, 9) = "nightglow" and id <> "nightglow_glow_backdrop_1" then counts.othercoralglow += 1
+            if Left(id, 23) = "nightglow_glow_backdrop" then counts.backdropglow += 1
+            if Left(id, 9) = "nightglow" and Left(id, 23) <> "nightglow_glow_backdrop" then counts.othercoralglow += 1
             if Left(id, 16) = "nightdayshaftray" then counts.dayrays += 1
             if Left(id, 17) = "nightmoonshaftray" then counts.moonrays += 1
         end if

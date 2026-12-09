@@ -1214,5 +1214,115 @@
     "x": 1300,
     "y": 866,
     "card": "P4.6"
+  },
+  "glow_backdropsoft_0": {
+    "file": "images/night/glow_backdropsoft_0.png",
+    "width": 81,
+    "height": 379,
+    "layer": "waterGradient",
+    "x": -283,
+    "y": 278,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_1": {
+    "file": "images/night/glow_backdropsoft_1.png",
+    "width": 96,
+    "height": 307,
+    "layer": "waterGradient",
+    "x": -121,
+    "y": 298,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_2": {
+    "file": "images/night/glow_backdropsoft_2.png",
+    "width": 85,
+    "height": 200,
+    "layer": "waterGradient",
+    "x": 71,
+    "y": 486,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_3": {
+    "file": "images/night/glow_backdropsoft_3.png",
+    "width": 64,
+    "height": 118,
+    "layer": "waterGradient",
+    "x": 711,
+    "y": 602,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_4": {
+    "file": "images/night/glow_backdropsoft_4.png",
+    "width": 96,
+    "height": 165,
+    "layer": "waterGradient",
+    "x": 839,
+    "y": 604,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_5": {
+    "file": "images/night/glow_backdropsoft_5.png",
+    "width": 96,
+    "height": 159,
+    "layer": "waterGradient",
+    "x": 1031,
+    "y": 594,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_6": {
+    "file": "images/night/glow_backdropsoft_6.png",
+    "width": 90,
+    "height": 191,
+    "layer": "waterGradient",
+    "x": 1235,
+    "y": 530,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_7": {
+    "file": "images/night/glow_backdropsoft_7.png",
+    "width": 96,
+    "height": 229,
+    "layer": "waterGradient",
+    "x": 1415,
+    "y": 450,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_8": {
+    "file": "images/night/glow_backdropsoft_8.png",
+    "width": 90,
+    "height": 166,
+    "layer": "waterGradient",
+    "x": 1811,
+    "y": 560,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
+  },
+  "glow_backdropsoft_9": {
+    "file": "images/night/glow_backdropsoft_9.png",
+    "width": 96,
+    "height": 194,
+    "layer": "waterGradient",
+    "x": 1991,
+    "y": 508,
+    "scale": 2.0,
+    "over": "reefBackdrop",
+    "card": "reduced-scene-glow (2026-12-09)"
   }
 }
