@@ -4,7 +4,6 @@
         <field id="configUri" type="string" onChange="onConfigUri" />
         <field id="nightLevel" type="float" value="0.0" onChange="onNightLevel" />
         <field id="gentleMotion" type="boolean" value="false" />
-        <field id="instantTurn" type="boolean" value="false" />
     </interface>
     <script type="text/brightscript" uri="ArchSwimmer.brs" />
     <script type="text/brightscript" uri="pkg:/components/lib/prng.brs" />

@@ -20,6 +20,7 @@ function behaviorTestSuite() as object
             { name: "seed1EveryBehaviorWithin300s", fn: behaviorTest_seed1EveryBehaviorWithin300s }
             { name: "guardHoldsLongRuns", fn: behaviorTest_guardHoldsLongRuns }
             { name: "sameSeedSameTransitions", fn: behaviorTest_sameSeedSameTransitions }
+            { name: "oneWayEveryKindCruisesAndNeverTurnsInView", fn: behaviorTest_oneWayCruises }
         ]
     }
 end function
@@ -437,4 +438,42 @@ sub behaviorTest_sameSeedSameTransitions(t as object)
         if a.trans[i].tick <> b.trans[i].tick or a.trans[i].dst <> b.trans[i].dst then diffs = diffs + 1
     end for
     assertEqual(t, diffs, 0, "same seed differs")
+end sub
+
+
+' Fish turning Off: nestling, grazing, caves and weaving are not run, and no
+' species turns in view whatever its kind.
+sub behaviorTest_oneWayCruises(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    lanes = sceneCfgLanes(scene)
+    cfg = behaviorTest_cfg()
+    cfg.wanderPull = 2.0
+    cfg.oneWay = true
+    cfg.lane = sceneCfgOneWayLaneRect(scene, lanes[0])
+    beh = behaviorTest_beh()
+    beh.band = { left: 200, top: 850, right: 1720, bottom: 890 }
+    world = brainNewWorld(cfg, beh)
+    spawned = brainSpawnAll(cfg, beh, world, 21)
+    viewL = 0 - scene.drift.amplitude.x
+    viewR = scene.design.width + scene.drift.amplitude.x
+    flipsInView = 0
+    notCruise = 0
+    for each s in spawned
+        f = s.state
+        if f = invalid then
+            assertTrue(t, false, "spawned " + s.species)
+        else
+            if f.kind <> "cruise" or f.beh <> invalid then notCruise = notCruise + 1
+            facing = f.facing
+            for now = 0 to 3600
+                brainTickBehavior(f, cfg, world, now)
+                if f.facing <> facing then
+                    if f.agent.x > viewL and f.agent.x < viewR then flipsInView = flipsInView + 1
+                    facing = f.facing
+                end if
+            end for
+        end if
+    end for
+    assertEqual(t, notCruise, 0, "fish still running a reversing behavior")
+    assertEqual(t, flipsInView, 0, "a fish turned in view")
 end sub

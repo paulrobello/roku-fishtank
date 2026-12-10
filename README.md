@@ -523,9 +523,12 @@ in to schooling on Low. **Fish population: Fewer** cuts the individual fish
 budget without changing scenery, and keeps a lionfish where enabled.
 **Fish motion: Gentle** softens bursts and turns. Potato still skips optional
 life and already uses the smallest fish population, but supports Gentle.
-**Fish turning: Off** swaps a fish to its new facing at once instead of
-playing the narrow-and-flip turn animation. **Anemone** only shows while Layered
-coral is on, since it has nothing to sit against otherwise.
+**Fish turning: Off** makes every fish swim one way across the tank and
+reverse only after it has left the screen, so no fish ever flips or backs up in
+view. Behaviors that need a reversal do not run: clownfish do not nestle in the
+anemone, tangs and the angelfish do not graze, and the royal grammas stay out of
+their caves and cruise instead. Lane weaving is off too. **Anemone** only shows
+while Layered coral is on, since it has nothing to sit against otherwise.
 Changes apply at the next screensaver launch, including Roku Preview.
 
 Normal uses the former Low population and High uses the former Medium

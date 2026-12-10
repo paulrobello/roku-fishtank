@@ -134,7 +134,6 @@ function brainBuildFish(prefix as string, i as integer, species as string, ancho
     node.tailSpeed = state.speed
     node.enableGlow = m.top.enableGlow
     node.gentleMotion = m.top.gentleMotion
-    node.instantTurn = m.top.instantTurn
     node.blinkSeed = m.seed + 7919 * (i + 1)
     node.species = species
     laneStyleFish(node, anchor, m.top.fishScale, m.top.fishTint)

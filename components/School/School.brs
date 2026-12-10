@@ -114,7 +114,6 @@ function schoolBuildFish(prefix as string, i as integer, member as object) as ob
     node.swimSpeed = member.speed
     node.tailSpeed = member.speed
     node.gentleMotion = m.top.gentleMotion
-    node.instantTurn = m.top.instantTurn
     ' Members turn up to about a third of a second apart, so a reversal ripples
     ' through the school instead of every fish flipping on the same frame.
     node.turnDelay = ((i * 7) mod 9) * 0.045

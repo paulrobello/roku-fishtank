@@ -80,10 +80,12 @@ function brainPlanCruise(fish as object, cfg as object, lane as object, ellipses
     dt = cfg.tick
     points = [[agent.x, agent.y]]
     for i = 1 to steps
+        dir = steerDirOf(agent, fish.facing)
         if cfg.wanderPull <> invalid then steerWanderPull(agent, brainFacingAngle(fish.facing), cfg.wanderPull, dt)
         steerWander(agent, fish.rng, cfg.wanderJitter, cfg.wanderAccel, dt)
         steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, dt)
+        if fish.oneWay = true then steerHold(agent, dir, lane.keepL, lane.keepR, cfg.minSpeed * 0.6, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerClampSpeed(agent, cfg.minSpeed, cfg.maxSpeed)
         steerMove(agent, ellipses, dt)
         points.push([agent.x, agent.y])
@@ -100,7 +102,13 @@ function brainPlanDart(fish as object, cfg as object, lane as object, ellipses a
     dt = cfg.tick
     dartTurn = brainGentleDartTurn(cfg)
     dartSpeed = brainGentleDartSpeed(cfg)
+    dir = steerDirOf(agent, fish.facing)
     heading = brainHeading(agent, fish.facing) + prngRange(fish.rng, -dartTurn, dartTurn)
+    if fish.oneWay = true and dir * Cos(heading) < 0.35 then
+        sy = 1.0
+        if Sin(heading) < 0 then sy = -1.0
+        heading = brainAtan2(sy * 0.9367, dir * 0.35)
+    end if
     agent.vx = Cos(heading) * dartSpeed
     agent.vy = Sin(heading) * dartSpeed
     agent.wanderAngle = heading
@@ -109,6 +117,7 @@ function brainPlanDart(fish as object, cfg as object, lane as object, ellipses a
     for i = 1 to steps
         steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, dt)
+        if fish.oneWay = true then steerHold(agent, dir, lane.keepL, lane.keepR, cfg.minSpeed * 0.6, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerClampSpeed(agent, cfg.minSpeed, dartSpeed)
         steerMove(agent, ellipses, dt)
         points.push([agent.x, agent.y])
@@ -335,12 +344,13 @@ end function
 
 ' The world a population moves in. beh may be invalid (P2.3 cruise only).
 function brainNewWorld(cfg as object, beh as object) as object
-    world = { lane: cfg.lane, ellipses: steerPrepareEllipses(cfg.ellipses), caves: [], rocks: [], band: invalid, arriveTime: 0.6, arriveResponse: 6.0, weave: invalid }
+    world = { lane: cfg.lane, ellipses: steerPrepareEllipses(cfg.ellipses), caves: [], rocks: [], band: invalid, arriveTime: 0.6, arriveResponse: 6.0, weave: invalid, oneWay: cfg.oneWay = true }
     if beh <> invalid then
         world.weave = beh.weave
         world.caves = beh.caves
         world.rocks = beh.rocks
         world.band = beh.band
+        if world.oneWay and beh.band <> invalid then world.band = brainOneWayBand(beh.band, cfg.lane)
         world.arriveTime = beh.arriveTime
         world.arriveResponse = beh.arriveResponse
     end if
@@ -403,6 +413,7 @@ function brainNewBehaviorFish(cfg as object, beh as object, world as object, spe
     if fish = invalid then return invalid
     fish.species = species
     fish.kind = kind
+    if world.oneWay then return brainOneWayFish(fish, cfg, beh, kind, lane)
     fish.beh = invalid
     if beh.kinds.doesExist(kind) then fish.beh = beh.kinds[kind]
     fish.mode = "spawn"
@@ -430,6 +441,30 @@ function brainNewBehaviorFish(cfg as object, beh as object, world as object, spe
         fish.points = [[a.x, a.y]]
         fish.lockFacing = cave.out
         fish.facing = cave.out
+    end if
+    return fish
+end function
+
+' The sand band with the swim extent of the lane it sits in, so a bottom fish
+' also turns around only past the screen edges. Spawns keep the band's own span.
+function brainOneWayBand(band as object, lane as object) as object
+    return { left: lane.left, right: lane.right, top: band.top, bottom: band.bottom, spawnLeft: band.left, spawnRight: band.right, keepL: lane.keepL, keepR: lane.keepR }
+end function
+
+' Fish turning Off: every fish cruises one way across its lane with its own
+' species' pace (lionfish drifts, mandarin crawls the sand band) and reverses
+' only past the screen edges. Nestling, grazing, cave hiding and lane weaving
+' all reverse a fish in view, so none of them runs.
+function brainOneWayFish(fish as object, cfg as object, beh as object, kind as string, lane as object) as object
+    fish.oneWay = true
+    fish.kind = "cruise"
+    fish.beh = invalid
+    fish.lane = lane
+    fish.motion = cfg
+    if kind = "hover" then
+        fish.motion = brainMerge(cfg, beh.kinds.hover.drift)
+    else if kind = "bottom" then
+        fish.motion = brainMerge(cfg, { minSpeed: 12, maxSpeed: 30, dartChance: 0, laneBand: 10 })
     end if
     return fish
 end function
@@ -493,6 +528,7 @@ function brainForecastMatches(fish as object, forecast as dynamic, now as intege
 end function
 
 function brainTickBehavior(fish as object, cfg as object, world as object, now as integer) as string
+    if fish.oneWay = true then return brainTickFish(fish, fish.motion, fish.lane, world.ellipses, now)
     if fish.host <> invalid then return hostTick(fish, cfg, world, now)
 
     if fish.wv <> invalid then

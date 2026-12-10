@@ -136,6 +136,48 @@ sub steerLaneKeep(agent as object, lane as object, band as float, accel as float
     end if
 end sub
 
+' Sign of the way an agent is heading, taken before a step's forces so a push
+' this step cannot change it: its horizontal velocity, else `facing`.
+function steerDirOf(agent as object, facing as integer) as integer
+    if agent.vx > 0 then return 1
+    if agent.vx < 0 then return -1
+    if facing < 0 then return -1
+    return 1
+end function
+
+' One-way swimming (Fish turning Off). While the agent is between keepL and keepR,
+' the strip the camera can show plus the fish's own body, it may not reverse:
+' vx keeps the sign `dir` at no less than minVx, and an ellipse ahead is slipped
+' over or under (vy nudged away from its centre) instead of backed away from.
+' Outside the strip nothing is held, so the lane edge turns the fish where no
+' viewer can see it. vy is capped at 1.5 x |vx| so a held fish never swims on end.
+sub steerHold(agent as object, dir as integer, keepL as float, keepR as float, minVx as float, ellipses as object, margin as float, accel as float, dt as float)
+    if agent.x <= keepL or agent.x >= keepR then return
+    ' An ellipse ahead is met earlier and harder than the soft avoidance does for a
+    ' free fish: the fish eases toward minVx and slips over or under it, because
+    ' sliding along its face would carry the fish backward.
+    outer = 1 + margin * 2.5
+    for each e in ellipses
+        if (e.cx - agent.x) * dir > 0 then
+            d = Sqr(steerEllipseNorm2(e, agent.x, agent.y))
+            if d < outer then
+                w = (outer - d) / (margin * 2.5)
+                if w > 1 then w = 1
+                side = 1
+                if agent.y < e.cy then side = -1
+                agent.vy = agent.vy + side * accel * 3.0 * w * dt
+                k = w * dt * 4.0
+                if k > 1 then k = 1
+                agent.vx = agent.vx + (dir * minVx - agent.vx) * k
+            end if
+        end if
+    end for
+    if agent.vx * dir < minVx then agent.vx = dir * minVx
+    limit = Abs(agent.vx) * 1.5
+    if agent.vy > limit then agent.vy = limit
+    if agent.vy < -limit then agent.vy = -limit
+end sub
+
 ' Scales the velocity so its magnitude is within [minSpeed, maxSpeed],
 ' keeping its direction. A zero velocity stays zero.
 sub steerClampSpeed(agent as object, minSpeed as float, maxSpeed as float)

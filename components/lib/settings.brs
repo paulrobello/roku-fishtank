@@ -11,7 +11,7 @@
 '   Tank Life options: auto | on | off (default auto); Fish School also has small.
 '   fishPopulation auto | fewer    (default auto)
 '   fishMotion     auto | gentle   (default auto)
-'   fishTurning    on | off        (default on; off flips fish without the turn animation)
+'   fishTurning    on | off        (default on; off keeps every fish swimming one way while on screen, see steer.brs steerHold)
 ' A missing or unrecognised stored value reads as the default.
 '
 ' A store is any object with read(key) as string, write(key, value) and flush().
@@ -78,7 +78,7 @@ function settingsTankLifePlan(detail as string, values as object) as object
     plan.smallSchool = plan.fishSchool and values.fishSchool = "small"
     plan.fewerFish = settingsTankLifeAvailable(detail, "fishPopulation") and values.fishPopulation = "fewer"
     plan.gentleMotion = values.fishMotion = "gentle"
-    plan.instantTurns = values.fishTurning = "off"
+    plan.oneWayFish = values.fishTurning = "off"
     return plan
 end function
 

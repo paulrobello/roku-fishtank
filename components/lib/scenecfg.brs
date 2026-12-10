@@ -472,6 +472,24 @@ function sceneCfgLaneRect(lane as object) as object
     return r
 end function
 
+' Lane rect for one-way fish (Fish turning Off). keepL and keepR bound the strip
+' a viewer can ever see in any lane: the design width plus the full camera drift
+' (the front layers use nearly all of it) plus a body half-width and the distance
+' a fish covers before a reversal reaches its drawn facing. The swim extent reaches
+' turnRoom past each, so the reversal itself also happens out of view.
+function sceneCfgOneWayLaneRect(cfg as object, lane as object) as object
+    keepL = - (cfg.drift.amplitude.x + 340.0)
+    keepR = cfg.design.width + cfg.drift.amplitude.x + 340.0
+    turnRoom = 260.0
+    spawnLeft = lane.left
+    spawnRight = lane.right
+    if lane.spawnLeft <> invalid then
+        spawnLeft = lane.spawnLeft
+        spawnRight = lane.spawnRight
+    end if
+    return { left: keepL - turnRoom, top: lane.top, right: keepR + turnRoom, bottom: lane.bottom, spawnLeft: spawnLeft, spawnRight: spawnRight, keepL: keepL, keepR: keepR }
+end function
+
 function sceneCfgOffscreenPx(cfg as object) as float
     pop = cfg.population
     if sceneCfgIsObject(pop) and sceneCfgIsNumber(pop.offscreenPx) and pop.offscreenPx > 0 then return pop.offscreenPx

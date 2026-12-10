@@ -377,7 +377,6 @@ sub reefTankAddArch()
     arch = m.top.createChild("ArchSwimmer")
     arch.id = "archSwimmer"
     arch.gentleMotion = m.tankLife.gentleMotion
-    arch.instantTurn = m.tankLife.instantTurns
     arch.configUri = "pkg:/config/arch.json"
 end sub
 
@@ -429,14 +428,14 @@ sub reefTankBuildFish(name as string)
         brain.fishScale = lane.scale
         brain.fishTint = lane.tint
         brain.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses }
+        if m.tankLife.oneWayFish then brain.configOverride = { lane: sceneCfgOneWayLaneRect(cfg, lane), ellipses: pop.ellipses, oneWay: true }
         behOver = { population: entry.groups, caves: pop.caves, rocks: pop.rocks, band: pop.band }
         weave = sceneCfgWeavePlan(cfg, lane.id)
         if weave <> invalid and not m.minimal then behOver.weave = weave
         brain.behaviorOverride = behOver
-        brain.enableHosting = m.tankLife.anemone
+        brain.enableHosting = m.tankLife.anemone and not m.tankLife.oneWayFish
         brain.enableGlow = m.tankLife.glow
         brain.gentleMotion = m.tankLife.gentleMotion
-        brain.instantTurn = m.tankLife.instantTurns
         brain.behaviorUri = pop.behaviorUri
         brain.configUri = pop.brainUri
         m.tankNodes.push(brain)
@@ -455,8 +454,8 @@ sub reefTankBuildFish(name as string)
         school.fishScale = lane.scale
         school.fishTint = lane.tint
         school.gentleMotion = m.tankLife.gentleMotion
-        school.instantTurn = m.tankLife.instantTurns
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.school.count }
+        if m.tankLife.oneWayFish then school.configOverride = { lane: sceneCfgOneWayLaneRect(cfg, lane), ellipses: pop.ellipses, count: plan.school.count, oneWay: true }
         school.configUri = pop.schoolUri
         m.tankNodes.push(school)
         schoolCount = plan.school.count
@@ -474,8 +473,8 @@ sub reefTankBuildFish(name as string)
         school.fishScale = lane.scale
         school.fishTint = lane.tint
         school.gentleMotion = m.tankLife.gentleMotion
-        school.instantTurn = m.tankLife.instantTurns
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.nightSchool.count }
+        if m.tankLife.oneWayFish then school.configOverride = { lane: sceneCfgOneWayLaneRect(cfg, lane), ellipses: pop.ellipses, count: plan.nightSchool.count, oneWay: true }
         school.configUri = pop.nightSchoolUri
         m.tankNodes.push(school)
         nightCount = plan.nightSchool.count

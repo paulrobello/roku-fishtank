@@ -93,6 +93,9 @@ function schoolNew(cfg as object, seed as integer, lane as object, ellipses as o
         segStart: 0
         segSteps: 0
         holds: 0
+        oneWay: cfg.oneWay = true
+        keepL: lane.keepL
+        keepR: lane.keepR
         probe: { x: 0.0, y: 0.0, vx: 0.0, vy: 0.0, wanderAngle: 0.0 }
         sx: schoolZeros(n)
         sy: schoolZeros(n)
@@ -196,12 +199,14 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
         leaderJitter = leaderJitter * 0.55
         leaderAccel = leaderAccel * 0.65
     end if
+    leaderDir = steerDirOf(leader, 1)
     steerWander(leader, school.rng, leaderJitter, leaderAccel, dt)
     dx = cx - leader.x
     dy = cy - leader.y
     if dx * dx + dy * dy > cfg.leaderLeash * cfg.leaderLeash then schoolPull(leader, cx, cy, cfg.leaderLeashAccel, cfg.leaderLeash, dt)
     steerAvoidEllipses(leader, school.leaderEllipses, cfg.avoidMargin, cfg.avoidAccel, dt)
     steerLaneKeep(leader, school.leaderLane, cfg.laneBand, cfg.laneAccel, dt)
+    if school.oneWay then steerHold(leader, leaderDir, school.keepL, school.keepR, cfg.leaderMinSpeed * 0.6, school.leaderEllipses, cfg.avoidMargin, cfg.avoidAccel, dt)
     steerClampSpeed(leader, cfg.leaderMinSpeed, cfg.leaderMaxSpeed)
     steerMove(leader, school.leaderEllipses, dt)
 
@@ -220,6 +225,7 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
     end if
     for i = 0 to n - 1
         agent = members[i].agent
+        memberDir = steerDirOf(agent, members[i].facing)
         sepX = 0.0
         sepY = 0.0
         sumVx = 0.0
@@ -257,6 +263,7 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
         schoolPull(agent, leader.x, leader.y, followAccel, cfg.followRange, dt)
         steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, dt)
+        if school.oneWay then steerHold(agent, memberDir, school.keepL, school.keepR, cfg.minSpeed * 0.6, ellipses, cfg.avoidMargin, cfg.avoidAccel, dt)
         steerClampSpeed(agent, cfg.minSpeed, cfg.maxSpeed)
     end for
 

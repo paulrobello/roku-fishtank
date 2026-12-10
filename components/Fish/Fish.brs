@@ -306,10 +306,6 @@ sub onFacingChanged()
     if target = m.shownFacing then return
     m.shownFacing = target
     want = fishSetFor(target)
-    if m.top.instantTurn then
-        fishFlipInstantly(want)
-        return
-    end if
     m.turnAnim.control = "stop"
     m.turnSwap.control = "stop"
     m.turnSwapTo = -1
@@ -375,21 +371,6 @@ sub onFacingChanged()
     end if
     m.top.turning = true
     m.turnAnim.control = "start"
-end sub
-
-' Fish turning Off: swap to the other art at once, with the rig and both tails at rest.
-sub fishFlipInstantly(want as integer)
-    m.turnAnim.control = "stop"
-    m.turnSwap.control = "stop"
-    m.rig.scale = [1.0, 1.0]
-    m.rig.rotation = 0.0
-    m.rig.translation = [0.0, 0.0]
-    for each set in m.sets
-        set.tailDrive.scale = [1.0, 1.0]
-    end for
-    m.turnSwapTo = want
-    onTurnSwap()
-    m.top.turning = false
 end sub
 
 function fishTurnKeys() as object

@@ -20,6 +20,8 @@ function brainTestSuite() as object
             { name: "speedBucket", fn: brainTest_speedBucket }
             { name: "polylineAt", fn: brainTest_polylineAt }
             { name: "outCubic", fn: brainTest_outCubic }
+            { name: "oneWayNeverTurnsInView", fn: brainTest_oneWayNeverTurnsInView }
+            { name: "oneWayStillReversesOffScreen", fn: brainTest_oneWayReversesOffScreen }
         ]
     }
 end function
@@ -284,4 +286,70 @@ sub brainTest_shippedDartChance(t as object)
     assertNear(t, cfg.dartChance, 0.004 / 4, 0.000001, "75 percent lower per-tick dart odds")
     assertEqual(t, cfg.dartSpeed, 269, "dart speed is not changed")
     assertEqual(t, cfg.dartSteps, 4, "dart length is not changed")
+end sub
+
+
+' Fish turning Off. The lane is the one ReefTank builds for the front lane; a fish
+' is "in view" while any camera drift position can show it.
+function brainTest_oneWayCfg() as object
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    lanes = sceneCfgLanes(scene)
+    cfg = brainTest_cfg()
+    cfg.wanderPull = 2.0
+    cfg.dartChance = 0.01
+    cfg.lane = sceneCfgOneWayLaneRect(scene, lanes[lanes.count() - 1])
+    cfg.oneWay = true
+    cfg.view = { left: 0 - scene.drift.amplitude.x, right: scene.design.width + scene.drift.amplitude.x }
+    return cfg
+end function
+
+' Runs one-way fish for `ticks` and returns { inView, offView, stuck, backward }:
+' facing flips seen while the fish is inside the view strip or outside it, fish that
+' covered under 200 px in the whole run, and in-view segments that net-travelled
+' more than 12 px against the fish's facing.
+function brainTest_oneWayRun(cfg as object, seeds as integer, ticks as integer) as object
+    ellipses = brainTest_ellipses()
+    out = { inView: 0, offView: 0, stuck: 0, backward: 0 }
+    for seed = 1 to seeds
+        fish = brainNewFish(cfg, seed, cfg.lane, ellipses)
+        fish.oneWay = true
+        facing = fish.facing
+        minX = fish.agent.x
+        maxX = minX
+        for now = 0 to ticks - 1
+            kind = brainTickFish(fish, cfg, cfg.lane, ellipses, now)
+            x = fish.agent.x
+            if x < minX then minX = x
+            if x > maxX then maxX = x
+            if kind <> "" then
+                f = fish.points
+                dx = f[f.count() - 1][0] - f[0][0]
+                inView = f[0][0] > cfg.view.left and f[0][0] < cfg.view.right and f[f.count() - 1][0] > cfg.view.left and f[f.count() - 1][0] < cfg.view.right
+                if inView and dx * facing < -12 then out.backward = out.backward + 1
+            end if
+            if fish.facing <> facing then
+                if x > cfg.view.left and x < cfg.view.right then
+                    out.inView = out.inView + 1
+                else
+                    out.offView = out.offView + 1
+                end if
+                facing = fish.facing
+            end if
+        end for
+        if maxX - minX < 200 then out.stuck = out.stuck + 1
+    end for
+    return out
+end function
+
+sub brainTest_oneWayNeverTurnsInView(t as object)
+    r = brainTest_oneWayRun(brainTest_oneWayCfg(), 20, 4800)
+    print "  one-way fish: flips in view " + r.inView.toStr() + ", off screen " + r.offView.toStr() + ", stuck " + r.stuck.toStr() + ", backward segments " + r.backward.toStr()
+    assertEqual(t, r.inView, 0, "a one-way fish turned where it can be seen")
+    assertEqual(t, r.backward, 0, "a one-way fish swam backward in view")
+    assertEqual(t, r.stuck, 0, "a one-way fish stopped making progress")
+end sub
+
+sub brainTest_oneWayReversesOffScreen(t as object)
+    r = brainTest_oneWayRun(brainTest_oneWayCfg(), 20, 4800)
+    assertTrue(t, r.offView > 0, "fish never reverse, so they would leave the lane")
 end sub

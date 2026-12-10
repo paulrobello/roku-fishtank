@@ -12,6 +12,7 @@ function schoolTestSuite() as object
             { name: "schoolWheels", fn: schoolTest_schoolWheels }
             { name: "sameSeedSamePaths", fn: schoolTest_sameSeedSamePaths }
             { name: "polylineAt", fn: schoolTest_polylineAt }
+            { name: "oneWaySchoolNeverTurnsInView", fn: schoolTest_oneWayNeverTurnsInView }
         ]
     }
 end function
@@ -233,4 +234,43 @@ sub schoolTest_polylineAt(t as object)
     assertEqual(t, schoolFacing(1, -10, 6), -1, "facing flips past deadband")
     assertEqual(t, schoolFacing(1, -5, 6), 1, "facing keeps inside deadband")
     assertEqual(t, schoolBucket(53, 15), 60, "speed bucket")
+end sub
+
+
+' Fish turning Off: no member's facing changes while the member is inside the
+' strip the camera can show, and the school stays grouped and clear.
+sub schoolTest_oneWayNeverTurnsInView(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    lanes = sceneCfgLanes(scene)
+    lane = sceneCfgOneWayLaneRect(scene, lanes[lanes.count() - 1])
+    cfg = schoolTest_cfg()
+    cfg.wanderPull = 2.0
+    cfg.oneWay = true
+    ellipses = schoolTest_ellipses()
+    viewL = 0 - scene.drift.amplitude.x
+    viewR = scene.design.width + scene.drift.amplitude.x
+    inView = 0
+    offView = 0
+    inside = 0
+    for each seed in [1, 3, 7, 11]
+        school = schoolNew(cfg, seed, lane, ellipses)
+        facings = []
+        for each mb in school.members
+            facings.push(mb.facing)
+        end for
+        for now = 0 to 3000
+            schoolTick(school, cfg, lane, ellipses, now)
+            for i = 0 to school.members.count() - 1
+                mb = school.members[i]
+                if mb.facing <> facings[i] then
+                    if mb.agent.x > viewL and mb.agent.x < viewR then inView = inView + 1 else offView = offView + 1
+                    facings[i] = mb.facing
+                end if
+                if schoolTest_inside(ellipses, mb.agent.x, mb.agent.y) then inside = inside + 1
+            end for
+        end for
+    end for
+    print "  one-way school: flips in view " + inView.toStr() + ", off screen " + offView.toStr()
+    assertEqual(t, inView, 0, "a school member turned where it can be seen")
+    assertEqual(t, inside, 0, "members inside an ellipse")
 end sub
