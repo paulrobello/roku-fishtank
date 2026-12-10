@@ -102,8 +102,13 @@ function reefDetailSeaweed(name as string, stalk as object) as boolean
 end function
 
 ' In Low, pull moving layers closer together so the painted reef visibly pans
-' with its inhabitants. Keep intentional zero-parallax layers fixed.
-function reefDetailParallax(name as string, parallax as float) as float
-    if name <> "low" or parallax <= 0 then return parallax
-    return 0.6 + 0.4 * parallax
+' with its inhabitants. With Layered coral off the plants have no coral in front
+' of their bases, so any slide against the painted backdrop reads as floating:
+' compress harder, bounded by the backdrop's 313 px art margin (0.9 + 0.1 x 0.5
+' pans it 304 px at full camera range). Keep intentional zero-parallax layers fixed.
+function reefDetailParallax(name as string, parallax as float, layered = true as boolean) as float
+    if parallax <= 0 then return parallax
+    if name = "low" then return 0.6 + 0.4 * parallax
+    if name <> "potato" and layered = false then return 0.9 + 0.1 * parallax
+    return parallax
 end function

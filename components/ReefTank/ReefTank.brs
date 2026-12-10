@@ -501,7 +501,7 @@ sub reefTankBuildDrift()
             interp = anim.createChild("Vector2DFieldInterpolator")
             interp.fieldToInterp = [layer.id + ".translation"]
             interp.key = keys
-            interp.keyValue = sceneCfgDriftValues(drift, reefDetailParallax(m.startDensity, layer.parallax))
+            interp.keyValue = sceneCfgDriftValues(drift, reefDetailParallax(m.startDensity, layer.parallax, m.tankLife.layeredCoral))
         end if
     end for
     m.driftAnim = anim
