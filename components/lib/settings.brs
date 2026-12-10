@@ -11,6 +11,7 @@
 '   Tank Life options: auto | on | off (default auto); Fish School also has small.
 '   fishPopulation auto | fewer    (default auto)
 '   fishMotion     auto | gentle   (default auto)
+'   fishTurning    on | off        (default on; off flips fish without the turn animation)
 ' A missing or unrecognised stored value reads as the default.
 '
 ' A store is any object with read(key) as string, write(key, value) and flush().
@@ -18,7 +19,7 @@
 ' is an assocarray-backed store for tests.
 
 function settingsDefaults() as object
-    defaults = { nightMode: "auto", density: "normal", drift: "on", driftSpeed: "medium", digitalClock: "off", clockShimmer: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto" }
+    defaults = { nightMode: "auto", density: "normal", drift: "on", driftSpeed: "medium", digitalClock: "off", clockShimmer: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto", fishTurning: "on" }
     for each key in settingsTankLifeKeys()
         defaults[key] = "auto"
     end for
@@ -37,6 +38,7 @@ function settingsOptions() as object
         clockFormat: ["device", "12h", "24h"]
         fishPopulation: ["auto", "fewer"]
         fishMotion: ["auto", "gentle"]
+        fishTurning: ["on", "off"]
     }
     for each key in settingsTankLifeKeys()
         options[key] = ["auto", "on", "off"]
@@ -46,7 +48,7 @@ function settingsOptions() as object
 end function
 
 function settingsKeys() as object
-    keys = ["nightMode", "density", "drift", "driftSpeed", "digitalClock", "clockFormat", "clockShimmer", "fishPopulation", "fishMotion"]
+    keys = ["nightMode", "density", "drift", "driftSpeed", "digitalClock", "clockFormat", "clockShimmer", "fishPopulation", "fishMotion", "fishTurning"]
     keys.append(settingsTankLifeKeys())
     return keys
 end function
@@ -56,7 +58,7 @@ function settingsTankLifeKeys() as object
 end function
 
 function settingsTankLifeAvailable(detail as string, key as string) as boolean
-    if key = "fishMotion" then return true
+    if key = "fishMotion" or key = "fishTurning" then return true
     if detail = "potato" then return false
     if detail = "low" and (key = "caustics" or key = "godRays") then return false
     return true
@@ -71,9 +73,12 @@ function settingsTankLifePlan(detail as string, values as object) as object
         value = values[key]
         plan[key] = available and (value = "on" or (key = "fishSchool" and value = "small") or (value <> "off" and defaultOn))
     end for
+    ' The anemone has nothing to sit against once the layered coral is off.
+    plan.anemone = plan.anemone and plan.layeredCoral
     plan.smallSchool = plan.fishSchool and values.fishSchool = "small"
     plan.fewerFish = settingsTankLifeAvailable(detail, "fishPopulation") and values.fishPopulation = "fewer"
     plan.gentleMotion = values.fishMotion = "gentle"
+    plan.instantTurns = values.fishTurning = "off"
     return plan
 end function
 

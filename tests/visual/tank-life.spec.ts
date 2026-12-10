@@ -45,7 +45,7 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   );
   await select();
   await expect.poll(async () => (await menu())?.rows).toEqual([
-    "Fish population: Auto", "Fish motion: Auto", "Fish school: Auto",
+    "Fish population: Auto", "Fish motion: Auto", "Fish turning: On", "Fish school: Auto",
     "Arch swimmer: Auto", "Lionfish: Auto", "Back to Tank Life",
   ]);
   await focus(0);
@@ -56,15 +56,18 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   await label(1, "Fish motion: Gentle");
   await downFrom(1, 2);
   await select();
-  await label(2, "Fish school: On");
+  await label(2, "Fish turning: Off");
+  await downFrom(2, 3);
   await select();
-  await label(2, "Fish school: Small");
-  await downFrom(2, 4);
+  await label(3, "Fish school: On");
   await select();
-  await label(4, "Lionfish: On");
+  await label(3, "Fish school: Small");
+  await downFrom(3, 5);
   await select();
-  await label(4, "Lionfish: Off");
-  await downFrom(4, 5);
+  await label(5, "Lionfish: On");
+  await select();
+  await label(5, "Lionfish: Off");
+  await downFrom(5, 6);
   await select();
   await label(0, "Fish");
   await focus(0);
@@ -115,9 +118,10 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   await select();
   await label(0, "Fish population: Fewer");
   await label(1, "Fish motion: Gentle");
-  await label(2, "Fish school: Small");
-  await label(4, "Lionfish: Off");
-  await downFrom(0, 5);
+  await label(2, "Fish turning: Off");
+  await label(3, "Fish school: Small");
+  await label(5, "Lionfish: Off");
+  await downFrom(0, 6);
   await select();
   await label(0, "Fish");
   await downFrom(0, 3);
@@ -217,7 +221,7 @@ for (const [option, expected] of [
   ["fishSchool", { schools: 1 }],
   ["layeredCoral", { layeredcoral: 22 }],
   ["archSwimmer", { archswimmer: 1 }],
-  ["anemone", { anemone: 1 }],
+  ["anemone", { anemone: 0 }],
   ["starfish", { starfish: 1 }],
 ] as const) {
   test(`Normal Tank Life isolates ${option || "all off"}`, async ({ page }) => {
@@ -229,6 +233,13 @@ for (const [option, expected] of [
     });
   });
 }
+
+test("The anemone is built when Layered coral is on", async ({ page }) => {
+  const flags = { ...lifeOff, anemone: "on", layeredCoral: "on" };
+  await page.goto("/?detail=normal&night=0&seed=7&freeze=1&lifeProbe=1&lifeFixture=" +
+    encodeURIComponent(JSON.stringify(flags)));
+  await expect.poll(() => probe(page, "PREVIEW_LIFE "), { timeout: 30_000 }).toMatchObject({ anemone: 1, layeredcoral: 22 });
+});
 
 for (const [detail, lionfish, expected] of [
   ["normal", "auto", { fish: 8, lionfish: 1 }],

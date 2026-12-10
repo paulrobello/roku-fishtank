@@ -9,6 +9,7 @@
         <field id="turning" type="boolean" value="false" />
         <field id="turnDelay" type="float" value="0.0" />
         <field id="gentleMotion" type="boolean" value="false" onChange="fishApplyTurnDuration" />
+        <field id="instantTurn" type="boolean" value="false" />
         <field id="enableGlow" type="boolean" value="true" />
         <field id="blinkSeed" type="integer" value="0" />
         <field id="paused" type="boolean" value="false" onChange="onPausedChanged" />

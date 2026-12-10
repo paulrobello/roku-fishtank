@@ -55,7 +55,7 @@ sub Main(args as object)
         lifeFixture = ParseJson(args.lifeFixture)
         if type(lifeFixture) = "roAssociativeArray" then
             store = CreateObject("roRegistrySection", "ReefTank")
-            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish", "lionfish", "fishPopulation", "fishMotion"]
+            for each key in ["bubbles", "seaweed", "shrimp", "crab", "glow", "caustics", "godRays", "fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish", "lionfish", "fishPopulation", "fishMotion", "fishTurning"]
                 if lifeFixture[key] <> invalid then store.write(key, lifeFixture[key])
             end for
             if lifeFixture.detailProfile <> invalid then store.write("detailProfile", lifeFixture.detailProfile)

@@ -377,6 +377,7 @@ sub reefTankAddArch()
     arch = m.top.createChild("ArchSwimmer")
     arch.id = "archSwimmer"
     arch.gentleMotion = m.tankLife.gentleMotion
+    arch.instantTurn = m.tankLife.instantTurns
     arch.configUri = "pkg:/config/arch.json"
 end sub
 
@@ -435,6 +436,7 @@ sub reefTankBuildFish(name as string)
         brain.enableHosting = m.tankLife.anemone
         brain.enableGlow = m.tankLife.glow
         brain.gentleMotion = m.tankLife.gentleMotion
+        brain.instantTurn = m.tankLife.instantTurns
         brain.behaviorUri = pop.behaviorUri
         brain.configUri = pop.brainUri
         m.tankNodes.push(brain)
@@ -453,6 +455,7 @@ sub reefTankBuildFish(name as string)
         school.fishScale = lane.scale
         school.fishTint = lane.tint
         school.gentleMotion = m.tankLife.gentleMotion
+        school.instantTurn = m.tankLife.instantTurns
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.school.count }
         school.configUri = pop.schoolUri
         m.tankNodes.push(school)
@@ -471,6 +474,7 @@ sub reefTankBuildFish(name as string)
         school.fishScale = lane.scale
         school.fishTint = lane.tint
         school.gentleMotion = m.tankLife.gentleMotion
+        school.instantTurn = m.tankLife.instantTurns
         school.configOverride = { lane: sceneCfgLaneRect(lane), ellipses: pop.ellipses, count: plan.nightSchool.count }
         school.configUri = pop.nightSchoolUri
         m.tankNodes.push(school)

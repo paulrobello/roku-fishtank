@@ -51,7 +51,7 @@ sub init()
         clockFormat: { device: tr("Device setting"), "12h": tr("12-hour"), "24h": tr("24-hour") }
     }
     m.lifeGroups = [
-        { title: tr("Fish"), keys: ["fishPopulation", "fishMotion", "fishSchool", "archSwimmer", "lionfish"] }
+        { title: tr("Fish"), keys: ["fishPopulation", "fishMotion", "fishTurning", "fishSchool", "archSwimmer", "lionfish"] }
         { title: tr("Critters"), keys: ["shrimp", "crab", "anemone", "starfish"] }
         { title: tr("Plants & coral"), keys: ["seaweed", "layeredCoral"] }
         { title: tr("Water & lighting"), keys: ["bubbles", "glow", "caustics", "godRays"] }
@@ -61,7 +61,7 @@ sub init()
         glow: tr("Glow"), caustics: tr("Caustics"), godRays: tr("God rays")
         fishSchool: tr("Fish school"), layeredCoral: tr("Layered coral"), archSwimmer: tr("Arch swimmer")
         anemone: tr("Anemone"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
-        fishPopulation: tr("Fish population"), fishMotion: tr("Fish motion")
+        fishPopulation: tr("Fish population"), fishMotion: tr("Fish motion"), fishTurning: tr("Fish turning")
     }
     m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off"), small: tr("Small"), fewer: tr("Fewer"), gentle: tr("Gentle") }
     m.store = settingsRegistryStore()

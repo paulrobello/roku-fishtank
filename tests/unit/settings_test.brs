@@ -202,9 +202,11 @@ sub settingsTest_tankLife(t as object)
     end for
     for each key in ["fishSchool", "layeredCoral", "archSwimmer", "anemone", "starfish", "lionfish"]
         values[key] = "on"
+        if key = "anemone" then values.layeredCoral = "on"
         assertEqual(t, settingsTankLifePlan("low", settingsSave(store, values))[key], true, key + " Low opt-in")
         assertEqual(t, settingsTankLifePlan("potato", settingsLoad(store))[key], false, key + " Potato allocation guard")
         values[key] = "off"
+        if key = "anemone" then values.layeredCoral = "off"
     end for
     values.bubbles = "on"
     values.seaweed = "off"
@@ -255,6 +257,16 @@ sub settingsTest_motionOptions(t as object)
         assertTrue(t, plan.fewerFish and plan.gentleMotion, "independent motion and population")
         assertTrue(t, not plan.glow, "no effect on Glow")
     end for
+    assertTrue(t, not settingsTankLifePlan("normal", values).instantTurns, "turning defaults On")
+    assertEqual(t, settingsLoad(store).fishTurning, "on", "turning default")
+    values = settingsSave(store, { fishTurning: "off" })
+    assertTrue(t, settingsTankLifePlan("normal", values).instantTurns, "turning Off persists into the plan")
+    assertTrue(t, settingsTankLifePlan("potato", values).instantTurns, "turning Off is available on Potato")
+    anemone = settingsSave(store, { anemone: "on", layeredCoral: "off" })
+    assertTrue(t, not settingsTankLifePlan("normal", anemone).anemone, "no anemone without layered coral")
+    anemone = settingsSave(store, { anemone: "on", layeredCoral: "on" })
+    assertTrue(t, settingsTankLifePlan("normal", anemone).anemone, "anemone with layered coral")
+    values = settingsSave(store, { fishSchool: "small", fishPopulation: "fewer", fishMotion: "gentle", glow: "off" })
     potato = settingsTankLifePlan("potato", values)
     assertTrue(t, not potato.fishSchool and not potato.smallSchool and not potato.fewerFish, "Potato population unchanged")
     assertTrue(t, potato.gentleMotion, "Gentle is available on Potato")

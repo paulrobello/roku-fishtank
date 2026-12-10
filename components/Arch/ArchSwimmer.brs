@@ -50,6 +50,7 @@ sub onConfigUri()
         fish.facing = facings[i]
         fish.swimSpeed = cfg.swimSpeed
         fish.gentleMotion = m.top.gentleMotion
+        fish.instantTurn = m.top.instantTurn
         fish.species = cfg.species
         laneStyleFish(fish, anchor, cfg.scale, tint)
         moves = archTranslations(track.points, anchor)
