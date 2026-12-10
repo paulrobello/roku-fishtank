@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pillow==11.3.0", "numpy==2.3.2", "imagequant==1.1.6"]
+# dependencies = ["pillow==11.3.0", "numpy==2.3.2"]
 # ///
 """Soft night-glow pass over the painted reef backdrop (the reduced scene's glow).
 
@@ -11,7 +11,7 @@ backdrop master (muted coral included, water/rock/sand excluded), cuts it into t
 column chunks as the shipped glow art, and emits each chunk twice:
 
   assets/source/runtime-masters/night/glow_backdropsoft_<j>.png  full-quality master
-  images/night/glow_backdropsoft_<j>.png                         store_art-recipe quantized PNG
+  images/night/glow_backdropsoft_<j>.webp                        runtime webp (quality WEBP_Q)
 
 then merges the glow_backdropsoft_* placements into docs/art/placement-proposal.json.
 config/night.json is regenerated from the proposal by tools/art/night_config.py.
@@ -31,7 +31,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from imagequant import quantize_pil_image
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,10 +44,12 @@ KEY = "backdropsoft"
 PREFIX = f"glow_{KEY}_"
 WIDTH = 96
 # The shipped pass keeps only the brightest clam; these ranges light the muted painted
-# coral across the strip (validated against the master: no water, rock or sand fires).
-SAT = (0.30, 0.62)
-VAL = (0.42, 0.78)
-BLUR = 2.0
+# coral across the strip. ROCK_HUE drops the purple rock band; water, sand and rock stay dark.
+SAT = (0.15, 0.42)
+VAL = (0.30, 0.55)
+BLUR = 2.5
+WEBP_Q = 50  # 14 chunks: 54 KB, inside the zip-check headroom (PNG quantize was 95 KB)
+ROCK_HUE = (0.70, 0.93)
 CARD = "reduced-scene-glow (2026-12-09)"
 
 placements: dict[str, Any] = {}
@@ -56,10 +57,10 @@ placements: dict[str, Any] = {}
 
 def main() -> int:
     back = rd.to_float(Image.open(MASTERS / "decor" / "reef_backdrop.png"))
-    m = rd.glow_mask(back, *SAT, *VAL, BLUR)
+    m = rd.glow_mask(back, *SAT, *VAL, BLUR, ROCK_HUE)
     m[m[..., 3] < 12 / 255.0] = 0
 
-    for old in (IMAGES / "night").glob(f"{PREFIX}*.png"):
+    for old in (IMAGES / "night").glob(f"{PREFIX}*"):
         old.unlink()
     for old in (MASTERS / "night").glob(f"{PREFIX}*.png"):
         old.unlink()
@@ -70,15 +71,14 @@ def main() -> int:
             continue
         kept += 1
         rel = f"night/{PREFIX}{j}.png"
+        web = f"night/{PREFIX}{j}.webp"
         img = rd.to_image(fin)
         master = MASTERS / rel
         master.parent.mkdir(parents=True, exist_ok=True)
         rd.save_png(img, master)
-        quantize_pil_image(img.convert("RGBA"), dithering_level=0.5, max_colors=128).save(
-            IMAGES / rel, optimize=True
-        )
+        img.convert("RGBA").save(IMAGES / web, "WEBP", quality=WEBP_Q, alpha_quality=WEBP_Q, method=6)
         placements[f"{PREFIX}{j}"] = {
-            "file": f"images/{rel}",
+            "file": f"images/{web}",
             "width": img.size[0],
             "height": img.size[1],
             "layer": "waterGradient",

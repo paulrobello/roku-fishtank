@@ -74,7 +74,7 @@ sub nightStart(args as object)
     ' Without the layered coral there are no cut-tile corals to light, so glow falls
     ' back to the coral painted into the backdrop (the path Low already uses).
     if args.glow = true or (args.minimal <> true and args.glow <> false) then
-        m.glowMasters = nightBuildGlow(cfg.glow, m.freezeT, args.minimal = true or args.layeredCoral = false)
+        m.glowMasters = nightBuildGlow(cfg.glow, args.minimal = true or args.layeredCoral = false)
         m.sparkleMaster = nightBuildSparkles(cfg.sparkles, m.freezeT)
     end if
 
@@ -425,11 +425,10 @@ end function
 ' the placement-proposal positions (copied into night.json by tools/art/night_config.py).
 ' Only the groups listed in glow.groups are built (front clumps by default, for
 ' fill rate; see docs/art/placement-proposal.md).
-function nightBuildGlow(block as object, freeze as float, backdropOnly as boolean) as object
+function nightBuildGlow(block as object, backdropOnly as boolean) as object
     masters = []
     if not sceneCfgIsObject(block) then return masters
-    lo = nightNum(block.opacityMin, 0.55)
-    hi = nightNum(block.opacityMax, 0.85)
+    opacity = nightNum(block.opacity, 0.7)
     groups = invalid
     if backdropOnly then groups = ["reefBackdrop"]
     items = nightGlowItems(block, groups)
@@ -461,25 +460,7 @@ function nightBuildGlow(block as object, freeze as float, backdropOnly as boolea
             poster.width = Int(item.width * item.scale)
             poster.height = Int(item.height * item.scale)
             poster.translation = [item.x, item.y]
-            poster.opacity = 0
-            breathe = nightGlowBreathe(block, item.id, m.state.rng)
-            period = breathe.period
-            phase = breathe.phase
-            if freeze > 0 then
-                poster.opacity = nightBreathAt(lo, hi, phase, freeze, period)
-            else
-                anim = master.createChild("Animation")
-                anim.id = "nightGlowBreathe" + i.toStr()
-                anim.repeat = true
-                anim.easeFunction = "linear"
-                anim.duration = period
-                fade = anim.createChild("FloatFieldInterpolator")
-                fade.fieldToInterp = [poster.id + ".opacity"]
-                keys = nightBreathKeys(lo, hi, phase, 9)
-                fade.key = keys.keys
-                fade.keyValue = keys.values
-                anim.control = "start"
-            end if
+            poster.opacity = opacity
         end if
     end for
     print "NIGHT glow posters="; built; " of "; block.items.count()

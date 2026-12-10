@@ -293,11 +293,13 @@ def glow_mask(
     val_lo: float = 0.55,
     val_hi: float = 0.85,
     blur: float = 1.5,
+    rock_hue: tuple[float, float] | None = None,
 ) -> Float:
     """Bright, saturated coral tissue -> fluorescent colour at full value, half resolution.
 
     Water blues (hue 0.53-0.66) are excluded so open water and haze never glow. The
-    gentler ranges catch the muted painted coral; see tools/art/backdrop_glow.py.
+    gentler ranges catch the muted painted coral; rock_hue (lo, hi) also excludes the
+    purple rock band that those ranges would otherwise light. See tools/art/backdrop_glow.py.
     """
     rgb_img = to_image(arr).convert("RGB")
     hsv = np.asarray(rgb_img.convert("HSV"), dtype=np.float32) / 255.0
@@ -306,6 +308,8 @@ def glow_mask(
     hue = hsv[..., 0]
     not_water = 1.0 - ramp(hue, 0.51, 0.53) * (1.0 - ramp(hue, 0.66, 0.68))
     g = arr[..., 3] * sat * val * not_water
+    if rock_hue is not None:
+        g = g * (1.0 - ramp(hue, rock_hue[0] - 0.02, rock_hue[0]) * (1.0 - ramp(hue, rock_hue[1], rock_hue[1] + 0.02)))
     col = hsv_to_rgb(hue, 0.70, 1.0)
     out = np.dstack([col, g]).astype(np.float32)
     h, w = arr.shape[:2]

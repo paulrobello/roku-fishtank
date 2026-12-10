@@ -162,7 +162,7 @@ test("Low Glow On lights only painted coral behind the fish", async ({ page }) =
     encodeURIComponent(JSON.stringify({ glow: "on" })));
   const life = () => probe<{ emission: number }>(page, "PREVIEW_LIFE ");
   await expect.poll(async () => (await life())?.emission ?? 0, { timeout: 30_000 }).toBeGreaterThan(0);
-  await expect.poll(life).toMatchObject({ backdropglow: 11, othercoralglow: 0, schools: 0, layeredcoral: 0, caustics: 0, dayrays: 0, moonrays: 0 });
+  await expect.poll(life).toMatchObject({ backdropglow: 15, othercoralglow: 0, schools: 0, layeredcoral: 0, caustics: 0, dayrays: 0, moonrays: 0 });
 });
 
 test("The crown covers animated tentacle roots and the complete anemone draws in front of passing fish", async ({ page }) => {
@@ -182,7 +182,7 @@ test("Normal glow lights the layered coral, or the painted reef without it", asy
     await page.goto("/?detail=normal&night=1&seed=7&freeze=1&lifeProbe=1&lifeFixture=" +
       encodeURIComponent(JSON.stringify({ glow: "on", layeredCoral })));
     const life = () => probe<{ backdropglow: number; othercoralglow: number }>(page, "PREVIEW_LIFE ");
-    const expected = layeredCoral === "off" ? { backdropglow: 11, othercoralglow: 0 } : { backdropglow: 0 };
+    const expected = layeredCoral === "off" ? { backdropglow: 15, othercoralglow: 0 } : { backdropglow: 0 };
     await expect.poll(life, { timeout: 30_000 }).toMatchObject(expected);
     const count = (await life())!.othercoralglow;
     if (layeredCoral === "on") expect(count).toBeGreaterThan(0);

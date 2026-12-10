@@ -169,21 +169,6 @@ function nightWaveKeys(cycles as object, phaseDeg as float, keysPerCycle as inte
     return { keys: keys, values: values }
 end function
 
-' The breathe { period, phase } for one glow item. Items whose id starts with
-' glow_backdropsoft tile one continuous bloom, so they share block.softBreathe:
-' independent phases would step the opacity across each chunk cut. Every other
-' item draws its own period and phase from rng.
-function nightGlowBreathe(block as object, id as string, rng as object) as object
-    soft = block.softBreathe
-    if Left(id, 17) = "glow_backdropsoft" and sceneCfgIsObject(soft) then
-        return { period: nightNum(soft.period, nightNum(block.periodMin, 5.0)), phase: nightNum(soft.phase, 0.0) }
-    end if
-    return {
-        period: prngRange(rng, nightNum(block.periodMin, 5.0), nightNum(block.periodMax, 9.0))
-        phase: prngRange(rng, 0, 360)
-    }
-end function
-
 ' Glow items whose over sprite starts with one of groups.
 function nightGlowItems(glow as object, groups = invalid as dynamic) as object
     out = []

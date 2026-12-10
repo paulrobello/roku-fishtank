@@ -14,7 +14,6 @@ function nightTestSuite() as object
             { name: "breathKeysLoop", fn: nightTest_breathKeysLoop }
             { name: "waveKeysLoop", fn: nightTest_waveKeysLoop }
             { name: "glowItemsFilter", fn: nightTest_glowItemsFilter }
-            { name: "glowBreatheSoftUnison", fn: nightTest_glowBreatheSoftUnison }
             { name: "sparklePoolConstant", fn: nightTest_sparklePoolConstant }
         ]
     }
@@ -163,31 +162,6 @@ sub nightTest_glowItemsFilter(t as object)
     assertEqual(t, nightGlowItems(glow).count(), 4, "all groups")
     glow.groups = []
     assertEqual(t, nightGlowItems(glow).count(), 0, "none")
-end sub
-
-sub nightTest_glowBreatheSoftUnison(t as object)
-    ' Parsed JSON, as night.json is on the device: a literal AA holds boxed numbers,
-    ' which nightNum (plain Float and Integer only) would not accept.
-    block = ParseJson("{""periodMin"": 5.0, ""periodMax"": 9.0, ""softBreathe"": {""period"": 7.0, ""phase"": 210}}")
-    rng = prngNew(7)
-    a = nightGlowBreathe(block, "glow_backdropsoft_1", rng)
-    b = nightGlowBreathe(block, "glow_backdropsoft_2", rng)
-    assertNear(t, a.period, 7.0, 0.001, "soft period")
-    assertNear(t, a.phase, 210.0, 0.001, "soft phase")
-    assertEqual(t, a.period, b.period, "adjacent soft chunks share the period")
-    assertEqual(t, a.phase, b.phase, "adjacent soft chunks share the phase")
-    ' Unison also means the opacity matches at every instant, so no step at a cut.
-    for s = 0 to 20
-        assertNear(t, nightBreathAt(0.55, 0.85, a.phase, s * 0.37, a.period), nightBreathAt(0.55, 0.85, b.phase, s * 0.37, b.period), 0.0001, "opacity equal at t=" + s.toStr())
-    end for
-    ' Every other glow item keeps its own random breathing.
-    c = nightGlowBreathe(block, "glow_front_coral_a0_0_0", rng)
-    d = nightGlowBreathe(block, "glow_front_coral_a0_0_1", rng)
-    assertTrue(t, c.period >= 5.0 and c.period < 9.0, "other items draw a period in range")
-    assertTrue(t, c.phase <> d.phase, "other items keep independent phases")
-    ' Without softBreathe a soft chunk falls back to the random draw.
-    e = nightGlowBreathe(ParseJson("{""periodMin"": 5.0, ""periodMax"": 9.0}"), "glow_backdropsoft_3", rng)
-    assertTrue(t, e.period >= 5.0 and e.period < 9.0, "fallback period in range")
 end sub
 
 sub nightTest_sparklePoolConstant(t as object)
