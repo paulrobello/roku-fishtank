@@ -12,7 +12,7 @@ function weaveTestSuite() as object
             { name: "switchOnlyWhenHidden", fn: weaveTest_switchOnlyWhenHidden }
             { name: "sameSeedSameSwitches", fn: weaveTest_sameSeedSameSwitches }
             { name: "noRegionNoSwitch", fn: weaveTest_noRegionNoSwitch }
-            { name: "offscreenWidensLanesKeepsSpawn", fn: weaveTest_offscreenWidensLanesKeepsSpawn }
+            { name: "offscreenWidensLanesAndSpawn", fn: weaveTest_offscreenWidensLanesAndSpawn }
             { name: "offscreenGapsPastBothEdges", fn: weaveTest_offscreenGapsPastBothEdges }
             { name: "offscreenSpawnStaysOnScreen", fn: weaveTest_offscreenSpawnStaysOnScreen }
         ]
@@ -167,16 +167,14 @@ function weaveTest_offscreenCfg() as object
     return cfg
 end function
 
-sub weaveTest_offscreenWidensLanesKeepsSpawn(t as object)
+sub weaveTest_offscreenWidensLanesAndSpawn(t as object)
     plan = sceneCfgWeavePlan(weaveTest_offscreenCfg(), "mid")
     r = plan.lanes[1].rect
     assertNear(t, r.left, -320.0, 0.001, "160 - 480")
     assertNear(t, r.right, 2240.0, 0.001, "1760 + 480")
-    assertNear(t, r.spawnLeft, 160.0, 0.001, "spawns keep the rect")
-    assertNear(t, r.spawnRight, 1760.0, 0.001)
+    assertEqual(t, r.spawnLeft, invalid, "spawns use the whole widened lane")
     plain = sceneCfgWeavePlan(weaveTest_cfg(), "mid").lanes[1].rect
     assertNear(t, plain.left, 160.0, 0.001, "no offscreenPx, no widening")
-    assertNear(t, plain.spawnLeft, 160.0, 0.001, "spawn span is the rect itself")
 end sub
 
 sub weaveTest_offscreenGapsPastBothEdges(t as object)

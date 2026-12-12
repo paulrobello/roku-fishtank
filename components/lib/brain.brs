@@ -446,9 +446,9 @@ function brainNewBehaviorFish(cfg as object, beh as object, world as object, spe
 end function
 
 ' The sand band with the swim extent of the lane it sits in, so a bottom fish
-' also turns around only past the screen edges. Spawns keep the band's own span.
+' also turns around only past the screen edges. A bottom fish spawns anywhere in that span.
 function brainOneWayBand(band as object, lane as object) as object
-    return { left: lane.left, right: lane.right, top: band.top, bottom: band.bottom, spawnLeft: band.left, spawnRight: band.right, keepL: lane.keepL, keepR: lane.keepR }
+    return { left: lane.left, right: lane.right, top: band.top, bottom: band.bottom, keepL: lane.keepL, keepR: lane.keepR }
 end function
 
 ' Fish turning Off: every fish cruises one way across its lane with its own

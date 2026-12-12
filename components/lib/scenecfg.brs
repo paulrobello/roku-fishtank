@@ -149,10 +149,11 @@ function sceneCfgLayerIndex(cfg as object, id as string) as integer
     return -1
 end function
 
-' Lanes back to front as { id, left, top, right, bottom, spawnLeft, spawnRight, scale, tint }
+' Lanes back to front as { id, left, top, right, bottom, scale, tint }
 ' with tint parsed. population.offscreenPx widens every lane that far past both sides of its
-' rect, so fish swim off the screen edges before lane-keeping turns them; spawnLeft and
-' spawnRight keep the rect's own span, so fish still start on screen.
+' rect, so fish swim off the screen edges before lane-keeping turns them. Fish also
+' spawn anywhere in that widened span, so they enter from the sides instead of all
+' appearing on screen at once.
 function sceneCfgLanes(cfg as object) as object
     lanes = []
     roam = sceneCfgOffscreenPx(cfg)
@@ -165,8 +166,6 @@ function sceneCfgLanes(cfg as object) as object
                 top: r.top
                 right: r.right + roam
                 bottom: r.bottom
-                spawnLeft: r.left
-                spawnRight: r.right
                 scale: layer.lane.scale
                 tint: sceneCfgParseColor(layer.lane.tint)
             })
@@ -481,13 +480,7 @@ function sceneCfgOneWayLaneRect(cfg as object, lane as object) as object
     keepL = - (cfg.drift.amplitude.x + 340.0)
     keepR = cfg.design.width + cfg.drift.amplitude.x + 340.0
     turnRoom = 260.0
-    spawnLeft = lane.left
-    spawnRight = lane.right
-    if lane.spawnLeft <> invalid then
-        spawnLeft = lane.spawnLeft
-        spawnRight = lane.spawnRight
-    end if
-    return { left: keepL - turnRoom, top: lane.top, right: keepR + turnRoom, bottom: lane.bottom, spawnLeft: spawnLeft, spawnRight: spawnRight, keepL: keepL, keepR: keepR }
+    return { left: keepL - turnRoom, top: lane.top, right: keepR + turnRoom, bottom: lane.bottom, keepL: keepL, keepR: keepR }
 end function
 
 function sceneCfgOffscreenPx(cfg as object) as float

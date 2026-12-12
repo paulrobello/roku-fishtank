@@ -7,6 +7,7 @@ function brainTestSuite() as object
         name: "brain"
         tests: [
             { name: "spawnOutsideEllipsesInLane", fn: brainTest_spawnOutsideEllipsesInLane }
+            { name: "spawnsSpreadAcrossWholeLane", fn: brainTest_spawnsSpreadAcrossWholeLane }
             { name: "cruiseStepsInRange", fn: brainTest_cruiseStepsInRange }
             { name: "segmentsNeverCrossEllipses", fn: brainTest_segmentsNeverCrossEllipses }
             { name: "segmentsAreContinuous", fn: brainTest_segmentsAreContinuous }
@@ -88,6 +89,23 @@ sub brainTest_spawnOutsideEllipsesInLane(t as object)
         end if
     end for
     assertEqual(t, bad, 0, "spawns inside an ellipse or outside the lane")
+end sub
+
+sub brainTest_spawnsSpreadAcrossWholeLane(t as object)
+    cfg = brainTest_cfg()
+    lane = { left: -480, top: 220, right: 2400, bottom: 840 }
+    quarter = (lane.right - lane.left) / 4
+    bins = [0, 0, 0, 0]
+    master = prngNew(7)
+    for n = 1 to 200
+        fish = brainNewFish(cfg, brainFishSeed(master), lane, [])
+        b = Int((fish.agent.x - lane.left) / quarter)
+        if b > 3 then b = 3
+        bins[b] = bins[b] + 1
+    end for
+    for b = 0 to 3
+        assertTrue(t, bins[b] >= 25, "quarter " + b.toStr() + " holds " + bins[b].toStr() + " of 200 spawns")
+    end for
 end sub
 
 sub brainTest_cruiseStepsInRange(t as object)
