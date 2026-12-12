@@ -9,6 +9,10 @@ no release tags as of November 17, 2026. Runtime content is `config/changelog.js
 - **Unreleased**: current uncommitted location picker, motion refinements, optional
   background clock, and changelog work. No new version number or store publication
   is inferred from installation on development TVs.
+- **0.2.94 (manifest 0.2.0094), December 12**: the beta after 0.2.93. Summarised as four
+  themes: the Fish turning setting (Off keeps fish swimming one way on screen), fish
+  starting spread across the tank, plants panning with the backdrop with no anemone
+  without Layered coral, and a static night glow over every coral.
 - **0.2.2 (manifest 0.2.0002), November 16**: `c308231` changes build_version from
   0001 to 0002 and adds local solar presets/custom coordinates and date/DST refresh.
 - **0.2.1 (manifest 0.2.0001), November 4–15**: `9e625ac` changes the initial
