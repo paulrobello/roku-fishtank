@@ -15,40 +15,40 @@
     <target>%1: %2</target>
    </trans-unit>
    <trans-unit id="3">
-    <source>0.1.1 - November 4, 2026</source>
-    <target>0.1.1 - 4 nov. 2026</target>
-   </trans-unit>
-   <trans-unit id="4">
     <source>0.2.1 - November 4-15, 2026</source>
     <target>0.2.1 - 4–15 nov. 2026</target>
    </trans-unit>
-   <trans-unit id="5">
+   <trans-unit id="4">
     <source>0.2.16 - November 27, 2026</source>
     <target>0.2.16 - 27 de noviembre de 2026</target>
    </trans-unit>
-   <trans-unit id="6">
+   <trans-unit id="5">
     <source>0.2.17 - November 27, 2026</source>
     <target>0.2.17 - 27 de noviembre de 2026</target>
    </trans-unit>
-   <trans-unit id="7">
+   <trans-unit id="6">
     <source>0.2.2 - November 16, 2026</source>
     <target>0.2.2 - 16 nov. 2026</target>
    </trans-unit>
-   <trans-unit id="8">
+   <trans-unit id="7">
     <source>0.2.6 - November 24, 2026</source>
     <target>0.2.6 - 24 de noviembre de 2026</target>
    </trans-unit>
-   <trans-unit id="9">
+   <trans-unit id="8">
     <source>0.2.8 - November 24, 2026</source>
     <target>0.2.8 - 24 de noviembre de 2026</target>
    </trans-unit>
-   <trans-unit id="10">
+   <trans-unit id="9">
     <source>0.2.9 - November 24, 2026</source>
     <target>0.2.9 - 24 de noviembre de 2026</target>
    </trans-unit>
-   <trans-unit id="11">
+   <trans-unit id="10">
     <source>0.2.94 - December 12, 2026</source>
     <target>0.2.94 - 12 de diciembre de 2026</target>
+   </trans-unit>
+   <trans-unit id="11">
+    <source>0.2.95 - December 13, 2026</source>
+    <target>0.2.95 - 13 de diciembre de 2026</target>
    </trans-unit>
    <trans-unit id="12">
     <source>12-hour</source>
@@ -567,16 +567,16 @@
     <target>Los peces ahora empiezan repartidos por todo el acuario, en lugar de aparecer todos a la vez.</target>
    </trans-unit>
    <trans-unit id="141">
-    <source>Fish now swim one way on screen. The new Fish turning setting brings turn-arounds back.</source>
-    <target>Los peces ahora nadan en un solo sentido en pantalla. El nuevo ajuste Giro de los peces devuelve las vueltas.</target>
-   </trans-unit>
-   <trans-unit id="142">
     <source>Fish population</source>
     <target>Población de peces</target>
    </trans-unit>
-   <trans-unit id="143">
+   <trans-unit id="142">
     <source>Fish school</source>
     <target>Banco de peces</target>
+   </trans-unit>
+   <trans-unit id="143">
+    <source>Fish swim one way on screen by default, and clownfish rest at rocks.</source>
+    <target>Los peces nadan en un solo sentido en pantalla por defecto, y los peces payaso descansan junto a las rocas.</target>
    </trans-unit>
    <trans-unit id="144">
     <source>Fish turning</source>
@@ -719,288 +719,288 @@
     <target>Indonesia</target>
    </trans-unit>
    <trans-unit id="179">
-    <source>Initial developer screensaver prototype and Roku device feasibility checks.</source>
-    <target>Prototipo inicial del salvapantallas y comprobaciones de viabilidad en dispositivos Roku.</target>
-   </trans-unit>
-   <trans-unit id="180">
     <source>Invalid coordinates</source>
     <target>Coordenadas no válidas</target>
    </trans-unit>
-   <trans-unit id="181">
+   <trans-unit id="180">
     <source>Iran</source>
     <target>Irán</target>
    </trans-unit>
-   <trans-unit id="182">
+   <trans-unit id="181">
     <source>Iraq</source>
     <target>Irak</target>
    </trans-unit>
-   <trans-unit id="183">
+   <trans-unit id="182">
     <source>Ireland</source>
     <target>Irlanda</target>
    </trans-unit>
-   <trans-unit id="184">
+   <trans-unit id="183">
     <source>Isle of Man</source>
     <target>Isla de Man</target>
    </trans-unit>
-   <trans-unit id="185">
+   <trans-unit id="184">
     <source>Israel</source>
     <target>Israel</target>
    </trans-unit>
-   <trans-unit id="186">
+   <trans-unit id="185">
     <source>Italy</source>
     <target>Italia</target>
    </trans-unit>
-   <trans-unit id="187">
+   <trans-unit id="186">
     <source>Ivory Coast</source>
     <target>Côte d’Ivoire</target>
    </trans-unit>
-   <trans-unit id="188">
+   <trans-unit id="187">
     <source>Jamaica</source>
     <target>Jamaica</target>
    </trans-unit>
-   <trans-unit id="189">
+   <trans-unit id="188">
     <source>Japan</source>
     <target>Japón</target>
    </trans-unit>
-   <trans-unit id="190">
+   <trans-unit id="189">
     <source>Jordan</source>
     <target>Jordania</target>
    </trans-unit>
-   <trans-unit id="191">
+   <trans-unit id="190">
     <source>Kazakhstan</source>
     <target>Kazajistán</target>
    </trans-unit>
-   <trans-unit id="192">
+   <trans-unit id="191">
     <source>Kenya</source>
     <target>Kenia</target>
    </trans-unit>
-   <trans-unit id="193">
+   <trans-unit id="192">
     <source>Kermadec Islands</source>
     <target>Islas Kermadec</target>
    </trans-unit>
-   <trans-unit id="194">
+   <trans-unit id="193">
     <source>Kiribati</source>
     <target>Kiribati</target>
    </trans-unit>
-   <trans-unit id="195">
+   <trans-unit id="194">
     <source>Kosovo</source>
     <target>Kosovo</target>
    </trans-unit>
-   <trans-unit id="196">
+   <trans-unit id="195">
     <source>Kuwait</source>
     <target>Kuwait</target>
    </trans-unit>
-   <trans-unit id="197">
+   <trans-unit id="196">
     <source>Kyrgyzstan</source>
     <target>Kirguistán</target>
    </trans-unit>
-   <trans-unit id="198">
+   <trans-unit id="197">
     <source>Laos</source>
     <target>Laos</target>
    </trans-unit>
-   <trans-unit id="199">
+   <trans-unit id="198">
     <source>Largest gap: %1 ms; %2 overlapped by %3 ms</source>
     <target>Pausa más larga: %1 ms; coincidió con %2 durante %3 ms</target>
    </trans-unit>
-   <trans-unit id="200">
+   <trans-unit id="199">
     <source>Last completed report</source>
     <target>Último informe completado</target>
    </trans-unit>
-   <trans-unit id="201">
+   <trans-unit id="200">
     <source>Latest successful launch</source>
     <target>Último inicio correcto</target>
    </trans-unit>
-   <trans-unit id="202">
+   <trans-unit id="201">
     <source>Latitude, longitude</source>
     <target>Latitud, longitud</target>
    </trans-unit>
-   <trans-unit id="203">
+   <trans-unit id="202">
     <source>Latvia</source>
     <target>Letonia</target>
    </trans-unit>
-   <trans-unit id="204">
+   <trans-unit id="203">
     <source>Launch report</source>
     <target>Informe de inicio</target>
    </trans-unit>
-   <trans-unit id="205">
+   <trans-unit id="204">
     <source>Layered coral</source>
     <target>Capas de coral</target>
    </trans-unit>
-   <trans-unit id="206">
+   <trans-unit id="205">
     <source>Lebanon</source>
     <target>Líbano</target>
    </trans-unit>
-   <trans-unit id="207">
+   <trans-unit id="206">
     <source>Lesotho</source>
     <target>Lesoto</target>
    </trans-unit>
-   <trans-unit id="208">
+   <trans-unit id="207">
     <source>Liberia</source>
     <target>Liberia</target>
    </trans-unit>
-   <trans-unit id="209">
+   <trans-unit id="208">
     <source>Libya</source>
     <target>Libia</target>
    </trans-unit>
-   <trans-unit id="210">
+   <trans-unit id="209">
     <source>Liechtenstein</source>
     <target>Liechtenstein</target>
    </trans-unit>
-   <trans-unit id="211">
+   <trans-unit id="210">
     <source>Lionfish</source>
     <target>Pez león</target>
    </trans-unit>
-   <trans-unit id="212">
+   <trans-unit id="211">
     <source>Lithuania</source>
     <target>Lituania</target>
    </trans-unit>
-   <trans-unit id="213">
+   <trans-unit id="212">
     <source>Local only. Samples animation timing, not displayed FPS.</source>
     <target>Solo en este dispositivo. Mide la animación, no los FPS mostrados.</target>
    </trans-unit>
-   <trans-unit id="214">
+   <trans-unit id="213">
     <source>Local only; never shared automatically. Not a certified launch time or independent proof of the first displayed frame.</source>
     <target>Solo local; nunca se comparte automáticamente. No es un tiempo de inicio certificado ni una prueba independiente del primer fotograma mostrado.</target>
    </trans-unit>
-   <trans-unit id="215">
+   <trans-unit id="214">
     <source>Low</source>
     <target>Bajo</target>
    </trans-unit>
-   <trans-unit id="216">
+   <trans-unit id="215">
     <source>Low detail has a continuous reef backdrop and a more visible pan.</source>
     <target>El detalle Bajo usa un fondo de arrecife continuo con un desplazamiento más visible.</target>
    </trans-unit>
-   <trans-unit id="217">
+   <trans-unit id="216">
     <source>Luxembourg</source>
     <target>Luxemburgo</target>
    </trans-unit>
-   <trans-unit id="218">
+   <trans-unit id="217">
     <source>Macau S.A.R</source>
     <target>Macao</target>
    </trans-unit>
-   <trans-unit id="219">
+   <trans-unit id="218">
     <source>Madagascar</source>
     <target>Madagascar</target>
    </trans-unit>
-   <trans-unit id="220">
+   <trans-unit id="219">
     <source>Malawi</source>
     <target>Malaui</target>
    </trans-unit>
-   <trans-unit id="221">
+   <trans-unit id="220">
     <source>Malaysia</source>
     <target>Malasia</target>
    </trans-unit>
-   <trans-unit id="222">
+   <trans-unit id="221">
     <source>Maldives</source>
     <target>Maldivas</target>
    </trans-unit>
-   <trans-unit id="223">
+   <trans-unit id="222">
     <source>Mali</source>
     <target>Mali</target>
    </trans-unit>
-   <trans-unit id="224">
+   <trans-unit id="223">
     <source>Malta</source>
     <target>Malta</target>
    </trans-unit>
-   <trans-unit id="225">
+   <trans-unit id="224">
     <source>Marshall Islands</source>
     <target>Islas Marshall</target>
    </trans-unit>
-   <trans-unit id="226">
+   <trans-unit id="225">
     <source>Mauritania</source>
     <target>Mauritania</target>
    </trans-unit>
-   <trans-unit id="227">
+   <trans-unit id="226">
     <source>Mauritius</source>
     <target>Mauricio</target>
    </trans-unit>
-   <trans-unit id="228">
+   <trans-unit id="227">
     <source>Medium</source>
     <target>Medio</target>
    </trans-unit>
-   <trans-unit id="229">
+   <trans-unit id="228">
     <source>Menus and settings follow your Roku language, with offline translations.</source>
     <target>Los menús y ajustes siguen el idioma del Roku, con traducciones sin conexión.</target>
    </trans-unit>
-   <trans-unit id="230">
+   <trans-unit id="229">
     <source>Mexico</source>
     <target>México</target>
    </trans-unit>
-   <trans-unit id="231">
+   <trans-unit id="230">
     <source>Mix fish and critters. Open each category to choose what goes in your tank.</source>
     <target>Combina peces y otros animales. En cada categoría puedes elegir qué poner en el acuario.</target>
    </trans-unit>
-   <trans-unit id="232">
+   <trans-unit id="231">
     <source>Model: %1</source>
     <target>Modelo: %1</target>
    </trans-unit>
-   <trans-unit id="233">
+   <trans-unit id="232">
     <source>Moldova</source>
     <target>Moldavia</target>
    </trans-unit>
-   <trans-unit id="234">
+   <trans-unit id="233">
     <source>Monaco</source>
     <target>Mónaco</target>
    </trans-unit>
-   <trans-unit id="235">
+   <trans-unit id="234">
     <source>Mongolia</source>
     <target>Mongolia</target>
    </trans-unit>
-   <trans-unit id="236">
+   <trans-unit id="235">
     <source>Montenegro</source>
     <target>Montenegro</target>
    </trans-unit>
-   <trans-unit id="237">
+   <trans-unit id="236">
     <source>More settings</source>
     <target>Más ajustes</target>
    </trans-unit>
-   <trans-unit id="238">
+   <trans-unit id="237">
     <source>More timing</source>
     <target>Más datos de tiempo</target>
    </trans-unit>
-   <trans-unit id="239">
+   <trans-unit id="238">
     <source>Morocco</source>
     <target>Marruecos</target>
    </trans-unit>
-   <trans-unit id="240">
+   <trans-unit id="239">
     <source>Motion Report</source>
     <target>Informe de movimiento</target>
    </trans-unit>
-   <trans-unit id="241">
+   <trans-unit id="240">
     <source>Motion Report now includes detailed timing to help diagnose stutter.</source>
     <target>El informe de movimiento ahora incluye tiempos detallados para ayudar a diagnosticar los tirones.</target>
    </trans-unit>
-   <trans-unit id="242">
+   <trans-unit id="241">
     <source>Moving ripples of light on the sand.</source>
     <target>Ondas de luz en movimiento sobre la arena.</target>
    </trans-unit>
-   <trans-unit id="243">
+   <trans-unit id="242">
     <source>Mozambique</source>
     <target>Mozambique</target>
    </trans-unit>
-   <trans-unit id="244">
+   <trans-unit id="243">
     <source>Myanmar</source>
     <target>Myanmar (Birmania)</target>
    </trans-unit>
-   <trans-unit id="245">
+   <trans-unit id="244">
     <source>Namibia</source>
     <target>Namibia</target>
    </trans-unit>
-   <trans-unit id="246">
+   <trans-unit id="245">
     <source>Necw Zealand</source>
     <target>Nueva Zelanda</target>
    </trans-unit>
-   <trans-unit id="247">
+   <trans-unit id="246">
     <source>Nepal</source>
     <target>Nepal</target>
    </trans-unit>
-   <trans-unit id="248">
+   <trans-unit id="247">
     <source>Netherlands</source>
     <target>Países Bajos</target>
    </trans-unit>
-   <trans-unit id="249">
+   <trans-unit id="248">
     <source>New Caledonia</source>
     <target>Nueva Caledonia</target>
+   </trans-unit>
+   <trans-unit id="249">
+    <source>New Fish turning setting: Off keeps every fish swimming one way on screen.</source>
+    <target>Nuevo ajuste Giro de los peces: Desactivado mantiene a cada pez nadando en una sola dirección en pantalla.</target>
    </trans-unit>
    <trans-unit id="250">
     <source>New Zealand</source>

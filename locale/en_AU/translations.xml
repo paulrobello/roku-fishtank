@@ -15,40 +15,40 @@
     <target>%1: %2</target>
    </trans-unit>
    <trans-unit id="3">
-    <source>0.1.1 - November 4, 2026</source>
-    <target>0.1.1 - November 4, 2026</target>
-   </trans-unit>
-   <trans-unit id="4">
     <source>0.2.1 - November 4-15, 2026</source>
     <target>0.2.1 - November 4-15, 2026</target>
    </trans-unit>
-   <trans-unit id="5">
+   <trans-unit id="4">
     <source>0.2.16 - November 27, 2026</source>
     <target>0.2.16 - November 27, 2026</target>
    </trans-unit>
-   <trans-unit id="6">
+   <trans-unit id="5">
     <source>0.2.17 - November 27, 2026</source>
     <target>0.2.17 - November 27, 2026</target>
    </trans-unit>
-   <trans-unit id="7">
+   <trans-unit id="6">
     <source>0.2.2 - November 16, 2026</source>
     <target>0.2.2 - November 16, 2026</target>
    </trans-unit>
-   <trans-unit id="8">
+   <trans-unit id="7">
     <source>0.2.6 - November 24, 2026</source>
     <target>0.2.6 - November 24, 2026</target>
    </trans-unit>
-   <trans-unit id="9">
+   <trans-unit id="8">
     <source>0.2.8 - November 24, 2026</source>
     <target>0.2.8 - November 24, 2026</target>
    </trans-unit>
-   <trans-unit id="10">
+   <trans-unit id="9">
     <source>0.2.9 - November 24, 2026</source>
     <target>0.2.9 - November 24, 2026</target>
    </trans-unit>
-   <trans-unit id="11">
+   <trans-unit id="10">
     <source>0.2.94 - December 12, 2026</source>
     <target>0.2.94 - December 12, 2026</target>
+   </trans-unit>
+   <trans-unit id="11">
+    <source>0.2.95 - December 13, 2026</source>
+    <target>0.2.95 - December 13, 2026</target>
    </trans-unit>
    <trans-unit id="12">
     <source>12-hour</source>
@@ -567,16 +567,16 @@
     <target>Fish now start spread across the whole tank instead of all at once.</target>
    </trans-unit>
    <trans-unit id="141">
-    <source>Fish now swim one way on screen. The new Fish turning setting brings turn-arounds back.</source>
-    <target>Fish now swim one way on screen. The new Fish turning setting brings turn-arounds back.</target>
-   </trans-unit>
-   <trans-unit id="142">
     <source>Fish population</source>
     <target>Fish population</target>
    </trans-unit>
-   <trans-unit id="143">
+   <trans-unit id="142">
     <source>Fish school</source>
     <target>Fish school</target>
+   </trans-unit>
+   <trans-unit id="143">
+    <source>Fish swim one way on screen by default, and clownfish rest at rocks.</source>
+    <target>Fish swim one way on screen by default, and clownfish rest at rocks.</target>
    </trans-unit>
    <trans-unit id="144">
     <source>Fish turning</source>
@@ -719,288 +719,288 @@
     <target>Indonesia</target>
    </trans-unit>
    <trans-unit id="179">
-    <source>Initial developer screensaver prototype and Roku device feasibility checks.</source>
-    <target>Initial developer screensaver prototype and Roku device feasibility checks.</target>
-   </trans-unit>
-   <trans-unit id="180">
     <source>Invalid coordinates</source>
     <target>Invalid coordinates</target>
    </trans-unit>
-   <trans-unit id="181">
+   <trans-unit id="180">
     <source>Iran</source>
     <target>Iran</target>
    </trans-unit>
-   <trans-unit id="182">
+   <trans-unit id="181">
     <source>Iraq</source>
     <target>Iraq</target>
    </trans-unit>
-   <trans-unit id="183">
+   <trans-unit id="182">
     <source>Ireland</source>
     <target>Ireland</target>
    </trans-unit>
-   <trans-unit id="184">
+   <trans-unit id="183">
     <source>Isle of Man</source>
     <target>Isle of Man</target>
    </trans-unit>
-   <trans-unit id="185">
+   <trans-unit id="184">
     <source>Israel</source>
     <target>Israel</target>
    </trans-unit>
-   <trans-unit id="186">
+   <trans-unit id="185">
     <source>Italy</source>
     <target>Italy</target>
    </trans-unit>
-   <trans-unit id="187">
+   <trans-unit id="186">
     <source>Ivory Coast</source>
     <target>Ivory Coast</target>
    </trans-unit>
-   <trans-unit id="188">
+   <trans-unit id="187">
     <source>Jamaica</source>
     <target>Jamaica</target>
    </trans-unit>
-   <trans-unit id="189">
+   <trans-unit id="188">
     <source>Japan</source>
     <target>Japan</target>
    </trans-unit>
-   <trans-unit id="190">
+   <trans-unit id="189">
     <source>Jordan</source>
     <target>Jordan</target>
    </trans-unit>
-   <trans-unit id="191">
+   <trans-unit id="190">
     <source>Kazakhstan</source>
     <target>Kazakhstan</target>
    </trans-unit>
-   <trans-unit id="192">
+   <trans-unit id="191">
     <source>Kenya</source>
     <target>Kenya</target>
    </trans-unit>
-   <trans-unit id="193">
+   <trans-unit id="192">
     <source>Kermadec Islands</source>
     <target>Kermadec Islands</target>
    </trans-unit>
-   <trans-unit id="194">
+   <trans-unit id="193">
     <source>Kiribati</source>
     <target>Kiribati</target>
    </trans-unit>
-   <trans-unit id="195">
+   <trans-unit id="194">
     <source>Kosovo</source>
     <target>Kosovo</target>
    </trans-unit>
-   <trans-unit id="196">
+   <trans-unit id="195">
     <source>Kuwait</source>
     <target>Kuwait</target>
    </trans-unit>
-   <trans-unit id="197">
+   <trans-unit id="196">
     <source>Kyrgyzstan</source>
     <target>Kyrgyzstan</target>
    </trans-unit>
-   <trans-unit id="198">
+   <trans-unit id="197">
     <source>Laos</source>
     <target>Laos</target>
    </trans-unit>
-   <trans-unit id="199">
+   <trans-unit id="198">
     <source>Largest gap: %1 ms; %2 overlapped by %3 ms</source>
     <target>Largest gap: %1 ms; %2 overlapped by %3 ms</target>
    </trans-unit>
-   <trans-unit id="200">
+   <trans-unit id="199">
     <source>Last completed report</source>
     <target>Last completed report</target>
    </trans-unit>
-   <trans-unit id="201">
+   <trans-unit id="200">
     <source>Latest successful launch</source>
     <target>Latest successful launch</target>
    </trans-unit>
-   <trans-unit id="202">
+   <trans-unit id="201">
     <source>Latitude, longitude</source>
     <target>Latitude, longitude</target>
    </trans-unit>
-   <trans-unit id="203">
+   <trans-unit id="202">
     <source>Latvia</source>
     <target>Latvia</target>
    </trans-unit>
-   <trans-unit id="204">
+   <trans-unit id="203">
     <source>Launch report</source>
     <target>Launch report</target>
    </trans-unit>
-   <trans-unit id="205">
+   <trans-unit id="204">
     <source>Layered coral</source>
     <target>Layered coral</target>
    </trans-unit>
-   <trans-unit id="206">
+   <trans-unit id="205">
     <source>Lebanon</source>
     <target>Lebanon</target>
    </trans-unit>
-   <trans-unit id="207">
+   <trans-unit id="206">
     <source>Lesotho</source>
     <target>Lesotho</target>
    </trans-unit>
-   <trans-unit id="208">
+   <trans-unit id="207">
     <source>Liberia</source>
     <target>Liberia</target>
    </trans-unit>
-   <trans-unit id="209">
+   <trans-unit id="208">
     <source>Libya</source>
     <target>Libya</target>
    </trans-unit>
-   <trans-unit id="210">
+   <trans-unit id="209">
     <source>Liechtenstein</source>
     <target>Liechtenstein</target>
    </trans-unit>
-   <trans-unit id="211">
+   <trans-unit id="210">
     <source>Lionfish</source>
     <target>Lionfish</target>
    </trans-unit>
-   <trans-unit id="212">
+   <trans-unit id="211">
     <source>Lithuania</source>
     <target>Lithuania</target>
    </trans-unit>
-   <trans-unit id="213">
+   <trans-unit id="212">
     <source>Local only. Samples animation timing, not displayed FPS.</source>
     <target>Local only. Samples animation timing, not displayed FPS.</target>
    </trans-unit>
-   <trans-unit id="214">
+   <trans-unit id="213">
     <source>Local only; never shared automatically. Not a certified launch time or independent proof of the first displayed frame.</source>
     <target>Local only; never shared automatically. Not a certified launch time or independent proof of the first displayed frame.</target>
    </trans-unit>
-   <trans-unit id="215">
+   <trans-unit id="214">
     <source>Low</source>
     <target>Low</target>
    </trans-unit>
-   <trans-unit id="216">
+   <trans-unit id="215">
     <source>Low detail has a continuous reef backdrop and a more visible pan.</source>
     <target>Low detail has a continuous reef backdrop and a more visible pan.</target>
    </trans-unit>
-   <trans-unit id="217">
+   <trans-unit id="216">
     <source>Luxembourg</source>
     <target>Luxembourg</target>
    </trans-unit>
-   <trans-unit id="218">
+   <trans-unit id="217">
     <source>Macau S.A.R</source>
     <target>Macau S.A.R</target>
    </trans-unit>
-   <trans-unit id="219">
+   <trans-unit id="218">
     <source>Madagascar</source>
     <target>Madagascar</target>
    </trans-unit>
-   <trans-unit id="220">
+   <trans-unit id="219">
     <source>Malawi</source>
     <target>Malawi</target>
    </trans-unit>
-   <trans-unit id="221">
+   <trans-unit id="220">
     <source>Malaysia</source>
     <target>Malaysia</target>
    </trans-unit>
-   <trans-unit id="222">
+   <trans-unit id="221">
     <source>Maldives</source>
     <target>Maldives</target>
    </trans-unit>
-   <trans-unit id="223">
+   <trans-unit id="222">
     <source>Mali</source>
     <target>Mali</target>
    </trans-unit>
-   <trans-unit id="224">
+   <trans-unit id="223">
     <source>Malta</source>
     <target>Malta</target>
    </trans-unit>
-   <trans-unit id="225">
+   <trans-unit id="224">
     <source>Marshall Islands</source>
     <target>Marshall Islands</target>
    </trans-unit>
-   <trans-unit id="226">
+   <trans-unit id="225">
     <source>Mauritania</source>
     <target>Mauritania</target>
    </trans-unit>
-   <trans-unit id="227">
+   <trans-unit id="226">
     <source>Mauritius</source>
     <target>Mauritius</target>
    </trans-unit>
-   <trans-unit id="228">
+   <trans-unit id="227">
     <source>Medium</source>
     <target>Medium</target>
    </trans-unit>
-   <trans-unit id="229">
+   <trans-unit id="228">
     <source>Menus and settings follow your Roku language, with offline translations.</source>
     <target>Menus and settings follow your Roku language, with offline translations.</target>
    </trans-unit>
-   <trans-unit id="230">
+   <trans-unit id="229">
     <source>Mexico</source>
     <target>Mexico</target>
    </trans-unit>
-   <trans-unit id="231">
+   <trans-unit id="230">
     <source>Mix fish and critters. Open each category to choose what goes in your tank.</source>
     <target>Mix fish and critters. Open each category to choose what goes in your tank.</target>
    </trans-unit>
-   <trans-unit id="232">
+   <trans-unit id="231">
     <source>Model: %1</source>
     <target>Model: %1</target>
    </trans-unit>
-   <trans-unit id="233">
+   <trans-unit id="232">
     <source>Moldova</source>
     <target>Moldova</target>
    </trans-unit>
-   <trans-unit id="234">
+   <trans-unit id="233">
     <source>Monaco</source>
     <target>Monaco</target>
    </trans-unit>
-   <trans-unit id="235">
+   <trans-unit id="234">
     <source>Mongolia</source>
     <target>Mongolia</target>
    </trans-unit>
-   <trans-unit id="236">
+   <trans-unit id="235">
     <source>Montenegro</source>
     <target>Montenegro</target>
    </trans-unit>
-   <trans-unit id="237">
+   <trans-unit id="236">
     <source>More settings</source>
     <target>More settings</target>
    </trans-unit>
-   <trans-unit id="238">
+   <trans-unit id="237">
     <source>More timing</source>
     <target>More timing</target>
    </trans-unit>
-   <trans-unit id="239">
+   <trans-unit id="238">
     <source>Morocco</source>
     <target>Morocco</target>
    </trans-unit>
-   <trans-unit id="240">
+   <trans-unit id="239">
     <source>Motion Report</source>
     <target>Motion Report</target>
    </trans-unit>
-   <trans-unit id="241">
+   <trans-unit id="240">
     <source>Motion Report now includes detailed timing to help diagnose stutter.</source>
     <target>Motion Report now includes detailed timing to help diagnose stutter.</target>
    </trans-unit>
-   <trans-unit id="242">
+   <trans-unit id="241">
     <source>Moving ripples of light on the sand.</source>
     <target>Moving ripples of light on the sand.</target>
    </trans-unit>
-   <trans-unit id="243">
+   <trans-unit id="242">
     <source>Mozambique</source>
     <target>Mozambique</target>
    </trans-unit>
-   <trans-unit id="244">
+   <trans-unit id="243">
     <source>Myanmar</source>
     <target>Myanmar</target>
    </trans-unit>
-   <trans-unit id="245">
+   <trans-unit id="244">
     <source>Namibia</source>
     <target>Namibia</target>
    </trans-unit>
-   <trans-unit id="246">
+   <trans-unit id="245">
     <source>Necw Zealand</source>
     <target>New Zealand</target>
    </trans-unit>
-   <trans-unit id="247">
+   <trans-unit id="246">
     <source>Nepal</source>
     <target>Nepal</target>
    </trans-unit>
-   <trans-unit id="248">
+   <trans-unit id="247">
     <source>Netherlands</source>
     <target>Netherlands</target>
    </trans-unit>
-   <trans-unit id="249">
+   <trans-unit id="248">
     <source>New Caledonia</source>
     <target>New Caledonia</target>
+   </trans-unit>
+   <trans-unit id="249">
+    <source>New Fish turning setting: Off keeps every fish swimming one way on screen.</source>
+    <target>New Fish turning setting: Off keeps every fish swimming one way on screen.</target>
    </trans-unit>
    <trans-unit id="250">
     <source>New Zealand</source>

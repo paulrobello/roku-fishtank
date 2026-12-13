@@ -9,6 +9,9 @@ no release tags as of November 17, 2026. Runtime content is `config/changelog.js
 - **Unreleased**: current uncommitted location picker, motion refinements, optional
   background clock, and changelog work. No new version number or store publication
   is inferred from installation on development TVs.
+- **0.2.95 (manifest 0.2.0095), December 13**: the beta after 0.2.94. Summarised as two
+  themes: Fish turning defaulting to Off, and clownfish without an anemone resting at rocks and cave
+  mouths.
 - **0.2.94 (manifest 0.2.0094), December 12**: the beta after 0.2.93. Summarised as four
   themes: fish swimming one way on screen by default (the Fish turning setting turns flips back on), fish
   starting spread across the tank, plants panning with the backdrop with no anemone
@@ -23,7 +26,8 @@ no release tags as of November 17, 2026. Runtime content is `config/changelog.js
   (`9bb9a03`), and policy/support pages (`70d8e24`). The UI groups these into a few
   meaningful themes rather than listing each fix.
 - **0.1.1 (manifest 0.1.0001), November 4**: `cad7fe3` introduces the initial
-  developer screensaver and feasibility work.
+  developer screensaver and feasibility work. Not listed in the in-app changelog (dropped from
+  0.2.95 on to keep the package under the store size cap).
 
 ## UI and checks
 
