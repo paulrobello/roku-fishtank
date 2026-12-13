@@ -454,14 +454,23 @@ end function
 ' Fish turning Off: every fish cruises one way across its lane with its own
 ' species' pace (lionfish drifts, mandarin crawls the sand band) and reverses
 ' only past the screen edges. Nestling, grazing, cave hiding and lane weaving
-' all reverse a fish in view, so none of them runs.
+' all reverse a fish in view, so none of them runs. A shelter fish still rests,
+' because it only ever stops at a rock ahead of it.
 function brainOneWayFish(fish as object, cfg as object, beh as object, kind as string, lane as object) as object
     fish.oneWay = true
     fish.kind = "cruise"
     fish.beh = invalid
     fish.lane = lane
     fish.motion = cfg
-    if kind = "hover" then
+    if kind = "shelter" and beh.kinds.doesExist("shelter") then
+        fish.kind = "shelter"
+        fish.beh = beh.kinds.shelter
+        fish.mode = "spawn"
+        fish.modeEnd = 0
+        fish.trFrom = ""
+        fish.trTo = ""
+        fish.target = invalid
+    else if kind = "hover" then
         fish.motion = brainMerge(cfg, beh.kinds.hover.drift)
     else if kind = "bottom" then
         fish.motion = brainMerge(cfg, { minSpeed: 12, maxSpeed: 30, dartChance: 0, laneBand: 10 })
@@ -528,8 +537,11 @@ function brainForecastMatches(fish as object, forecast as dynamic, now as intege
 end function
 
 function brainTickBehavior(fish as object, cfg as object, world as object, now as integer) as string
-    if fish.oneWay = true then return brainTickFish(fish, fish.motion, fish.lane, world.ellipses, now)
-    if fish.host <> invalid then return hostTick(fish, cfg, world, now)
+    if fish.oneWay = true then
+        if fish.kind <> "shelter" then return brainTickFish(fish, fish.motion, fish.lane, world.ellipses, now)
+    else if fish.host <> invalid then
+        return hostTick(fish, cfg, world, now)
+    end if
 
     if fish.wv <> invalid then
         ' Lane weaving (weave.brs) goes first; a fish that left its home lane moves in its own lane world.
@@ -543,6 +555,7 @@ function brainTickBehavior(fish as object, cfg as object, world as object, now a
     end if
     if fish.kind = "grazer" then return brainTickGrazer(fish, cfg, world, now)
     if fish.kind = "cave" then return brainTickCave(fish, cfg, world, now)
+    if fish.kind = "shelter" then return brainTickShelter(fish, cfg, world, now)
     if fish.kind = "bottom" then return brainTickBottom(fish, cfg, world, now)
     return brainTickHover(fish, cfg, world, now)
 end function
@@ -590,6 +603,75 @@ function brainTickGrazer(fish as object, cfg as object, world as object, now as 
     end if
     brainStartSegment(fish, cfg, now, steps, false)
     return "segment"
+end function
+
+' Shelter (clownfish without an anemone): cruise, then swim to a rock or cave
+' mouth and rest wedged against it, then cruise on. Turning Off only picks a
+' point ahead of the fish and rests facing the way it came in, so nothing ever
+' reverses in view. kind params: cruiseSec, restSec, approachSec ([min, max]
+' ranges are drawn), approachSpeed, arriveRadius, minAhead, maxAhead (px).
+function brainTickShelter(fish as object, cfg as object, world as object, now as integer) as string
+    b = fish.beh
+    a = fish.agent
+    tick = cfg.tick
+    lane = world.lane
+    if fish.oneWay = true then lane = fish.lane
+    if fish.mode = "spawn" then
+        brainSetMode(fish, "cruise", now + brainSecTicks(fish.rng, b.cruiseSec, tick))
+    else if fish.mode = "cruise" then
+        if now >= fish.modeEnd then
+            fish.target = brainShelterPick(fish, world, lane, b)
+            if fish.target <> invalid then
+                brainSetMode(fish, "approach", now + Int(b.approachSec / tick))
+            else
+                fish.modeEnd = now + brainSecTicks(fish.rng, b.cruiseSec, tick)
+            end if
+        end if
+    else if fish.mode = "approach" then
+        arrived = brainDist(a, fish.target) <= b.arriveRadius or now >= fish.modeEnd
+        ' Turning Off: a fish that has reached or passed its rock rests where it is,
+        ' since steering back to the point would reverse it in view.
+        if fish.oneWay = true and (fish.target[0] - a.x) * steerDirOf(a, fish.facing) <= b.arriveRadius then arrived = true
+        if arrived then brainSetMode(fish, "rest", now + brainSecTicks(fish.rng, b.restSec, tick))
+    else if fish.mode = "rest" then
+        if now >= fish.modeEnd then brainSetMode(fish, "cruise", now + brainSecTicks(fish.rng, b.cruiseSec, tick))
+    end if
+
+    steps = 4
+    if fish.mode = "approach" then
+        fish.points = brainPlanArrive(fish, world, fish.target[0], fish.target[1], b.approachSpeed, steps, tick, false)
+    else if fish.mode = "rest" then
+        steps = brainAtLeastOne(fish.modeEnd - now)
+        fish.points = brainPlanHold(fish, world.ellipses, steps, tick)
+    else
+        steps = brainCruiseSteps(fish.motion, fish.rng)
+        fish.points = brainPlanCruise(fish, fish.motion, lane, world.ellipses, steps)
+    end if
+    brainStartSegment(fish, cfg, now, steps, false)
+    return "segment"
+end function
+
+' A rock point or cave mouth inside the lane between minAhead and maxAhead px from the fish:
+' ahead of it when turning is Off, either side otherwise. invalid when none.
+function brainShelterPick(fish as object, world as object, lane as object, b as object) as dynamic
+    a = fish.agent
+    dir = steerDirOf(a, fish.facing)
+    found = []
+    spots = []
+    spots.append(world.rocks)
+    for each c in world.caves
+        spots.push(c.mouth)
+    end for
+    for each r in spots
+        dx = (r[0] - a.x) * dir
+        if fish.oneWay <> true then dx = Abs(r[0] - a.x)
+        ok = dx >= b.minAhead and dx <= b.maxAhead and r[0] >= lane.left and r[0] <= lane.right and r[1] >= lane.top and r[1] <= lane.bottom
+        ' Turning Off: a steep or blocked approach makes the ellipse guard slide the fish backward, so only shallow, clear lines qualify.
+        if ok and fish.oneWay = true then ok = Abs(r[1] - a.y) <= dx * 0.5 and brainDetour(world.ellipses, a.x, a.y, r[0], r[1]) = invalid
+        if ok then found.push(r)
+    end for
+    if found.count() = 0 then return invalid
+    return found[Int(prngNextFloat(fish.rng) * found.count())]
 end function
 
 function brainTickCave(fish as object, cfg as object, world as object, now as integer) as string

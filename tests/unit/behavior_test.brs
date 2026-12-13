@@ -21,6 +21,8 @@ function behaviorTestSuite() as object
             { name: "guardHoldsLongRuns", fn: behaviorTest_guardHoldsLongRuns }
             { name: "sameSeedSameTransitions", fn: behaviorTest_sameSeedSameTransitions }
             { name: "oneWayEveryKindCruisesAndNeverTurnsInView", fn: behaviorTest_oneWayCruises }
+            { name: "shelterCyclesAndRestsAtRocks", fn: behaviorTest_shelterCycles }
+            { name: "oneWayShelterRestsAheadWithoutTurning", fn: behaviorTest_oneWayShelter }
         ]
     }
 end function
@@ -48,10 +50,11 @@ function behaviorTest_beh() as object
         ]
         species: {
             royal_blue_tang: "grazer", yellow_tang: "grazer", emperor_angelfish: "grazer", moorish_idol: "grazer"
-            ocellaris_clownfish: "cruise", royal_gramma: "cave", lionfish: "hover", mandarin_dragonet: "bottom"
+            ocellaris_clownfish: "shelter", royal_gramma: "cave", lionfish: "hover", mandarin_dragonet: "bottom"
         }
         kinds: {
             grazer: { cruiseSec: [20, 50], approachSpeed: 70, approachSec: 15, arriveRadius: 10, grazeSec: [6, 12], peckSpeed: 18, peckRadius: 8, peckSec: [0.25, 0.5], pauseSec: [0.25, 1.0] }
+            shelter: { cruiseSec: [12, 30], restSec: [8, 18], approachSec: 14, approachSpeed: 40, arriveRadius: 6, minAhead: 80, maxAhead: 520 }
             cave: { hoverSec: [5, 12], hoverSegSec: [1, 2.5], hoverRadius: 16, hoverSpeed: 14, backSpeed: 22, retreatSec: 8, hideSec: [4, 9], emergeSpeed: 30, emergeSec: 8, arriveRadius: 3 }
             bottom: { pauseSec: [1, 4], hopPx: [30, 90], hopSpeed: 70, hopSec: 3, arriveRadius: 3 }
             hover: {
@@ -183,7 +186,7 @@ sub behaviorTest_kindsBySpecies(t as object)
     end for
     assertEqual(t, kinds.royal_blue_tang, "grazer", "tang")
     assertEqual(t, kinds.moorish_idol, "grazer", "idol")
-    assertEqual(t, kinds.ocellaris_clownfish, "cruise", "clownfish keeps cruising")
+    assertEqual(t, kinds.ocellaris_clownfish, "shelter", "clownfish shelters when it has no anemone")
     assertEqual(t, kinds.royal_gramma, "cave", "gramma")
     assertEqual(t, kinds.lionfish, "hover", "lionfish")
     assertEqual(t, kinds.mandarin_dragonet, "bottom", "mandarin")
@@ -463,7 +466,11 @@ sub behaviorTest_oneWayCruises(t as object)
         if f = invalid then
             assertTrue(t, false, "spawned " + s.species)
         else
-            if f.kind <> "cruise" or f.beh <> invalid then notCruise = notCruise + 1
+            if f.kind = "shelter" then
+                if f.beh = invalid then notCruise = notCruise + 1
+            else if f.kind <> "cruise" or f.beh <> invalid then
+                notCruise = notCruise + 1
+            end if
             facing = f.facing
             for now = 0 to 3600
                 brainTickBehavior(f, cfg, world, now)
@@ -476,4 +483,56 @@ sub behaviorTest_oneWayCruises(t as object)
     end for
     assertEqual(t, notCruise, 0, "fish still running a reversing behavior")
     assertEqual(t, flipsInView, 0, "a fish turned in view")
+end sub
+
+' Clownfish without an anemone: cruise, approach a rock, rest, cruise again.
+sub behaviorTest_shelterCycles(t as object)
+    shelterRun = behaviorTest_runOne("ocellaris_clownfish", 0, 5, 4800)
+    rests = 0
+    atRock = 0
+    rocks = behaviorTest_beh().rocks
+    for each c in behaviorTest_beh().caves
+        rocks.push(c.mouth)
+    end for
+    for each seg in shelterRun.segs
+        if seg.mode = "rest" then
+            rests = rests + 1
+            p = seg.points[0]
+            for each r in rocks
+                if Abs(p[0] - r[0]) < 40 and Abs(p[1] - r[1]) < 40 then atRock = atRock + 1
+            end for
+        end if
+    end for
+    assertTrue(t, rests >= 2, "the clownfish never rested")
+    assertTrue(t, atRock >= 1, "the clownfish rested away from every rock")
+end sub
+
+' Fish turning Off: the shelter fish rests at a rock ahead of it and never flips in view.
+sub behaviorTest_oneWayShelter(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    lanes = sceneCfgLanes(scene)
+    cfg = behaviorTest_cfg()
+    cfg.wanderPull = 2.0
+    cfg.oneWay = true
+    cfg.lane = sceneCfgOneWayLaneRect(scene, lanes[lanes.count() - 1])
+    beh = behaviorTest_beh()
+    world = brainNewWorld(cfg, beh)
+    viewL = 0 - scene.drift.amplitude.x
+    viewR = scene.design.width + scene.drift.amplitude.x
+    flipsInView = 0
+    rests = 0
+    for seed = 1 to 12
+        f = brainNewBehaviorFish(cfg, beh, world, "ocellaris_clownfish", seed, 0)
+        facing = f.facing
+        for now = 0 to 4800
+            brainTickBehavior(f, cfg, world, now)
+            if f.mode = "rest" and f.startTick = now then rests = rests + 1
+            if f.facing <> facing then
+                if f.agent.x > viewL and f.agent.x < viewR then flipsInView = flipsInView + 1
+                facing = f.facing
+            end if
+        end for
+    end for
+    assertEqual(t, flipsInView, 0, "a sheltering clownfish turned in view")
+    assertTrue(t, rests > 0, "no one-way clownfish ever rested")
 end sub

@@ -529,6 +529,9 @@ view. Turn it On to let fish turn around on screen. Behaviors that need a revers
 anemone, tangs and the angelfish do not graze, and the royal grammas stay out of
 their caves and cruise instead. Lane weaving is off too. **Anemone** only shows
 while Layered coral is on, since it has nothing to sit against otherwise.
+Clownfish without an anemone host shelter instead: every so often they swim to
+a rock or cave mouth, rest there for a few seconds, and carry on. With Fish
+turning Off they only pick spots ahead of them, so they never turn in view.
 Highlighting a Tank Life option shows a one-line description of it at the bottom of the screen. For example, the **Arch swimmer** is a small, dim fish that now and then swims through the little rock arch in the backdrop.
 Changes apply at the next screensaver launch, including Roku Preview.
 

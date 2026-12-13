@@ -1,5 +1,5 @@
 {
-  "_notes": "Per-species behaviours (P2.6), read by FishBrain through its behaviorUri field on top of config/brain.json (which keeps the motion parameters, lane and ellipses). species maps a species to a kind; a species not listed, or a kind not in kinds, cruises exactly as in P2.3 (clownfish until P4 anemone hosting). Times are seconds ([min, max] ranges are drawn per state), speeds px/s, positions scene pixels of the fish anchor (rig mirror_center). caves: mouth is where the fish hovers, den is where it backs to, both outside every brain.json ellipse; out is the side the opening faces (+1 right, -1 left) and pins the fish's facing in every cave state, so retreat moves tail first. rocks are graze points just outside the ellipses. band is the rock/sand edge rect the bottom kind never leaves. hover.drift and hover.hang override brain.json motion fields for those modes. arriveTime and arriveResponse shape arrive steering (desired speed = distance / arriveTime, closed at arriveResponse per second). population is the BehaviorDemoScene mix (FishBrain uses it instead of brain.json species/count); caves, rocks, band and population here are the demo layout, and ReefTank replaces them per lane with config/scene.json population (P2.7).",
+  "_notes": "Per-species behaviours (P2.6), read by FishBrain through its behaviorUri field on top of config/brain.json (which keeps the motion parameters, lane and ellipses). species maps a species to a kind; a species not listed, or a kind not in kinds, cruises exactly as in P2.3 (clownfish shelter at a rock when no anemone hosts them: kind shelter). Times are seconds ([min, max] ranges are drawn per state), speeds px/s, positions scene pixels of the fish anchor (rig mirror_center). caves: mouth is where the fish hovers, den is where it backs to, both outside every brain.json ellipse; out is the side the opening faces (+1 right, -1 left) and pins the fish's facing in every cave state, so retreat moves tail first. rocks are graze points just outside the ellipses. band is the rock/sand edge rect the bottom kind never leaves. hover.drift and hover.hang override brain.json motion fields for those modes. arriveTime and arriveResponse shape arrive steering (desired speed = distance / arriveTime, closed at arriveResponse per second). population is the BehaviorDemoScene mix (FishBrain uses it instead of brain.json species/count); caves, rocks, band and population here are the demo layout, and ReefTank replaces them per lane with config/scene.json population (P2.7).",
   "population": [
     { "species": "royal_blue_tang", "count": 2 },
     { "species": "yellow_tang", "count": 2 },
@@ -15,7 +15,7 @@
     "yellow_tang": "grazer",
     "emperor_angelfish": "grazer",
     "moorish_idol": "grazer",
-    "ocellaris_clownfish": "cruise",
+    "ocellaris_clownfish": "shelter",
     "royal_gramma": "cave",
     "lionfish": "hover",
     "mandarin_dragonet": "bottom"
@@ -31,6 +31,15 @@
       "peckRadius": 8,
       "peckSec": [0.25, 0.5],
       "pauseSec": [0.25, 1.0]
+    },
+    "shelter": {
+      "cruiseSec": [12, 30],
+      "restSec": [8, 18],
+      "approachSec": 14,
+      "approachSpeed": 40,
+      "arriveRadius": 6,
+      "minAhead": 80,
+      "maxAhead": 520
     },
     "cave": {
       "hoverSec": [5, 12],
