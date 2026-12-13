@@ -15,7 +15,7 @@
     "status": "development-build",
     "title": "0.2.94 - December 12, 2026",
     "message": [
-      "New Fish turning setting: Off keeps every fish swimming one way on screen.",
+      "Fish now swim one way on screen. The new Fish turning setting brings turn-arounds back.",
       "Fish now start spread across the whole tank instead of all at once.",
       "Plants pan with the backdrop, and the anemone is hidden without Layered coral.",
       "Night glow is now static and covers every coral."

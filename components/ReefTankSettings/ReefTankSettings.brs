@@ -63,6 +63,17 @@ sub init()
         anemone: tr("Anemone"), starfish: tr("Starfish"), lionfish: tr("Lionfish")
         fishPopulation: tr("Fish population"), fishMotion: tr("Fish motion"), fishTurning: tr("Fish turning")
     }
+    m.lifeHints = {
+        fishMotion: tr("Gentle: softer bursts and slower turns.")
+        fishTurning: tr("Off: every fish swims one way across the tank and turns around only off screen.")
+        fishSchool: tr("A small group of fish that swim together. Small keeps about half as many.")
+        archSwimmer: tr("A small, dim fish that now and then swims through the little rock arch in the backdrop.")
+        anemone: tr("The anemone where clownfish nestle. It needs Layered coral to be on.")
+        layeredCoral: tr("Extra swaying coral and scenery layers in front of the painted backdrop.")
+        glow: tr("Glowing coral, sparkles and flashlight fish at night.")
+        caustics: tr("Moving ripples of light on the sand.")
+        godRays: tr("Shafts of sunlight by day and moonlight by night.")
+    }
     m.lifeShown = { auto: tr("Auto"), on: tr("On"), off: tr("Off"), small: tr("Small"), fewer: tr("Fewer"), gentle: tr("Gentle") }
     m.store = settingsRegistryStore()
     m.values = settingsLoad(m.store)
@@ -87,6 +98,7 @@ sub init()
     m.options.setFocus(true)
     m.places = m.top.findNode("places")
     m.places.observeField("itemSelected", "settingsUiPlaceSelected")
+    m.places.observeField("itemFocused", "settingsUiPlaceFocused")
 end sub
 
 sub settingsUiPlace(label as object, font as string, x as integer, y as integer, w as integer, h as integer)
@@ -182,7 +194,7 @@ sub settingsUiTankLifeGroup(selected as integer)
     end for
     names.push(tr("Back to Tank Life"))
     settingsUiShowPlaces(names, tr("%1: %2").replace("%1", tr("Tank Life")).replace("%2", group.title))
-    m.top.findNode("hint").text = tr("Auto follows Detail. Changes apply at next launch.")
+    settingsUiPlaceFocused()
 end sub
 
 function settingsUiTankLifeLabel(key as string) as string
@@ -321,6 +333,17 @@ sub settingsUiShowPlaces(names as object, title as string, focusRow = 0 as integ
     m.places.visible = true
     m.top.findNode("subtitle").text = title
     m.places.setFocus(true)
+end sub
+
+' Describe the highlighted Tank Life option in the footer.
+sub settingsUiPlaceFocused()
+    if m.placeMode <> "tankLifeOptions" then return
+    keys = m.lifeGroups[m.lifeGroupIndex].keys
+    row = m.places.itemFocused
+    hint = invalid
+    if row >= 0 and row < keys.count() then hint = m.lifeHints[keys[row]]
+    if hint = invalid then hint = tr("Auto follows Detail. Changes apply at next launch.")
+    m.top.findNode("hint").text = hint
 end sub
 
 sub settingsUiPlaceSelected()

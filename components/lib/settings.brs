@@ -11,7 +11,7 @@
 '   Tank Life options: auto | on | off (default auto); Fish School also has small.
 '   fishPopulation auto | fewer    (default auto)
 '   fishMotion     auto | gentle   (default auto)
-'   fishTurning    on | off        (default on; off keeps every fish swimming one way while on screen, see steer.brs steerHold)
+'   fishTurning    off | on        (default off; off keeps every fish swimming one way while on screen, see steer.brs steerHold)
 ' A missing or unrecognised stored value reads as the default.
 '
 ' A store is any object with read(key) as string, write(key, value) and flush().
@@ -19,7 +19,7 @@
 ' is an assocarray-backed store for tests.
 
 function settingsDefaults() as object
-    defaults = { nightMode: "auto", density: "normal", drift: "on", driftSpeed: "medium", digitalClock: "off", clockShimmer: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto", fishTurning: "on" }
+    defaults = { nightMode: "auto", density: "normal", drift: "on", driftSpeed: "medium", digitalClock: "off", clockShimmer: "off", clockFormat: "device", fishPopulation: "auto", fishMotion: "auto", fishTurning: "off" }
     for each key in settingsTankLifeKeys()
         defaults[key] = "auto"
     end for
@@ -38,7 +38,7 @@ function settingsOptions() as object
         clockFormat: ["device", "12h", "24h"]
         fishPopulation: ["auto", "fewer"]
         fishMotion: ["auto", "gentle"]
-        fishTurning: ["on", "off"]
+        fishTurning: ["off", "on"]
     }
     for each key in settingsTankLifeKeys()
         options[key] = ["auto", "on", "off"]

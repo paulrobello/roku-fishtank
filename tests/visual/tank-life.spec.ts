@@ -45,10 +45,13 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   );
   await select();
   await expect.poll(async () => (await menu())?.rows).toEqual([
-    "Fish population: Auto", "Fish motion: Auto", "Fish turning: On", "Fish school: Auto",
+    "Fish population: Auto", "Fish motion: Auto", "Fish turning: Off", "Fish school: Auto",
     "Arch swimmer: Auto", "Lionfish: Auto", "Back to Tank Life",
   ]);
   await focus(0);
+  await expect.poll(async () => (await menu())?.hint).toBe(
+    "Auto follows Detail. Changes apply at next launch.",
+  );
   await select();
   await label(0, "Fish population: Fewer");
   await downFrom(0, 1);
@@ -56,13 +59,17 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   await label(1, "Fish motion: Gentle");
   await downFrom(1, 2);
   await select();
-  await label(2, "Fish turning: Off");
+  await label(2, "Fish turning: On");
   await downFrom(2, 3);
   await select();
   await label(3, "Fish school: On");
   await select();
   await label(3, "Fish school: Small");
-  await downFrom(3, 5);
+  await downFrom(3, 4);
+  await expect.poll(async () => (await menu())?.hint).toBe(
+    "A small, dim fish that now and then swims through the little rock arch in the backdrop.",
+  );
+  await downFrom(4, 5);
   await select();
   await label(5, "Lionfish: On");
   await select();
@@ -118,7 +125,7 @@ test("Tank Life groups settings and persists individual overrides", async ({ pag
   await select();
   await label(0, "Fish population: Fewer");
   await label(1, "Fish motion: Gentle");
-  await label(2, "Fish turning: Off");
+  await label(2, "Fish turning: On");
   await label(3, "Fish school: Small");
   await label(5, "Lionfish: Off");
   await downFrom(0, 6);
