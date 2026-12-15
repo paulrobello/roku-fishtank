@@ -14,6 +14,9 @@
 ' Hosts fish at the anemone: places it inside the nestle radius and starts it
 ' nestling. Uses only the fish's own PRNG, so other fish are unaffected.
 sub hostAttach(fish as object, host as object, world as object, cfg as object)
+    lane = world.lane
+    if host.x < lane.left or host.x > lane.right or host.y < lane.top or host.y > lane.bottom then return
+    if not brainClearOf(world.ellipses, host.x, host.y, 1.0) then return
     fish.host = host
     if fish.kind = invalid then fish.kind = "cruise"
     p = hostPick(fish, world, 0, host.radius)

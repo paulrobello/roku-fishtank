@@ -7,6 +7,7 @@ function extrasTestSuite() as object
     return {
         name: "extras"
         tests: [
+            { name: "edgeBlockedHost", fn: extrasTest_edgeBlockedHost }
             { name: "swayValuesLoopSeamlessly", fn: extrasTest_swayValuesLoopSeamlessly }
             { name: "currentPhaseTravelsRight", fn: extrasTest_currentPhaseTravelsRight }
             { name: "walkPathIsDeterministic", fn: extrasTest_walkPathIsDeterministic }
@@ -464,4 +465,20 @@ sub extrasStrict_shuttleTurnsOnlyInCoverAllSeeds(t as object)
         end for
         if not assertEqual(t, turns, 4, "two round trips" + tag) then return
     end for
+end sub
+
+sub extrasTest_edgeBlockedHost(t as object)
+    cfg = extrasTest_brainCfg()
+    world = extrasTest_world()
+    fish = brainNewFish(cfg, 1, world.lane, world.ellipses)
+    h = extrasTest_host()
+    h.x = 445
+    h.y = 445
+    h.radius = 5
+    x = fish.agent.x
+    y = fish.agent.y
+    hostAttach(fish, h, world, cfg)
+    assertTrue(t, fish.host = invalid, "skip an obstructed anemone")
+    assertEqual(t, fish.agent.x, x, "keep spawn x")
+    assertEqual(t, fish.agent.y, y, "keep spawn y")
 end sub

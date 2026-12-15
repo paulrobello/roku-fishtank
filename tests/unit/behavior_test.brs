@@ -7,6 +7,8 @@ function behaviorTestSuite() as object
     return {
         name: "behavior"
         tests: [
+            { name: "edgeMissingCave", fn: behaviorTest_edgeMissingCave }
+            { name: "edgeCenterTarget", fn: behaviorTest_edgeCenterTarget }
             { name: "cavesAndRocksOutsideEllipses", fn: behaviorTest_cavesAndRocksOutsideEllipses }
             { name: "kindsBySpecies", fn: behaviorTest_kindsBySpecies }
             { name: "legacySpawnUnchanged", fn: behaviorTest_legacySpawnUnchanged }
@@ -535,4 +537,21 @@ sub behaviorTest_oneWayShelter(t as object)
     end for
     assertEqual(t, flipsInView, 0, "a sheltering clownfish turned in view")
     assertTrue(t, rests > 0, "no one-way clownfish ever rested")
+end sub
+
+sub behaviorTest_edgeCenterTarget(t as object)
+    e = { cx: 100, cy: 40, rx: 20, ry: 10 }
+    waypoint = brainDetour([e], 160, 40, 100, 40)
+    assertNear(t, waypoint[0], 121, 0.001, "approach from outside the near edge")
+    assertNear(t, waypoint[1], 40, 0.001, "stay on the approach radius")
+end sub
+
+sub behaviorTest_edgeMissingCave(t as object)
+    cfg = behaviorTest_cfg()
+    beh = behaviorTest_beh()
+    beh.caves = []
+    world = brainNewWorld(cfg, beh)
+    fish = brainNewBehaviorFish(cfg, beh, world, "royal_gramma", 1, 0)
+    assertEqual(t, fish.kind, "cruise", "no cave to occupy")
+    assertEqual(t, brainTickBehavior(fish, cfg, world, 0), "segment", "can swim")
 end sub

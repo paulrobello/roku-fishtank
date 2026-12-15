@@ -347,8 +347,8 @@ function brainNewWorld(cfg as object, beh as object) as object
     world = { lane: cfg.lane, ellipses: steerPrepareEllipses(cfg.ellipses), caves: [], rocks: [], band: invalid, arriveTime: 0.6, arriveResponse: 6.0, weave: invalid, oneWay: cfg.oneWay = true }
     if beh <> invalid then
         world.weave = beh.weave
-        world.caves = beh.caves
-        world.rocks = beh.rocks
+        if beh.caves <> invalid then world.caves = beh.caves
+        if beh.rocks <> invalid then world.rocks = beh.rocks
         world.band = beh.band
         if world.oneWay and beh.band <> invalid then world.band = brainOneWayBand(beh.band, cfg.lane)
         world.arriveTime = beh.arriveTime
@@ -425,7 +425,8 @@ function brainNewBehaviorFish(cfg as object, beh as object, world as object, spe
     fish.cave = invalid
     fish.motion = cfg
     fish.motion2 = cfg
-    if fish.beh = invalid then
+    if fish.beh = invalid or (kind = "cave" and world.caves.count() = 0) then
+        fish.beh = invalid
         fish.kind = "cruise"
     else if kind = "hover" then
         fish.motion = brainMerge(cfg, fish.beh.drift)
@@ -667,7 +668,7 @@ function brainShelterPick(fish as object, world as object, lane as object, b as 
         if fish.oneWay <> true then dx = Abs(r[0] - a.x)
         ok = dx >= b.minAhead and dx <= b.maxAhead and r[0] >= lane.left and r[0] <= lane.right and r[1] >= lane.top and r[1] <= lane.bottom
         ' Turning Off: a steep or blocked approach makes the ellipse guard slide the fish backward, so only shallow, clear lines qualify.
-        if ok and fish.oneWay = true then ok = Abs(r[1] - a.y) <= dx * 0.5 and brainDetour(world.ellipses, a.x, a.y, r[0], r[1]) = invalid
+        if ok and fish.oneWay = true then ok = Abs(r[1] - a.y) <= dx * 0.5 and steerFirstHit(world.ellipses, a.x, a.y, r[0], r[1]) < 0
         if ok then found.push(r)
     end for
     if found.count() = 0 then return invalid
@@ -841,6 +842,11 @@ function brainDetour(ellipses as object, x as float, y as float, tx as float, ty
     p2 = px * px + py * py
     if p2 <= 1.0 then return invalid
     q2 = qx * qx + qy * qy
+    if q2 = 0 then
+        ' The center has no radial direction. Approach the near edge from the fish.
+        scale = 1.05 / Sqr(p2)
+        return [e.cx + px * e.rx * scale, e.cy + py * e.ry * scale]
+    end if
     if q2 < 1.0 then
         ql = Sqr(q2)
         qx = qx / ql
