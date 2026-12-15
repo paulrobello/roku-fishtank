@@ -38,4 +38,10 @@ mkdir -p "$tmp/config"
 cp "$root/config/THIRD_PARTY_NOTICES.txt" "$tmp/config/"
 (cd "$tmp" && zip -q licensed.zip manifest source/bslib.brs config/THIRD_PARTY_NOTICES.txt)
 bash "$root/tools/zip_check.sh" "$tmp/licensed.zip" >/dev/null
+touch "$tmp/components/FishDemoScene.xml"
+(cd "$tmp" && zip -q demo.zip manifest components/FishDemoScene.xml)
+if bash "$root/tools/zip_check.sh" "$tmp/demo.zip" > "$tmp/result"; then
+    echo 'store-guard test: demo scene incorrectly accepted'; exit 1
+fi
+grep -q 'FishDemoScene.xml is preview-only' "$tmp/result"
 echo 'store guard regression tests ok'

@@ -117,7 +117,7 @@ before switching to the Store version.
   `docs/perf/`
 
 ### Technical Excellence
-- **198 BrightScript unit tests** under brs-cli (`make test`, `make test FILTER=<substring>` for
+- **BrightScript unit tests** under brs-cli (`make test`, `make test FILTER=<substring>` for
   a subset) covering the pure logic in `components/lib/`
 - **Playwright screenshot gate**: frozen deterministic frames compared against committed
   baselines (`make test-visual`)
@@ -472,18 +472,17 @@ For the full history, see the [commit list](https://github.com/paulrobello/roku-
 ### Store certification packaging
 
 The device manifest declares `rsg_version=1.3`. `make zip-check` enforces a
-conservative 4,000,000-byte upload limit and excludes browser-only key handling.
+conservative 4,000,000-byte upload limit and excludes browser-only key handling
+and demo scenes. The browser preview and device-check build retain the demos.
 Settings use a native LabelList: Up/Down selects an option, OK cycles its value,
 and Back exits. Preferences save immediately to the registry.
 The screensaver itself never consumes remote input.
 
-Runtime artwork retains its original dimensions. Opaque backdrop/splash plates
-use JPEG (quality 80, no chroma subsampling); other textures use 128-color PNG
-palettes with alpha. This is lossy color compression, not a resolution reduction.
-Lossless runtime masters are preserved in `assets/source/runtime-masters/` and
-never shipped. `uv run tools/art/store_art.py` reproduces the encoded runtime
-files. After regenerating art, copy only the new full-quality outputs into the
-matching master paths before encoding; never re-quantize the encoded output.
+The channel ships WebP and PNG textures and two JPEG splashes. The
+[ZIP packer](tools/package/README.md) stores image bytes unchanged.
+Keep full-quality masters in `assets/source/runtime-masters/` outside the package.
+`tools/art/store_art.py` produces JPEG and PNG files only and cannot reproduce
+the shipped WebP tree. Never re-quantize already encoded output.
 Review day, dusk, night, alpha edges, and the settings screen before accepting
 new visual snapshots. Hardware and Roku static analysis remain release gates.
 

@@ -13,7 +13,7 @@ bad=0
 while IFS= read -r e; do
     [ -n "$e" ] || continue
     case "$e" in
-        source/preview*.brs) echo "zip-check: $e is preview-only"; bad=$((bad + 1)) ;;
+        source/preview*.brs | components/*DemoScene.*) echo "zip-check: $e is preview-only"; bad=$((bad + 1)) ;;
         preview/* | tests/* | tools/* | assets/*) echo "zip-check: $e must not ship"; bad=$((bad + 1)) ;;
         manifest | source/* | components/* | images/* | config/* | locale/*) ;;
         *) echo "zip-check: unexpected top-level entry $e"; bad=$((bad + 1)) ;;

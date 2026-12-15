@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Lossless: switch already-compressed image entries that bsc deflated back to STORE.
 
-roku-deploy (through v3.18.4) stores only .jpg/.jpeg/.png and deflates every other
-extension, so .webp images reach tools/package/repack.py deflated and it refuses the
-archive. Run this between bsc and repack. Only the compression method changes; payloads,
-entry order and the DEFLATE level of non-image entries are preserved.
+Standalone conversion preserves payloads and entry order. Device builds use
+repack.py --store-images to normalize WebP entries and compress other files
+in one pass.
 """
 import argparse
 import os

@@ -27,7 +27,7 @@ class RepackTests(unittest.TestCase):
                 self.assertEqual(archive.namelist(), sorted(data))
                 self.assertEqual(archive.getinfo("images/fish.png").compress_type, zipfile.ZIP_STORED)
                 self.assertIsNone(archive.testzip())
-                compressor = zlib.compressobj(level=6, wbits=-15)
+                compressor = zlib.compressobj(level=9, wbits=-15)
                 expected = compressor.compress(data["manifest"]) + compressor.flush()
                 self.assertEqual(archive.getinfo("manifest").compress_size, len(expected))
                 for name, content in data.items():
@@ -64,6 +64,21 @@ class RepackTests(unittest.TestCase):
                 repack(path)
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(list(Path(directory).iterdir()), [path])
+
+    def test_normalize_webp_in_one_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "probe.zip"
+            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("images/decor/arch.webp", b"webp bytes")
+                archive.writestr("manifest", b"version=1")
+            repack(path, store_images=True)
+            with zipfile.ZipFile(path) as archive:
+                self.assertEqual(archive.read("images/decor/arch.webp"), b"webp bytes")
+                self.assertEqual(archive.getinfo("images/decor/arch.webp").compress_type, zipfile.ZIP_STORED)
+                self.assertEqual(archive.getinfo("manifest").compress_type, zipfile.ZIP_DEFLATED)
+            first = path.read_bytes()
+            repack(path)
+            self.assertEqual(path.read_bytes(), first)
 
     def test_reject_compressed_image(self):
         with tempfile.TemporaryDirectory() as directory:

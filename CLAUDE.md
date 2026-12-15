@@ -17,7 +17,7 @@ A Roku screensaver channel written in BrightScript/SceneGraph. Scope and phases 
 
 ## Gate
 
-- `make checkall` is the local done gate; `make checkall-ci` runs the same non-browser checks as `.github/workflows/ci.yml` and excludes `test-visual`. Legs run cheapest first: `api-guard` (`tools/api_guard.sh`: OS 16.0-only APIs, `Main`/`RunUserInterface`, manifest `title=`), `fmt-check` (bsfmt), `lint` (bslint), `typecheck` (bsc validate), `test`, `build` (bsc package to `dist/channel.zip`), `zip-check` (`tools/zip_check.sh`: zip holds only manifest, `source/`, `components/`, `images/`, `config/`), `fidelity-build` (bsc+bslint package of `FidelityScene` to `dist/fidelity.zip`, warnings fail, then zip-check), `test-visual` (Playwright screenshot of the brs-engine preview frozen at 3 s, compared to `tests/visual/__screenshots__/`). Any bsc or bslint **warning** fails the gate.
+- `make checkall` is the local done gate; `make checkall-ci` runs the same non-browser checks as `.github/workflows/ci.yml` and excludes `test-visual`. Legs run cheapest first: `api-guard` (`tools/api_guard.sh`: OS 16.0-only APIs, `Main`/`RunUserInterface`, manifest `title=`), `fmt-check` (bsfmt), `lint` (bslint), `typecheck` (bsc validate), `test`, `build` (bsc package to `dist/channel.zip`), `zip-check` (`tools/zip_check.sh`: zip holds only manifest, `source/`, `components/`, `images/`, `config/`, `locale/`, excluding demo scenes), `fidelity-build` (bsc+bslint package of `FidelityScene` to `dist/fidelity.zip`, warnings fail, then zip-check), `test-visual` (Playwright screenshot of the brs-engine preview frozen at 3 s, compared to `tests/visual/__screenshots__/`). Any bsc or bslint **warning** fails the gate.
 - After an intended visual change, refresh baselines with `bunx playwright test --update-snapshots` and review the new PNGs before committing.
 - Preview: `make dev` on 8138 runs the channel in brs-engine via the `source/preview.brs` `Main` shim. See README "Browser preview" for params and the dev loop.
 - Device perf: `make probe` (fish/layer ramp) and `make device-check SCENE=<scene> SECONDS=90 DENSITY=calm|normal|busy` log fps + texture use to `docs/perf/raw/`.
@@ -45,7 +45,7 @@ A Roku screensaver channel written in BrightScript/SceneGraph. Scope and phases 
 
 ## Art
 
-AI-generated originals, prompts, seeds and provenance live in `assets/source/` and are never shipped. Runtime PNGs go in `images/`. Icons and splashes are derived from the backdrop, `config/scene.json` and the fish rigs by `make key-art` (`tools/art/key_art.py`). Local moss-image comes first. Higgsfield (paid) runs only per batch with Paul's approval.
+AI-generated originals, prompts, seeds and provenance live in `assets/source/` and are never shipped. Runtime WebP, PNG and JPEG files go in `images/`. Icons and splashes are derived from the backdrop, `config/scene.json` and the fish rigs by `make key-art` (`tools/art/key_art.py`). Local moss-image comes first. Higgsfield (paid) runs only per batch with Paul's approval.
 
 ## Store certification constraints
 
@@ -55,8 +55,8 @@ AI-generated originals, prompts, seeds and provenance live in `assets/source/` a
   lives in `source/preview_keys.brs`, excluded by bsconfig and injected by Vite.
   Settings use native LabelList Up/Down + OK cycling, not a custom key handler.
 - Full-resolution lossless runtime masters live in `assets/source/runtime-masters`.
-  `uv run tools/art/store_art.py` writes JPEG opaque plates and alpha-paletted PNGs
-  into `images/`; source art never ships. Update masters only with full-quality
+  `tools/art/store_art.py` writes JPEG and PNG only. It cannot regenerate the
+  shipped WebP textures. Source art never ships. Update masters only with full-quality
   regenerated assets, never compressed runtime files. Preserve dimensions and
   validate alpha edges, day/night scenes and settings when changing encoding.
 

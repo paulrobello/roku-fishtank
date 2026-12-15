@@ -12,6 +12,7 @@
     "!source/preview_color.brs",
     "!source/preview_keys.brs",
     "!components/Fidelity/**/*",
+    "!components/*DemoScene.*",
     "!images/fidelity/**/*"
   ],
   "createPackage": false,

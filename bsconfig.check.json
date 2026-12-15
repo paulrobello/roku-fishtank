@@ -3,6 +3,7 @@
   "stagingDir": "dist/check-staging",
   "files": [
     "manifest",
+    "source/launch_report.brs",
     "components/**/*",
     "images/**/*",
     "config/**/*",
