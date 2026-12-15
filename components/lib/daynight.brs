@@ -43,7 +43,8 @@ function daynightPhase(nowMinutes as dynamic, solar as object, mode as string) a
         return daynightState("day", 0.0)
     end if
 
-    now = daynightWrapMinutes(nowMinutes)
+    ' Solar events can span local midnight. Keep them in chronological order.
+    now = solar.civilDawn + daynightWrapMinutes(nowMinutes - solar.civilDawn)
     if now >= solar.sunrise and now < solar.sunset then return daynightState("day", 0.0)
     if now >= solar.sunset and now < solar.civilDusk then
         return daynightState("dusk", (now - solar.sunset) / (solar.civilDusk - solar.sunset))

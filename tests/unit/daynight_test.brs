@@ -7,6 +7,7 @@ function daynightTestSuite() as object
     return {
         name: "daynight"
         tests: [
+            { name: "edgeMidnightTwilight", fn: daynightTest_edgeMidnightTwilight }
             { name: "boundaries", fn: daynightTest_boundaries }
             { name: "midPhases", fn: daynightTest_midPhases }
             { name: "duskBlendMonotonic", fn: daynightTest_duskBlendMonotonic }
@@ -132,4 +133,16 @@ sub daynightTest_missingEventsFallBackToDay(t as object)
     got = daynightPhase(720.0, polar, "auto")
     assertEqual(t, got.phase, "day", "polar auto phase")
     assertEqual(t, daynightPhase(720.0, polar, "night").phase, "night", "polar night override")
+end sub
+
+sub daynightTest_edgeMidnightTwilight(t as object)
+    late = { civilDawn: 300, sunrise: 340, sunset: 1430, civilDusk: 1470 }
+    dusk = daynightPhase(10, late, "auto")
+    assertEqual(t, dusk.phase, "dusk", "dusk continues after midnight")
+    assertNear(t, dusk.blend, 0.5, 0.000001, "dusk midpoint")
+    assertEqual(t, daynightPhase(30, late, "auto").phase, "night", "end of dusk")
+    early = { civilDawn: -30, sunrise: 10, sunset: 1200, civilDusk: 1240 }
+    dawn = daynightPhase(1430, early, "auto")
+    assertEqual(t, dawn.phase, "dawn", "dawn starts before midnight")
+    assertNear(t, dawn.blend, 0.5, 0.000001, "dawn midpoint")
 end sub

@@ -120,9 +120,9 @@ function nightMakeState(scene as object, speed as float, freeze as float) as obj
         month = dt.GetMonth()
         day = dt.GetDayOfMonth()
     end if
-    loc = settingsLocationLoad(settingsRegistryStore())
     live = parsed = invalid and freeze <= 0 and speed = 1
-    if not live then loc = scene.location
+    loc = scene.location
+    if live then loc = settingsLocationLoad(settingsRegistryStore())
     ' ?seed in the preview; a fixed seed under ?freeze without one, so the frozen
     ' frame is stable; otherwise derived from the wall clock (the Bubbles rule).
     seed = 0
@@ -135,19 +135,17 @@ function nightMakeState(scene as object, speed as float, freeze as float) as obj
             seed = now.AsSeconds() + now.GetMilliseconds() * 7919
         end if
     end if
-    return {
+    state = {
         live: live
         location: loc
         solarKey: ""
         start: minutes
         speed: speed
         rng: prngNew(seed)
-        solar: solarTimes(loc.latitude, loc.longitude, year, month, day, nightUtcOffsetMinutes())
     }
-end function
-
-function nightUtcOffsetMinutes() as integer
-    return nightLocalClock().offset
+    ' Live evaluation initializes solar times and their cache key together.
+    if not live then nightRefreshSolar(state, { year: year, month: month, day: day, offset: nightLocalClock().offset })
+    return state
 end function
 
 ' Subtract epoch seconds rather than wrapping clock hours: UTC+13/+14 are valid.
