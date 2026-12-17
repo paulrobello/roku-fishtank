@@ -38,6 +38,17 @@ retiming. Pause time is excluded; resume is sent only on actual paused→running
 transitions. Fins retain their existing cadence and are not restarted by tail
 updates. Swim-speed changes do not reset an explicit tail clock.
 
+## Asymmetric pose cadence
+
+The whole-fish tails use a slightly quicker stroke in one direction and a
+longer recovery in the other, instead of two identical half-beats. The split
+varies deterministically per fish and is shared by its two facings. Pose
+crossfades use the same opacity values and key count, with only the cached
+key times moved. The full beat is still speed-linked, so turns and paused
+tails use the same playback clock, and parking a stationary fish still
+targets the next neutral pose. No render node, texture, timer, or per-frame
+script work is added. The fin animation is unchanged.
+
 ## Verification and release status
 
 Focused tests cover waypoints, straight-line uniform motion, bounds, obstacle

@@ -69,6 +69,7 @@ sub init()
     m.turnPitch = 0.14
     m.turnRise = 0.08
     m.serial = serial
+    m.tailPoseBias = fishBeatPoseBias(serial)
     fishApplyTurnDuration()
     m.bodyHeight = 0.0
     m.artFacing = 1
@@ -584,10 +585,10 @@ end sub
 ' keeps the opaque interior from noticeably dimming during the transition.
 sub fishTailPoseKeys(set as object, phase as float, slowTail as boolean)
     slowTail = false
-    if m.wholePoseCurves = invalid then m.wholePoseCurves = fishWholePoseCurves()
+    if m.wholePoseCurves = invalid then m.wholePoseCurves = fishBeatPoseCurves(fishWholePoseCurves(), m.tailPoseBias)
     curves = m.wholePoseCurves
     if slowTail then
-        if m.slowWholePoseCurves = invalid then m.slowWholePoseCurves = fishSlowWholePoseCurves()
+        if m.slowWholePoseCurves = invalid then m.slowWholePoseCurves = fishBeatPoseCurves(fishSlowWholePoseCurves(), m.tailPoseBias)
         curves = m.slowWholePoseCurves
     end if
     count = set.poseTracks.count()
@@ -595,7 +596,7 @@ sub fishTailPoseKeys(set as object, phase as float, slowTail as boolean)
         if m.morphCurves = invalid then m.morphCurves = {}
         cacheKey = count.toStr()
         if slowTail then cacheKey = cacheKey + "_slow"
-        if m.morphCurves[cacheKey] = invalid then m.morphCurves[cacheKey] = fishSampledCurves(count)
+        if m.morphCurves[cacheKey] = invalid then m.morphCurves[cacheKey] = fishBeatPoseCurves(fishSampledCurves(count), m.tailPoseBias)
         curves = m.morphCurves[cacheKey]
     end if
     for n = 0 to count - 1
@@ -607,41 +608,6 @@ sub fishTailPoseKeys(set as object, phase as float, slowTail as boolean)
         fishSetKeys(set.poseTracks[n], plan.keys, plan.values)
     end for
 end sub
-
-' Find the phase once. Copy the two sorted slices in playback order instead
-' of scanning the same keyframe list three times on every speed change/turn.
-function fishRotatePoseTrack(ticks as object, weights as object, phase as float) as object
-    last = ticks.count() - 1
-    lo = 0
-    hi = last
-    while hi - lo > 1
-        mid = Int((lo + hi) / 2)
-        if ticks[mid] <= phase then
-            lo = mid
-        else
-            hi = mid
-        end if
-    end while
-    fraction = (phase - ticks[lo]) / (ticks[hi] - ticks[lo])
-    atStart = weights[lo] + fraction * (weights[hi] - weights[lo])
-    keys = [0.0]
-    values = [atStart]
-    for i = hi to last - 1
-        keys.push(ticks[i] - phase)
-        values.push(weights[i])
-    end for
-    for i = 0 to lo
-        if ticks[i] >= phase then exit for
-        rel = ticks[i] - phase + 1
-        if rel < 1.0 then
-            keys.push(rel)
-            values.push(weights[i])
-        end if
-    end for
-    keys.push(1.0)
-    values.push(atStart)
-    return { keys: keys, values: values }
-end function
 
 function fishWholePoseCurves() as object
     return [
@@ -896,7 +862,7 @@ end function
 
 ' A stopped fish holds its tail straight. Pausing keeps the beat's place, so it
 ' does not restart the pose Animation; it waits for the next straight frame
-' (phase 0.2 or 0.7 in the pose tables).
+' (authored phase 0.2 or 0.7, adjusted to the fish's stroke timing).
 sub fishTailStillCheck(speed as float)
     m.stillSpeed = speed
     if speed > 8.0 then
@@ -907,14 +873,7 @@ sub fishTailStillCheck(speed as float)
             onPausedChanged()
         end if
     else if speed < 5.0 and not m.tailStill and not m.stillArmed then
-        d = 0.2 - fishCurrentTailPhase()
-        while d < 0
-            d = d + 0.5
-        end while
-        while d >= 0.5
-            d = d - 0.5
-        end while
-        wait = d * m.tailPeriod
+        wait = fishBeatNextStraight(fishCurrentTailPhase(), m.tailPoseBias) * m.tailPeriod
         if wait < 0.05 then wait = 0.05
         m.stillTimer.duration = wait
         m.stillTimer.control = "start"

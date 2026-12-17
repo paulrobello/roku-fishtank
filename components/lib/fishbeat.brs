@@ -35,6 +35,77 @@ function fishBeatPhase(phase as float, elapsed as float, period as float) as flo
     return phase
 end function
 
+' Vary the stroke/recovery split slightly per fish. The same fish uses the
+' same timing for both facings so a turn can inherit its visible pose.
+function fishBeatPoseBias(serial as integer) as float
+    magnitude = 0.05 + ((serial * 7) mod 5) * 0.005
+    if serial mod 2 = 0 then return -magnitude
+    return magnitude
+end function
+
+' Warp only the authored pose times, never the sprite/opacity values. This
+' monotone bump has zero offset and equal slope on both sides of the loop
+' seam, keeping a full beat's duration and preserving the pose order.
+function fishBeatPoseTime(tick as float, bias as float) as float
+    edge = tick * (1.0 - tick)
+    return tick + bias * 16.0 * edge * edge
+end function
+
+function fishBeatPoseCurves(curves as object, bias as float) as object
+    for each curve in curves
+        for i = 1 to curve.ticks.count() - 2
+            curve.ticks[i] = fishBeatPoseTime(curve.ticks[i], bias)
+        end for
+    end for
+    return curves
+end function
+
+' The straight poses used to be exactly a half-beat apart. Compare both
+' warped crossings when parking a nearly stationary fish.
+function fishBeatNextStraight(phase as float, bias as float) as float
+    first = fishBeatPoseTime(0.2, bias) - phase
+    second = fishBeatPoseTime(0.7, bias) - phase
+    if first < 0.0 then first = first + 1.0
+    if second < 0.0 then second = second + 1.0
+    if first < second then return first
+    return second
+end function
+
+' Find the phase once. Copy the two sorted slices in playback order instead
+' of scanning the same keyframe list three times on every speed change/turn.
+function fishRotatePoseTrack(ticks as object, weights as object, phase as float) as object
+    last = ticks.count() - 1
+    lo = 0
+    hi = last
+    while hi - lo > 1
+        mid = Int((lo + hi) / 2)
+        if ticks[mid] <= phase then
+            lo = mid
+        else
+            hi = mid
+        end if
+    end while
+    fraction = (phase - ticks[lo]) / (ticks[hi] - ticks[lo])
+    atStart = weights[lo] + fraction * (weights[hi] - weights[lo])
+    keys = [0.0]
+    values = [atStart]
+    for i = hi to last - 1
+        keys.push(ticks[i] - phase)
+        values.push(weights[i])
+    end for
+    for i = 0 to lo
+        if ticks[i] >= phase then exit for
+        rel = ticks[i] - phase + 1
+        if rel < 1.0 then
+            keys.push(rel)
+            values.push(weights[i])
+        end if
+    end for
+    keys.push(1.0)
+    values.push(atStart)
+    return { keys: keys, values: values }
+end function
+
 function fishBeatShouldRetime(previous as float, nextPeriod as float) as boolean
     if previous <= 0 then return true
     return Abs(nextPeriod - previous) / previous >= 0.1
