@@ -137,8 +137,10 @@ sub steerLaneKeep(agent as object, lane as object, band as float, accel as float
 end sub
 
 ' Sign of the way an agent is heading, taken before a step's forces so a push
-' this step cannot change it: its horizontal velocity, else `facing`.
+' this step cannot change it: the way steerHold committed it, else its
+' horizontal velocity, else `facing`.
 function steerDirOf(agent as object, facing as integer) as integer
+    if agent.holdDir <> invalid and agent.holdDir <> 0 then return agent.holdDir
     if agent.vx > 0 then return 1
     if agent.vx < 0 then return -1
     if facing < 0 then return -1
@@ -150,9 +152,15 @@ end function
 ' vx keeps the sign `dir` at no less than minVx, and an ellipse ahead is slipped
 ' over or under (vy nudged away from its centre) instead of backed away from.
 ' Outside the strip nothing is held, so the lane edge turns the fish where no
-' viewer can see it. vy is capped at 1.5 x |vx| so a held fish never swims on end.
+' viewer can see it. The direction is committed on entry (agent.holdDir) because
+' sliding down an ellipse's face can make vx briefly negative. vy is capped
+' at 1.5 x |vx| so a held fish never swims on end.
 sub steerHold(agent as object, dir as integer, keepL as float, keepR as float, minVx as float, ellipses as object, margin as float, accel as float, dt as float)
-    if agent.x <= keepL or agent.x >= keepR then return
+    if agent.x <= keepL or agent.x >= keepR then
+        agent.holdDir = 0
+        return
+    end if
+    agent.holdDir = dir
     ' An ellipse ahead is met earlier and harder than the soft avoidance does for a
     ' free fish: the fish eases toward minVx and slips over or under it, because
     ' sliding along its face would carry the fish backward.
@@ -163,8 +171,7 @@ sub steerHold(agent as object, dir as integer, keepL as float, keepR as float, m
             if d < outer then
                 w = (outer - d) / (margin * 2.5)
                 if w > 1 then w = 1
-                side = 1
-                if agent.y < e.cy then side = -1
+                side = steerSlipSide(agent, e, ellipses)
                 agent.vy = agent.vy + side * accel * 3.0 * w * dt
                 k = w * dt * 4.0
                 if k > 1 then k = 1
@@ -177,6 +184,33 @@ sub steerHold(agent as object, dir as integer, keepL as float, keepR as float, m
     if agent.vy > limit then agent.vy = limit
     if agent.vy < -limit then agent.vy = -limit
 end sub
+
+' Which way (-1 over, 1 under) a held fish slips past ellipse e: the side of its
+' centre the fish is on, unless another ellipse closes that way. Two overlapping
+' ellipses form a pocket that a fish which may not reverse can never leave.
+function steerSlipSide(agent as object, e as object, ellipses as object) as integer
+    side = 1
+    if agent.y < e.cy then side = -1
+    if not steerSlipBlocked(agent, e, side, ellipses) then return side
+    if steerSlipBlocked(agent, e, -side, ellipses) then return side
+    return -side
+end function
+
+' True when another ellipse lies between the fish and the level of e's top (side -1)
+' or bottom (side 1).
+function steerSlipBlocked(agent as object, e as object, side as integer, ellipses as object) as boolean
+    edge = e.cy + side * e.ry
+    if (edge - agent.y) * side <= 0 then return false
+    ' steerHold is inside a for each over this same array, and nested ones share
+    ' the array's enumerator.
+    for i = 0 to ellipses.count() - 1
+        o = ellipses[i]
+        if o.cx <> e.cx or o.cy <> e.cy then
+            if steerSegmentHits(o, agent.x, agent.y, agent.x, edge) then return true
+        end if
+    end for
+    return false
+end function
 
 ' Scales the velocity so its magnitude is within [minSpeed, maxSpeed],
 ' keeping its direction. A zero velocity stays zero.

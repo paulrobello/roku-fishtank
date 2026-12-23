@@ -18,6 +18,7 @@
 '     when its end point keeps minDist from the others (new positions for
 '     members already moved, old for the rest); otherwise the member holds
 '     still with zero velocity, which is always safe by the same argument.
+'     One-way members try a vertical sidestep under the same check first.
 '
 ' The leader is never drawn. It steers against the ellipses padded by
 ' cfg.leaderPad px and a lane inset by cfg.leaderInset px, so the school it
@@ -278,7 +279,9 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
         probe.vx = agent.vx
         probe.vy = agent.vy
         steerMove(probe, ellipses, dt)
-        if schoolSpacedFrom(members, i, probe.x, probe.y, min2) then
+        clear = schoolSpacedFrom(members, i, probe.x, probe.y, min2)
+        if not clear and school.oneWay then clear = schoolSidestep(probe, agent, members, i, ellipses, cfg.minSpeed, min2, dt)
+        if clear then
             agent.x = probe.x
             agent.y = probe.y
             agent.vx = probe.vx
@@ -292,6 +295,36 @@ sub schoolStep(school as object, cfg as object, lane as object, ellipses as obje
     end for
     school.simTick = school.simTick + 1
 end sub
+
+' One-way members that meet head on may not turn back, so holding still would
+' block both for good. Tries a purely vertical move on the probe, first away from
+' the nearest member and then toward it. Returns true when the probe holds a move
+' that keeps the spacing.
+function schoolSidestep(probe as object, agent as object, members as object, skip as integer, ellipses as object, speed as float, min2 as float, dt as float) as boolean
+    side = 1
+    best = -1.0
+    for j = 0 to members.count() - 1
+        if j <> skip then
+            dx = agent.x - members[j].agent.x
+            dy = agent.y - members[j].agent.y
+            d2 = dx * dx + dy * dy
+            if best < 0 or d2 < best then
+                best = d2
+                side = 1
+                if dy < 0 or (dy = 0 and skip < j) then side = -1
+            end if
+        end if
+    end for
+    for tries = 1 to 2
+        probe.x = agent.x
+        probe.y = agent.y
+        probe.vx = 0
+        probe.vy = side * speed
+        if not steerMove(probe, ellipses, dt) and schoolSpacedFrom(members, skip, probe.x, probe.y, min2) then return true
+        side = -side
+    end for
+    return false
+end function
 
 ' One school tick at drawn tick `now`; call with now = 0, 1, 2, ... in order.
 ' Runs sub-steps until the simulation is cfg.segSteps ahead of now, then at

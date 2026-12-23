@@ -13,6 +13,7 @@ function schoolTestSuite() as object
             { name: "sameSeedSamePaths", fn: schoolTest_sameSeedSamePaths }
             { name: "polylineAt", fn: schoolTest_polylineAt }
             { name: "oneWaySchoolNeverTurnsInView", fn: schoolTest_oneWayNeverTurnsInView }
+            { name: "oneWaySchoolKeepsMovingOnSceneRocks", fn: schoolTest_oneWayKeepsMoving }
         ]
     }
 end function
@@ -273,4 +274,46 @@ sub schoolTest_oneWayNeverTurnsInView(t as object)
     print "  one-way school: flips in view " + inView.toStr() + ", off screen " + offView.toStr()
     assertEqual(t, inView, 0, "a school member turned where it can be seen")
     assertEqual(t, inside, 0, "members inside an ellipse")
+end sub
+
+' Fish turning Off on the shipped rocks: no member stays within 40 px for 15 s,
+' wedged in a rock pocket or blocked head on by a member swimming the other way.
+sub schoolTest_oneWayKeepsMoving(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    lane = sceneCfgOneWayLaneRect(scene, sceneCfgLanes(scene)[0])
+    ellipses = scene.population.ellipses
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/night_school.json"))
+    cfg.count = 6
+    cfg.oneWay = true
+    stalled = 0
+    flips = 0
+    for seed = 1 to 2
+        school = schoolNew(cfg, seed, lane, ellipses)
+        marks = []
+        for each mb in school.members
+            marks.push({ x: mb.agent.x, tick: 0, facing: mb.facing, stalled: false })
+        end for
+        for now = 0 to 2399
+            schoolTick(school, cfg, lane, ellipses, now)
+            for i = 0 to marks.count() - 1
+                mb = school.members[i]
+                mark = marks[i]
+                if Abs(mb.agent.x - mark.x) > 40 then
+                    mark.x = mb.agent.x
+                    mark.tick = now
+                else if now - mark.tick > 120 then
+                    mark.stalled = true
+                end if
+                if mb.facing <> mark.facing then
+                    if mb.agent.x > -320 and mb.agent.x < 2240 then flips = flips + 1
+                    mark.facing = mb.facing
+                end if
+            end for
+        end for
+        for each mark in marks
+            if mark.stalled then stalled = stalled + 1
+        end for
+    end for
+    assertEqual(t, stalled, 0, "school members stopped")
+    assertEqual(t, flips, 0, "a school member turned in view")
 end sub

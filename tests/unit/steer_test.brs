@@ -22,6 +22,7 @@ function steerTestSuite() as object
             { name: "clampSpeed", fn: steerTest_clampSpeed }
             { name: "seekApproachesTarget", fn: steerTest_seekApproachesTarget }
             { name: "wanderJitterBounded", fn: steerTest_wanderJitterBounded }
+            { name: "oneWayLeavesScenePockets", fn: steerTest_oneWayLeavesScenePockets }
         ]
     }
 end function
@@ -277,5 +278,58 @@ sub steerTest_preparedBounds(t as object)
         x1 = x0 + prngRange(rng, -450, 450)
         y1 = y0 + prngRange(rng, -200, 200)
         if not assertEqual(t, steerFirstHit(prepared, x0, y0, x1, y1), steerFirstHit(rocks, x0, y0, x1, y1), "first hit unchanged across seeded segments") then return
+    end for
+end sub
+
+' Fish turning Off on the shipped rocks: where two ellipses overlap they form a
+' pocket. A held fish heading into one must slip out past it, never stop or back up.
+sub steerTest_oneWayLeavesScenePockets(t as object)
+    scene = ParseJson(ReadAsciiFile("pkg:/config/scene.json"))
+    ellipses = steerPrepareEllipses(scene.population.ellipses)
+    cfg = ParseJson(ReadAsciiFile("pkg:/config/brain.json"))
+    lanes = sceneCfgLanes(scene)
+    starts = [
+        { name: "under the arch, right", x: 570, dir: 1, y0: 488, y1: 518, vy: -40 }
+        { name: "under the arch, left", x: 400, dir: -1, y0: 502, y1: 560 }
+        { name: "over the left pillar, right", x: 20, dir: 1, y0: 400, y1: 480 }
+        { name: "over the right brain coral, right", x: 1560, dir: 1, y0: 420, y1: 500 }
+        { name: "under the sea whip, left", x: 1960, dir: -1, y0: 480, y1: 600 }
+    ]
+    for each start in starts
+        stalled = 0
+        backward = 0
+        runs = 0
+        for each laneRect in lanes
+            lane = sceneCfgOneWayLaneRect(scene, laneRect)
+            for y = start.y0 to start.y1 step 4
+                for seed = 1 to 3
+                    rng = prngNew(seed * 1000 + y)
+                    heading = 0.0
+                    if start.dir < 0 then heading = 3.14159265
+                    agent = steerNewAgent(start.x, y, heading, 60)
+                    if steerFirstHit(ellipses, agent.x, agent.y, agent.x, agent.y) >= 0 then continue for
+                    if start.vy <> invalid then agent.vy = start.vy
+                    runs = runs + 1
+                    for i = 1 to 160
+                        if agent.x <= lane.keepL or agent.x >= lane.keepR then exit for
+                        x0 = agent.x
+                        dir = start.dir
+                        steerWanderPull(agent, heading, cfg.wanderPull, cfg.tick)
+                        steerWander(agent, rng, cfg.wanderJitter, cfg.wanderAccel, cfg.tick)
+                        steerAvoidEllipses(agent, ellipses, cfg.avoidMargin, cfg.avoidAccel, cfg.tick)
+                        steerLaneKeep(agent, lane, cfg.laneBand, cfg.laneAccel, cfg.tick)
+                        steerHold(agent, dir, lane.keepL, lane.keepR, cfg.minSpeed * 0.6, ellipses, cfg.avoidMargin, cfg.avoidAccel, cfg.tick)
+                        steerClampSpeed(agent, cfg.minSpeed, cfg.maxSpeed)
+                        steerMove(agent, ellipses, cfg.tick)
+                        if (agent.x - x0) * start.dir < -3 then backward = backward + 1
+                    end for
+                    if (agent.x - start.x) * start.dir < 350 then stalled = stalled + 1
+                end for
+            end for
+        end for
+        print "  "; start.name; ": runs "; runs; ", stalled "; stalled; ", backward steps "; backward
+        assertTrue(t, runs > 0, start.name + " has clear starts")
+        assertEqual(t, stalled, 0, start.name + ": fish stopped in a pocket")
+        assertEqual(t, backward, 0, start.name + ": fish pushed backward")
     end for
 end sub
