@@ -14,6 +14,19 @@ async function frozen(page: import("@playwright/test").Page, query: string): Pro
   expect(preview?.log.filter((line) => /error,|Runtime Error|Type Mismatch/i.test(line))).toEqual([]);
 }
 
+// The canvas can still be painting when the preview reports "frozen", so a frame kept as a
+// reference is taken only once two captures half a second apart match.
+async function settledFrame(page: import("@playwright/test").Page): Promise<Buffer> {
+  let frame = await page.locator("#display").screenshot();
+  await expect.poll(async () => {
+    const previous = frame;
+    await page.waitForTimeout(500);
+    frame = await page.locator("#display").screenshot();
+    return frame.equals(previous);
+  }, { timeout: 15_000 }).toBe(true);
+  return frame;
+}
+
 // Separate loads of one frozen URL differ by a few levels on a few hundred animated-edge
 // pixels, so two frames are compared with the screenshot baselines' tolerance, not byte for byte.
 async function changedPixels(page: import("@playwright/test").Page, a: Buffer, b: Buffer): Promise<number> {
@@ -50,7 +63,7 @@ for (const [name, time] of [["day", "2026-11-04T13:05"], ["night", "2026-11-04T2
 
 test("clock defaults off and leaves the tank unchanged", async ({ page }) => {
   await frozen(page, "time=2026-11-04T13:05");
-  const defaultFrame = await page.locator("#display").screenshot();
+  const defaultFrame = await settledFrame(page);
   await frozen(page, "clock=0&time=2026-11-04T13:05");
   // The suite's maxDiffPixelRatio (0.001) on a 1920x1080 frame.
   await expect.poll(async () =>
