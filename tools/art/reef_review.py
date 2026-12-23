@@ -37,9 +37,26 @@ NIGHT_TINT = (64, 86, 140)  # moonlight multiply applied to every day layer at n
 P: dict[str, Any] = {k: v for k, v in json.loads((DOCS / "placement-proposal.json").read_text()).items() if isinstance(v, dict)}
 
 
+def shipped(rel: str) -> Path:
+    """The file under images/ for an art name written with its master's .png suffix."""
+    png = IMG / rel.removeprefix("images/")
+    return png if png.exists() else png.with_suffix(".webp")
+
+
 def rgba(rel: str) -> Image.Image:
-    with Image.open(ROOT / rel if rel.startswith("images/") else IMG / rel) as im:
+    with Image.open(shipped(rel)) as im:
         return im.convert("RGBA")
+
+
+SHRIMP_AT = (600, 862)  # the shrimp walks, so the proposal gives it no position
+SHRIMP_PARTS = ("body", "legs_rear", "legs_front", "swim", "antennae")
+
+
+def shrimp_at_rest(entry: dict[str, Any]) -> Image.Image:
+    canvas = Image.new("RGBA", (entry["width"], entry["height"]), (0, 0, 0, 0))
+    for part in SHRIMP_PARTS:
+        canvas.alpha_composite(rgba(entry[part]))
+    return canvas
 
 
 def tinted(img: Image.Image, tint: tuple[int, int, int] | None = None, opacity: float = 1.0) -> Image.Image:
@@ -114,7 +131,7 @@ def mockup(night: bool) -> Image.Image:
     tint = NIGHT_TINT if night else None
     kw = {"tint": tint} if tint else {}
     frame = Image.new("RGBA", (W, H), (11, 47, 85, 255))
-    put(frame, rgba("decor/reef_backdrop.jpg"), -313, 0, **kw)
+    put(frame, rgba("decor/reef_backdrop.png"), -313, 0, **kw)
     if night:
         for key, v in P.items():
             if key.startswith("glow_backdrop_"):
@@ -138,9 +155,7 @@ def mockup(night: bool) -> Image.Image:
             if key.startswith("glow_front_coral_"):
                 put(frame, rgba(v["file"]), v["x"], v["y"], scale=2.0, opacity=0.85)
     fish(frame, tint, (255, 255, 255), [("yellow_tang", 640, 430), ("ocellaris_clownfish", 1200, 600)], 1.0)
-    s = P["shrimp_r"]
-    put(frame, rgba(s["body"]), s["x"], s["y"], **kw)
-    put(frame, rgba(s["antennae"]), s["x"], s["y"], **kw)
+    put(frame, shrimp_at_rest(P["shrimp_r"]), *SHRIMP_AT, **kw)
     for key in ("crab", "starfish"):
         v = P[key]
         put(frame, rgba(v["file"]), v["x"], v["y"], **kw)
@@ -179,7 +194,7 @@ def contact(items: list[tuple[str, Image.Image]], out: Path, title: str, night: 
     sheet = Image.new("RGB", (per_row * (2 * cw + 30) + 20, rows * (ch + 30) + 50), (24, 24, 30))
     d = ImageDraw.Draw(sheet)
     d.text((20, 14), title, fill=(240, 240, 240))
-    back = rgba("decor/reef_backdrop.jpg").crop((700, 300, 700 + 2 * cw, 300 + 2 * ch)).resize((cw, ch))
+    back = rgba("decor/reef_backdrop.png").crop((700, 300, 700 + 2 * cw, 300 + 2 * ch)).resize((cw, ch))
     if night:
         back = tinted(back, tint=NIGHT_TINT)
     for i, (label, img) in enumerate(items):
@@ -241,11 +256,8 @@ def sheets() -> None:
             extras.append((f"{k} (segments at rest)", chain_at_rest(v)[0]))
             extras += [(Path(s["file"]).stem, rgba(s["file"])) for s in v["segments"]]
         elif k.startswith("shrimp_"):
-            body, ant = rgba(v["body"]), rgba(v["antennae"])
-            both = body.copy()
-            both.alpha_composite(ant)
-            extras += [(k, both), (f"{k} antennae layer", ant)]
-        else:
+            extras += [(k, shrimp_at_rest(v)), (f"{k} antennae layer", rgba(v["antennae"]))]
+        elif "file" in v:
             extras.append((k, rgba(v["file"])))
     extras += [
         ("caustic_a", rgba("fx/caustic_a.png")),
@@ -261,7 +273,7 @@ def rects(night: bool, dx: float, parallax: dict[str, float]) -> list[tuple[str,
     out = []
     for k, v in P.items():
         layer = v.get("layer")
-        if layer in ("frontLane",):
+        if layer in ("frontLane",) or "x" not in v:
             continue
         if k.startswith("glow_") and not night:
             continue
@@ -322,7 +334,7 @@ GROUPS: list[tuple[str, list[str], float]] = [
 def budget() -> None:
     total = 0.0
     for name, globs, allow in GROUPS:
-        files = sorted({p for g in globs for p in IMG.glob(g)})
+        files = sorted({p for g in globs for s in (".png", ".webp") for p in IMG.glob(g.removesuffix(".png") + s)})
         mb = sum(padded_mb(p) for p in files)
         total += mb
         print(f"budget {name}: {mb:.2f} MB of {allow} ({len(files)} files)")
