@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pillow==11.3.0", "numpy==2.3.2"]
+# dependencies = ["pillow==11.3.0", "numpy==2.3.2", "imagequant==1.1.6"]
 # ///
 """Reef Tank decor, night-glow and reef-extras sprites from the Higgsfield originals.
 
@@ -10,7 +10,12 @@ if you also want the procedural sprites). Deterministic, no PNG metadata.
 Inputs: ``assets/source/decor/*.png`` and ``assets/source/extras/*.png`` (native-alpha
 gpt_image_2_5 cutouts, see the PROVENANCE.md next to them).
 
-Outputs:
+Every sprite is written as a full-quality PNG master under
+``assets/source/runtime-masters/``. The shipped file under ``images/`` is only re-encoded
+when its master's pixels change (or it is missing), so a run that changes no art leaves
+``images/`` untouched.
+
+Outputs (paths below are the shipped ones):
   images/decor/   P1.7: mid coral strip as column tiles, front coral clumps, sand lip band,
                   sand-lip plant tufts, plant cluster, rock pillar
   images/night/   P3.7: half-resolution coral glow masks (backdrop, mid tiles, front clumps)
@@ -35,6 +40,7 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "assets" / "source"
 IMG = ROOT / "images"
+MASTERS = SRC / "runtime-masters"
 DOCS = ROOT / "docs" / "art"
 
 Float = NDArray[np.float32]
@@ -49,7 +55,11 @@ SAND_TOP_Y = 1080 - SAND_H  # sand band: 2560x128 at the bottom of the screen
 FRONT_SCALE = 0.42  # front clumps, source px -> design px
 MID_SCALE_OVERLAP = 96  # px crossfade where the two mid friezes join
 
+WEBP_Q = 50  # same as backdrop_glow.py; the settings behind the 0.2.93 webp set are not recorded
+
 placements: dict[str, Any] = {}
+emitted: set[str] = set()
+encoded: list[str] = []
 
 
 # ---------------------------------------------------------------- helpers
@@ -116,9 +126,34 @@ def finish(arr: Float) -> tuple[Float, tuple[int, int]]:
     return bleed(arr[y0:y1, x0:x1]), (x0, y0)
 
 
+def same_pixels(img: Image.Image, path: Path) -> bool:
+    if not path.exists():
+        return False
+    with Image.open(path) as old:
+        return old.size == img.size and old.convert("RGBA").tobytes() == img.tobytes()
+
+
 def emit(arr: Float, rel: str) -> tuple[int, int]:
+    """Write the PNG master, and the shipped file only if the art changed.
+
+    A sprite that ships as PNG stays PNG, because config/*.json names the file.
+    """
     img = to_image(arr)
-    save_png(img, IMG / rel)
+    emitted.add(rel)
+    webp = (IMG / rel).with_suffix(".webp")
+    png = IMG / rel
+    if same_pixels(img, MASTERS / rel) and (webp.exists() or png.exists()):
+        return img.size
+    save_png(img, MASTERS / rel)
+    shipped = png if png.exists() else webp
+    shipped.parent.mkdir(parents=True, exist_ok=True)
+    if shipped is png:
+        from imagequant import quantize_pil_image  # backdrop_glow.py imports this module without it
+
+        quantize_pil_image(img, dithering_level=0.5, max_colors=128).save(png, optimize=True)
+    else:
+        img.save(webp, "WEBP", quality=WEBP_Q, alpha_quality=WEBP_Q, method=6)
+    encoded.append(shipped.relative_to(ROOT).as_posix())
     return img.size
 
 
@@ -330,9 +365,9 @@ def glow_chunks(key: str, m: Float, width: int, x: int, y: int, layer: str, over
 def build_glow() -> None:
     for key in [k for k in list(placements) if k.startswith(("mid_coral_", "front_coral_"))]:
         p = placements[key]
-        m = glow_mask(to_float(Image.open(ROOT / p["file"])))
+        m = glow_mask(to_float(Image.open(MASTERS / Path(p["file"]).relative_to("images"))))
         glow_chunks(key, m, 64, p["x"], p["y"], p["layer"], key)
-    back = to_float(Image.open(IMG / "decor" / "reef_backdrop.png"))
+    back = to_float(Image.open(MASTERS / "decor" / "reef_backdrop.png"))
     glow_chunks("backdrop", glow_mask(back), 96, -313, 0, "waterGradient", "reefBackdrop")
 
 
@@ -510,17 +545,32 @@ OWNED = [
     "decor/mid_coral_*.png", "decor/front_coral_*.png", "decor/sand_*.png", "decor/rock_pillar.png",
     "decor/plant_cluster.png", "night/glow_*.png", "extras/*.png",
 ]
+SOFT_GLOW = "glow_backdropsoft_"  # owned by backdrop_glow.py
+
+
+def remove_stale() -> None:
+    """Drop masters and shipped files of an earlier layout that this run did not emit."""
+    for pattern in OWNED:
+        for master in sorted(MASTERS.glob(pattern)):
+            rel = master.relative_to(MASTERS)
+            if rel.as_posix() in emitted or rel.name.startswith(SOFT_GLOW):
+                continue
+            master.unlink()
+            for suffix in (".webp", ".png"):
+                (IMG / rel).with_suffix(suffix).unlink(missing_ok=True)
+            print("removed stale", rel.as_posix())
 
 
 def main() -> int:
-    for pattern in OWNED:  # stale outputs of an earlier layout must not linger
-        for old in IMG.glob(pattern):
-            old.unlink()
     build_decor()
     build_glow()
     build_extras()
+    remove_stale()
     out = DOCS / "placement-proposal.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        old = json.loads(out.read_text(encoding="utf-8"))
+        placements.update({k: v for k, v in old.items() if k.startswith(SOFT_GLOW)})
     out.write_text(json.dumps(placements, indent=2) + "\n", encoding="utf-8")
     for k, v in placements.items():
         if not isinstance(v, dict):
@@ -529,6 +579,7 @@ def main() -> int:
             print(k, [(s["width"], s["height"]) for s in v["segments"]])
         else:
             print(k, v.get("width"), v.get("height"), "at", v.get("x"), v.get("y"))
+    print(f"{len(emitted)} sprites, {len(encoded)} re-encoded", *encoded, sep="\n  ")
     return 0
 
 

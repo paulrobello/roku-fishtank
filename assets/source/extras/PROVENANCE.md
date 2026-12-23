@@ -30,7 +30,7 @@ The exact prompts are in `prompts.txt`. The full job objects are in `jobs/<name>
 
 ## Runtime derivation
 
-`uv run tools/art/reef_decor.py` writes `images/extras/`. The output is deterministic and carries no PNG metadata.
+`uv run tools/art/reef_decor.py` writes PNG masters to `assets/source/runtime-masters/extras/`, and re-encodes the shipped file in `images/extras/` only when its master changes. The masters are deterministic and carry no PNG metadata.
 
 - **Sway chains** (anemone tentacle 72 px, sea fan 340 px, soft coral 280 px). The trimmed sprite is cut into 3 horizontal bands, base to tip. Every band above the base carries 4–8 extra rows below its boundary, with alpha ramping in, so a rotated segment never opens a gap. The pivots (bottom-centre of each band) and the attach point for the next segment are in `docs/art/placement-proposal.json`.
 - **Shrimp.** One canvas is split into a body layer and an antennae layer. The antennae layer holds the pixels above the back line or in front of the head, so P4.3 can wiggle the antennae about their base pivot. The left-facing copies (`shrimp_*_l.png`) are pre-mirrored because the device ignores a negative `scale.x`.

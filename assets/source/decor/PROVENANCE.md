@@ -30,7 +30,7 @@ The exact prompts are in `prompts.txt` (the subject, then the shared painterly-r
 
 ## Runtime derivation
 
-`uv run tools/art/reef_decor.py` turns these originals into `images/decor/`. The output is deterministic and carries no PNG metadata.
+`uv run tools/art/reef_decor.py` turns these originals into PNG masters in `assets/source/runtime-masters/decor/`, and re-encodes the shipped file in `images/decor/` only when its master changes. The masters are deterministic and carry no PNG metadata.
 
 - **Mid strip.** `mid_coral_a` and `mid_coral_b` are placed side by side at one scale with a 96 px crossfade at the join, giving a strip 2560 wide. The strip is cut into ten 256-px column tiles (`mid_coral_0..9.png`), and each tile is cropped to its own alpha box. Per-tile cropping means the transparent water above low parts of the reef is never drawn, which saves fill rate.
 - **Front clumps.** Each front frieze is split at the low points between its clumps: a has 3 clumps and b has 2. The cut edges are feathered over 48 source px. The clumps are scaled by 0.42 and then cut into 192-px column chunks (`front_coral_<clump>_<chunk>.png`).

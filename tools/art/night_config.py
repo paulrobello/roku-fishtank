@@ -3,7 +3,8 @@
 # ///
 """Copy the P3.7 glow overlay placements from docs/art/placement-proposal.json into
 config/night.json "glow.items" (the device zip has no docs/). Re-run after reef_decor.py
-moves the art: ``uv run tools/art/night_config.py``. Every other key is left as is.
+moves the art: ``uv run tools/art/night_config.py``. Only the items array is rewritten;
+the rest of the file keeps its bytes.
 """
 
 from __future__ import annotations
@@ -51,16 +52,25 @@ def glow_items(proposal: dict[str, Any]) -> list[dict[str, Any]]:
     return items
 
 
+def replace_items(text: str, items: list[dict[str, Any]]) -> str:
+    """Swap the "glow.items" array inside the hand-formatted file, one item per line."""
+    key = text.index('"items":', text.index('"glow": {'))
+    start = text.index("[", key)
+    _, end = json.JSONDecoder().raw_decode(text, start)
+    lines = [json.dumps(i, separators=(", ", ": ")) for i in items]
+    out = text[:start] + "[\n      " + ",\n      ".join(lines) + "\n    ]" + text[end:]
+    expected = json.loads(text)
+    expected["glow"]["items"] = items
+    if json.loads(out) != expected:
+        raise SystemExit("night_config: could not locate glow.items in night.json")
+    return out
+
+
 def main() -> None:
-    proposal: dict[str, Any] = json.loads(PROPOSAL.read_text())
-    night: dict[str, Any] = json.loads(NIGHT.read_text())
-    night["glow"]["items"] = glow_items(proposal)
-    lines = [json.dumps(i, separators=(", ", ": ")) for i in night["glow"]["items"]]
-    night["glow"]["items"] = "__ITEMS__"
-    text = json.dumps(night, indent=2)
-    text = text.replace('"__ITEMS__"', "[\n      " + ",\n      ".join(lines) + "\n    ]")
-    NIGHT.write_text(text + "\n")
-    print(f"night.json: {len(lines)} glow items")
+    proposal: dict[str, Any] = json.loads(PROPOSAL.read_text(encoding="utf-8"))
+    items = glow_items(proposal)
+    NIGHT.write_text(replace_items(NIGHT.read_text(encoding="utf-8"), items), encoding="utf-8")
+    print(f"night.json: {len(items)} glow items")
 
 
 if __name__ == "__main__":
