@@ -11,6 +11,16 @@
     ]
   },
   {
+    "version": "0.2.99",
+    "status": "development-build",
+    "title": "0.2.99 - December 23, 2026",
+    "message": [
+      "Fish no longer get stuck near the rock arch or when a school meets head-on.",
+      "Tail strokes now vary in timing for a more natural swim.",
+      "Twilight lighting stays smooth across midnight."
+    ]
+  },
+  {
     "version": "0.2.95",
     "status": "development-build",
     "title": "0.2.95 - December 13, 2026",

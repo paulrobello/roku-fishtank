@@ -9,6 +9,10 @@ no release tags as of November 17, 2026. Runtime content is `config/changelog.js
 - **Unreleased**: current uncommitted location picker, motion refinements, optional
   background clock, and changelog work. No new version number or store publication
   is inferred from installation on development TVs.
+- **0.2.99 (manifest 0.2.0099), December 23**: covers the betas after 0.2.95 (0.2.96, 0.2.97
+  and 0.2.98 had no entry of their own). Summarised as three themes: fish freed from the arch
+  pocket and head-on school blocks, varied tail-stroke timing, and twilight that stays
+  continuous across midnight.
 - **0.2.95 (manifest 0.2.0095), December 13**: the beta after 0.2.94. Summarised as two
   themes: Fish turning defaulting to Off, and clownfish without an anemone resting at rocks and cave
   mouths.
