@@ -13,6 +13,6 @@
     "brs-node": "2.6.2",
     "brs-scenegraph": "0.6.2",
     "fflate": "0.8.3",
-    "vite": "8.3.6"
+    "vite": "8.3.7"
   }
 }
